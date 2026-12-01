@@ -5,7 +5,7 @@ import { StoreBadges, type StoreApp } from "../store-badges";
 export const metadata: Metadata = {
   title: "Télécharger EvolyFoot — EvolyFoot",
   description:
-    "EvolyFoot s’utilise depuis le navigateur, et sur iOS et Android avec EvolyFoot Coach pour l’éducateur et EvolyFoot Player pour les joueurs et leurs parents.",
+    "EvolyFoot s’utilise depuis le navigateur. EvolyFoot Player, pour les joueurs et leurs parents, est sur l’App Store ; EvolyFoot Coach et les versions Android arrivent bientôt.",
 };
 
 const apps: { app: StoreApp; eyebrow: string; title: string; text: string }[] = [
@@ -29,7 +29,7 @@ export default function TelechargerPage() {
       <section className="m-section m-hero">
         <span className="m-eyebrow">Télécharger</span>
         <h1>Sur le web, et dans ta poche.</h1>
-        <p>Prépare sur ordinateur, retrouve tout au bord du terrain : la même équipe et les mêmes données sur le web, iOS et Android.</p>
+        <p>Prépare sur ordinateur, retrouve tout au bord du terrain : la même équipe et les mêmes données sur le web et sur mobile.</p>
       </section>
 
       <section className="m-section m-prose" style={{ paddingTop: 0 }}>

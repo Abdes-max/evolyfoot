@@ -1,18 +1,13 @@
-// Liens des applications mobiles. Tant qu'elles ne sont pas publiées, l'App Store pointe vers une
-// recherche « EvolyFoot » et Google Play vers la fiche attendue de l'identifiant de l'app (voir
-// app.json) : à remplacer par les liens définitifs (identifiant numérique App Store) à la publication.
-export const storeLinks = {
-  coach: {
-    appStore: "https://apps.apple.com/fr/search?term=EvolyFoot%20Coach",
-    googlePlay: "https://play.google.com/store/apps/details?id=com.evolyfoot.coach",
-  },
-  player: {
-    appStore: "https://apps.apple.com/fr/search?term=EvolyFoot%20Player",
-    googlePlay: "https://play.google.com/store/apps/details?id=com.evolyfoot.player",
-  },
-} as const;
+// Liens des applications mobiles. Seules les applis réellement publiées ont un lien : EvolyFoot
+// Player est sur l'App Store ; EvolyFoot Coach n'est encore sur aucun store et aucune appli n'est
+// publiée sur Google Play. Sans lien, le badge devient un « Bientôt sur … » non cliquable, pour ne
+// jamais envoyer vers une fiche inexistante. Renseigner le lien ici le jour de la publication.
+export type StoreApp = "coach" | "player";
 
-export type StoreApp = keyof typeof storeLinks;
+export const storeLinks: Record<StoreApp, { appStore: string | null; googlePlay: string | null }> = {
+  coach: { appStore: null, googlePlay: null },
+  player: { appStore: "https://apps.apple.com/fr/app/evolyfoot-player/id6831019750", googlePlay: null },
+};
 
 const appNames: Record<StoreApp, string> = { coach: "EvolyFoot Coach", player: "EvolyFoot Player" };
 
@@ -39,25 +34,45 @@ function PlayLogo() {
 }
 
 // Badges noirs « Télécharger dans l'App Store » et « Disponible sur Google Play », dessinés ici
-// (pas d'image externe) pour l'app choisie.
+// (pas d'image externe) pour l'app choisie ; « Bientôt sur … » non cliquable tant qu'elle n'est pas publiée.
 export function StoreBadges({ app }: { app: StoreApp }) {
   const links = storeLinks[app];
   return (
     <div className="m-store-badges">
-      <a aria-label={`Télécharger ${appNames[app]} dans l’App Store`} className="m-store-badge" href={links.appStore} rel="noopener" target="_blank">
-        <AppleLogo />
-        <span>
-          <small>Télécharger dans</small>
-          <strong>l’App Store</strong>
+      {links.appStore ? (
+        <a aria-label={`Télécharger ${appNames[app]} dans l’App Store`} className="m-store-badge" href={links.appStore} rel="noopener" target="_blank">
+          <AppleLogo />
+          <span>
+            <small>Télécharger dans</small>
+            <strong>l’App Store</strong>
+          </span>
+        </a>
+      ) : (
+        <span aria-label={`${appNames[app]} bientôt sur l’App Store`} className="m-store-badge m-store-badge-soon" role="img">
+          <AppleLogo />
+          <span>
+            <small>Bientôt sur</small>
+            <strong>l’App Store</strong>
+          </span>
         </span>
-      </a>
-      <a aria-label={`${appNames[app]} sur Google Play`} className="m-store-badge" href={links.googlePlay} rel="noopener" target="_blank">
-        <PlayLogo />
-        <span>
-          <small>DISPONIBLE SUR</small>
-          <strong>Google Play</strong>
+      )}
+      {links.googlePlay ? (
+        <a aria-label={`${appNames[app]} sur Google Play`} className="m-store-badge" href={links.googlePlay} rel="noopener" target="_blank">
+          <PlayLogo />
+          <span>
+            <small>DISPONIBLE SUR</small>
+            <strong>Google Play</strong>
+          </span>
+        </a>
+      ) : (
+        <span aria-label={`${appNames[app]} bientôt sur Android`} className="m-store-badge m-store-badge-soon" role="img">
+          <PlayLogo />
+          <span>
+            <small>Bientôt sur</small>
+            <strong>Android</strong>
+          </span>
         </span>
-      </a>
+      )}
     </div>
   );
 }

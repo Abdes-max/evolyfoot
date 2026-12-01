@@ -36,8 +36,10 @@ export function InstallAppBanner() {
     () => false,
   );
 
-  if (!offered || hidden) return null;
   const target = installTargetForPath(pathname);
+  // Pas de bannière pour une app pas encore publiée (EvolyFoot Coach aujourd'hui).
+  const appStoreUrl = storeLinks[target].appStore;
+  if (!offered || hidden || !appStoreUrl) return null;
 
   function dismiss() {
     try {
@@ -56,7 +58,7 @@ export function InstallAppBanner() {
         <strong>{appNames[target]}</strong>
         <span>L’application iPhone, plus rapide et avec les notifications.</span>
       </div>
-      <a className="install-banner-action" href={storeLinks[target].appStore} rel="noopener" target="_blank">
+      <a className="install-banner-action" href={appStoreUrl} rel="noopener" target="_blank">
         Installer
       </a>
       <button aria-label="Plus tard" className="install-banner-close" onClick={dismiss} type="button">
