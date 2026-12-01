@@ -78,6 +78,7 @@ const {
   SUBMIT = "true",
   TEMPLATE_BUNDLE_ID,
   REVIEW_DETAILS_ONLY = "false",
+  CANCEL_REVIEW = "false",
   REVIEW_DEMO_LOGIN,
   REVIEW_DEMO_PASSWORD,
 } = process.env;
@@ -360,6 +361,28 @@ async function main() {
     await applyReviewSetup(jwt, appId, target.id, metadata?.review, { reviewOnly: true });
     console.log("✓ App Review information updated.");
     return;
+  }
+
+  // Équivalent API de « Retirer cette version du processus de vérification » : la version repasse en
+  // DEVELOPER_REJECTED, un nouveau build peut alors y être rattaché par un run normal.
+  if (CANCEL_REVIEW === "true") {
+    const submissions = await api(jwt, "GET", `/apps/${appId}/reviewSubmissions?filter[platform]=IOS&fields[reviewSubmissions]=state`);
+    const pending = (submissions.data ?? []).find((s) => ["WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"].includes(s.attributes.state));
+    if (!pending) throw new Error("No review submission waiting or in review: nothing to withdraw.");
+    console.log(`Withdrawing review submission ${pending.id} (${pending.attributes.state})...`);
+    await api(jwt, "PATCH", `/reviewSubmissions/${pending.id}`, {
+      data: { type: "reviewSubmissions", id: pending.id, attributes: { canceled: true } },
+    });
+    for (let attempt = 0; attempt < 24; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      const current = await api(jwt, "GET", `/reviewSubmissions/${pending.id}?fields[reviewSubmissions]=state`);
+      console.log(`  → submission state: ${current.data.attributes.state}`);
+      if (current.data.attributes.state === "COMPLETE") {
+        console.log("✓ Withdrawn from review: rerun with submit enabled to attach a new build.");
+        return;
+      }
+    }
+    throw new Error("Withdrawal requested but not complete after 2 minutes: check App Store Connect.");
   }
 
   console.log(BUILD_NUMBER ? `Looking up build ${BUILD_NUMBER}...` : "Looking up the most recently processed build...");
