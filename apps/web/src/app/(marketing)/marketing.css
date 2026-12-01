@@ -721,6 +721,14 @@
   transform: translateY(-2px);
   border-color: var(--m-accent);
 }
+.m-store-badge-soon {
+  opacity: 0.6;
+  cursor: default;
+}
+.m-store-badge-soon:hover {
+  transform: none;
+  border-color: #a6a6a6;
+}
 .m-store-badge span {
   display: grid;
   line-height: 1.1;
