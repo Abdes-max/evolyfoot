@@ -37,6 +37,8 @@ WORKDIR /app
 
 COPY --from=builder /repo/apps/web/.next/standalone ./
 COPY --from=builder /repo/apps/web/.next/static ./apps/web/.next/static
+# Fichiers statiques servis tels quels (images de partage des cartes Facebook dans public/partage).
+COPY --from=builder /repo/apps/web/public ./apps/web/public
 # Modèles du détourage des photos (voir apps/web/src/server/photo-cutout.ts).
 COPY --from=builder /repo/node_modules/.pnpm/@imgly+background-removal-node@*/node_modules/@imgly/background-removal-node/dist ./apps/web/imgly-assets
 COPY --from=builder /repo/node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers /tmp/swc-helpers
