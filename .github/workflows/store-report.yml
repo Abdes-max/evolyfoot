@@ -1,0 +1,39 @@
+# Rapport quotidien, en lecture seule, de l'état des applis EvolyFoot sur l'App Store et Google Play.
+# Publié en commentaire de l'issue « Rapport stores EvolyFoot » (créée si absente) : GitHub notifie le propriétaire du dépôt.
+name: Rapport stores
+on:
+  schedule:
+    - cron: "0 6 * * *" # 7 h (hiver) / 8 h (été), heure de Paris
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    name: État App Store et Google Play
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Interroger les stores
+        env:
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/stores/store-status.mjs | tee report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publier dans l'issue de suivi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Rapport stores EvolyFoot"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -z "$number" ]; then
+            gh issue create --title "$title" --body "Rapport quotidien de l'état des applis Coach et Player sur l'App Store et Google Play (workflow store-report.yml). Un commentaire par jour."
+            number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
+          fi
+          gh issue comment "$number" --body-file report.md
