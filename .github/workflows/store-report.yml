@@ -33,7 +33,7 @@ jobs:
           title="Rapport stores EvolyFoot"
           number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
           if [ -z "$number" ]; then
-            gh issue create --title "$title" --body "Rapport quotidien de l'état des applis Coach et Player sur l'App Store et Google Play (workflow store-report.yml). Un commentaire par jour."
-            number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
+            url=$(gh issue create --title "$title" --body "Rapport quotidien de l'état des applis Coach et Player sur l'App Store et Google Play (workflow store-report.yml). Un commentaire par jour.")
+            number=${url##*/}
           fi
           gh issue comment "$number" --body-file report.md
