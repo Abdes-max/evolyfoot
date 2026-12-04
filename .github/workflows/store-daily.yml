@@ -37,7 +37,7 @@ jobs:
           node-version: 22
 
       - name: Tester les règles
-        run: node --test scripts/stores/lib/
+        run: node --test scripts/stores/lib/*.test.mjs
 
       - name: Suivre les stores
         env:
