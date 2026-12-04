@@ -93,3 +93,10 @@ test("build TestFlight numéroté sous la version App Store : jamais soumis", ()
   assert.equal(plan.owner, true);
   assert.match(plan.notes[0], /inférieure/);
 });
+
+test("« 1.1.0 » et « 1.1 » sont la même version", () => {
+  const ios = appStore([["1.1", "REJECTED", "100"]], [["1.1.0", "100"]]);
+  const plan = planStoreActions({ play: inStep, appStore: ios });
+  assert.deepEqual(plan.actions, []);
+  assert.equal(plan.owner, true);
+});
