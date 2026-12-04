@@ -239,7 +239,7 @@ Lancement manuel : choisir l'appli (`apps`) et décocher « Envoyer sur TestFlig
 Même méthode qu'arena-pulse (TournArena), sans EAS ni Fastlane :
 
 - `.github/workflows/deploy-android.yml` construit Coach et Player sur un runner Linux à chaque merge qui touche le mobile (seulement les applis concernées). `expo prebuild` régénère `android/`, le `versionCode` est le numéro de run, l'App Bundle est signé avec la clé d'upload puis envoyé sur la **piste de test interne** (jamais la production). L'App Bundle reste aussi dans les artefacts du run.
-- `.github/workflows/promote-android-production.yml` (manuel) promeut vers la production une release déjà testée sur la piste interne, sans reconstruire (`scripts/play-store/promote-android-release.mjs`).
+- `.github/workflows/promote-android-production.yml` (manuel) promeut une release déjà testée sur la piste interne vers la production ou le test fermé (`alpha`), sans reconstruire (`scripts/play-store/promote-android-release.mjs`). Le suivi quotidien (section suivante) fait cette promotion tout seul.
 
 À faire une seule fois :
 
@@ -252,6 +252,27 @@ Même méthode qu'arena-pulse (TournArena), sans EAS ni Fastlane :
 Tant que l'appli n'a jamais été publiée, Google n'accepte que des releases en brouillon : le workflow les envoie en `draft`. Une fois la fiche validée, la variable de dépôt `ANDROID_RELEASE_STATUS=completed` les publie directement aux testeurs internes.
 
 Notifications push Android : `expo-notifications` a besoin d'un projet Firebase (`google-services.json` dans chaque appli) et des identifiants FCM côté Expo. Sans eux, l'appli fonctionne mais ne reçoit pas de notifications.
+
+### Suivi quotidien des stores
+
+`.github/workflows/store-daily.yml` tourne chaque jour à 08:17 (heure de Paris en hiver, 09:17 en été) et se lance aussi à la main, avec l'option `dry_run` pour planifier sans rien changer. Pour Coach et Player :
+
+1. il lit l'App Store et Google Play (`scripts/stores/store-status.mjs`, lecture seule) ;
+2. **Google Play** : le dernier build de la piste interne passe en test fermé (`alpha`, mêmes testeurs, le test de 14 jours continue), puis la production est tentée une fois par jour. Un refus « Precondition check failed » veut dire que l'accès à la production n'est pas encore accordé (Play Console → Tableau de bord → Demander l'accès à la production) : signalé, jamais contourné ;
+3. **App Store** : le dernier build TestFlight prêt est soumis à la revue (publication dès l'approbation) s'il n'est pas déjà chez Apple. Une version en revue n'est jamais retirée ; une version refusée n'est resoumise qu'avec un build plus récent ; un build numéroté sous la version en vente n'est jamais soumis ;
+4. **TestFlight** : le dernier build prêt est ajouté aux groupes de test externes (ex. « Testeurs Coach », lien public https://testflight.apple.com/join/QnxWhyjd) puis envoyé à la revue bêta ;
+5. il commente un rapport court en français sur l'issue GitHub « Suivi quotidien des stores ».
+
+Les règles sont pures et testées (`scripts/stores/lib/store-plan.mjs`, `node --test scripts/stores/lib/*.test.mjs`, aussi lancés par le workflow) ; les actions passent par `promote-android-release.mjs`, `submit-ios-app-store.mjs` et l'API App Store Connect.
+
+**Numéro de version** : la version marketing des builds est `expo.version` dans `app.json` (Coach et Player en 1.1.0). Apple refuse une version inférieure à une version existante : pour publier une nouvelle mise à jour une fois la 1.1 en vente, incrémenter `expo.version` (et `version` du `package.json`) avant de livrer.
+
+### État des stores (4 décembre 2026)
+
+| Appli  | App Store                                                          | Google Play                                                                         |
+| ------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Coach  | 1.0 (build 94) en attente de revue ; bêta 1.1.0 (96) en revue bêta | version 19 en test fermé et en production (revue Google)                            |
+| Player | 1.0 en vente ; 1.1.0 (96) en attente de revue                      | version 19 en test fermé ; production en attente de l'accès (12 testeurs, 14 jours) |
 
 ### Checklist avant soumission aux stores
 
