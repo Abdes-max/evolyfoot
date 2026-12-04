@@ -129,6 +129,7 @@ function planAppStore(appStore) {
 //   - s'il n'a pas encore été envoyé à la revue bêta d'Apple, il y est soumis ;
 //   - une revue bêta refusée est signalée (motif dans App Store Connect).
 export function planTestFlight(appStore) {
+  if (appStore?.betaGroupsError) return { actions: [], notes: [`Groupes TestFlight illisibles : ${appStore.betaGroupsError}`] };
   const groups = appStore?.betaGroups ?? [];
   if (!groups.length) return { actions: [], notes: [] };
   const latest = (appStore.testFlightBuilds ?? []).filter((b) => b.processingState === "VALID" && b.id).sort((a, b) => Number(b.build) - Number(a.build))[0];

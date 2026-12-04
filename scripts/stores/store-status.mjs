@@ -68,16 +68,23 @@ async function readAppStore(app) {
     const included = builds.included ?? [];
     const marketing = Object.fromEntries(included.filter((i) => i.type === "preReleaseVersions").map((p) => [p.id, p.attributes.version]));
     const betaState = Object.fromEntries(included.filter((i) => i.type === "buildBetaDetails").map((d) => [d.id, d.attributes.externalBuildState]));
-    const groups = await api(`/apps/${id}/betaGroups?filter[isInternalGroup]=false&fields[betaGroups]=name,publicLinkEnabled&limit=20`);
+    // Le filtre isInternalGroup n'est pas accepté sur /apps/{id}/betaGroups : on trie ici. Une erreur sur les
+    // groupes TestFlight ne doit pas rendre l'App Store illisible : on la signale seulement.
     const betaGroups = [];
-    for (const g of groups.data) {
-      const inGroup = await api(`/betaGroups/${g.id}/builds?limit=50&fields[builds]=version`);
-      betaGroups.push({
-        id: g.id,
-        name: g.attributes.name,
-        publicLinkEnabled: Boolean(g.attributes.publicLinkEnabled),
-        buildIds: inGroup.data.map((b) => b.id),
-      });
+    let betaGroupsError = null;
+    try {
+      const groups = await api(`/apps/${id}/betaGroups?fields[betaGroups]=name,isInternalGroup,publicLinkEnabled&limit=50`);
+      for (const g of groups.data.filter((group) => !group.attributes.isInternalGroup)) {
+        const inGroup = await api(`/betaGroups/${g.id}/builds?limit=50&fields[builds]=version`);
+        betaGroups.push({
+          id: g.id,
+          name: g.attributes.name,
+          publicLinkEnabled: Boolean(g.attributes.publicLinkEnabled),
+          buildIds: inGroup.data.map((b) => b.id),
+        });
+      }
+    } catch (error) {
+      betaGroupsError = error.message.slice(0, 300);
     }
     return {
       appId: id,
@@ -94,6 +101,7 @@ async function readAppStore(app) {
         externalBuildState: betaState[b.relationships?.buildBetaDetail?.data?.id] ?? null,
       })),
       betaGroups,
+      betaGroupsError,
     };
   } catch (error) {
     return { error: error.message };
