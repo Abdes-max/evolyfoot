@@ -1,4 +1,4 @@
-// node --test scripts/stores/lib/
+// node --test scripts/stores/lib/*.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compareVersions, planStoreActions } from "./store-plan.mjs";
