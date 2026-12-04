@@ -77,6 +77,19 @@ function planAppStore(appStore) {
   if (inFlight) {
     return { actions: [], notes: [`Version ${inFlight.version} chez Apple (${inFlight.state}) : on attend.`] };
   }
+  // Apple refuse une nouvelle version inférieure à une version existante : un build TestFlight
+  // numéroté plus bas que l'App Store (ex. 0.1.1 face à 1.0) n'est jamais soumis, on le signale.
+  const highest = versions.map((v) => v.version).sort((a, b) => compareVersions(b, a))[0];
+  if (highest && compareVersions(latest.version, highest) < 0) {
+    return {
+      actions: [],
+      notes: [
+        `Le dernier build TestFlight (${latest.version}, build ${latest.build}) porte une version inférieure à celle de l'App Store (${highest}) : ` +
+          `rien soumis. Mettre expo.version de app.json au-dessus de ${highest}, puis livrer un build.`,
+      ],
+      owner: true,
+    };
+  }
   const current = versions.find((v) => v.version === latest.version);
   const submit = { kind: "ios-submit", version: latest.version, build: latest.build };
   if (!current || current.state === "PREPARE_FOR_SUBMISSION") return { actions: [submit], notes: [] };
