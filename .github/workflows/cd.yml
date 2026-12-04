@@ -8,9 +8,25 @@ name: CD
 # manuelle (l'environnement GitHub `production` n'a aucune règle de protection configurée) :
 # c'est la dernière étape (vérification de santé) qui protège contre un déploiement cassé,
 # pas une revue humaine préalable.
+#
+# Ne se déclenche que si un fichier utilisé par le site change (image Docker du web et migrations) :
+# une modif de la doc, des applis mobiles ou des workflows mobiles ne redéploie pas la prod.
 on:
   push:
     branches: [master]
+    paths:
+      - "apps/web/**"
+      - "packages/**"
+      - "!packages/**/*.md"
+      - "!packages/**/*.test.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - ".github/workflows/cd.yml"
   workflow_dispatch:
 
 # Un seul déploiement à la fois : plusieurs merges rapprochés lançaient des builds simultanés sur
