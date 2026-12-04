@@ -85,3 +85,11 @@ test("un store illisible ajoute seulement une remarque", () => {
   assert.deepEqual(plan.actions, []);
   assert.equal(plan.notes.length, 2);
 });
+
+test("build TestFlight numéroté sous la version App Store : jamais soumis", () => {
+  const ios = appStore([["1.0", "READY_FOR_SALE", "84"]], [["0.1.1", "92"]]);
+  const plan = planStoreActions({ play: inStep, appStore: ios });
+  assert.deepEqual(plan.actions, []);
+  assert.equal(plan.owner, true);
+  assert.match(plan.notes[0], /inférieure/);
+});
