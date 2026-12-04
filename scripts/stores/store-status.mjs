@@ -23,17 +23,21 @@ function jwt(alg, header, claims, key) {
   return `${unsigned}.${b64url(signature)}`;
 }
 
-async function call(url, token, method = "GET") {
-  const res = await fetch(url, { method, headers: { Authorization: `Bearer ${token}` } });
+async function call(url, token, method = "GET", body) {
+  const res = await fetch(url, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
   const text = await res.text();
   if (!res.ok) throw new Error(`${method} ${url.replace(/^https:\/\/[^/]+/, "")} : ${res.status} ${text.slice(0, 300)}`);
   return text ? JSON.parse(text) : null;
 }
 
-/** { appStoreVersions: [{ version, state, build }], testFlightBuilds: [{ version, build, processingState }] } */
-async function readAppStore(app) {
+/** Client App Store Connect (method, path, body) => JSON, ou null sans secrets. */
+export function appStoreApi() {
   const { APP_STORE_CONNECT_API_KEY_BASE64: key, APP_STORE_CONNECT_KEY_ID: kid, APP_STORE_CONNECT_ISSUER_ID: iss } = process.env;
-  if (!key || !kid || !iss) return { skipped: "secrets App Store Connect absents" };
+  if (!key || !kid || !iss) return null;
   const now = Math.floor(Date.now() / 1000);
   const token = jwt(
     "ES256",
@@ -41,16 +45,40 @@ async function readAppStore(app) {
     { iss, iat: now, exp: now + 1200, aud: "appstoreconnect-v1" },
     Buffer.from(key, "base64").toString("utf8"),
   );
-  const api = (path) => call(`https://api.appstoreconnect.apple.com/v1${path}`, token);
+  return (method, path, body) => call(`https://api.appstoreconnect.apple.com/v1${path}`, token, method, body);
+}
+
+/**
+ * { appId, appStoreVersions: [{ version, state, build }],
+ *   testFlightBuilds: [{ id, version, build, processingState, externalBuildState }],
+ *   betaGroups: [{ id, name, publicLinkEnabled, buildIds }] } (groupes de test externes seulement)
+ */
+async function readAppStore(app) {
+  const client = appStoreApi();
+  if (!client) return { skipped: "secrets App Store Connect absents" };
+  const api = (path) => client("GET", path);
   try {
     const id = (await api(`/apps?filter[bundleId]=${app.bundle}`)).data[0]?.id;
     if (!id) return { error: `appli ${app.bundle} introuvable` };
     const versions = await api(`/apps/${id}/appStoreVersions?limit=5&include=build&fields[builds]=version`);
     const buildOf = Object.fromEntries((versions.included ?? []).map((b) => [b.id, b.attributes.version]));
     const builds = await api(
-      `/builds?filter[app]=${id}&sort=-uploadedDate&limit=10&include=preReleaseVersion&fields[builds]=version,processingState,uploadedDate,preReleaseVersion&fields[preReleaseVersions]=version`,
+      `/builds?filter[app]=${id}&sort=-uploadedDate&limit=10&include=preReleaseVersion,buildBetaDetail&fields[builds]=version,processingState,uploadedDate,preReleaseVersion,buildBetaDetail&fields[preReleaseVersions]=version&fields[buildBetaDetails]=externalBuildState`,
     );
-    const marketing = Object.fromEntries((builds.included ?? []).map((p) => [p.id, p.attributes.version]));
+    const included = builds.included ?? [];
+    const marketing = Object.fromEntries(included.filter((i) => i.type === "preReleaseVersions").map((p) => [p.id, p.attributes.version]));
+    const betaState = Object.fromEntries(included.filter((i) => i.type === "buildBetaDetails").map((d) => [d.id, d.attributes.externalBuildState]));
+    const groups = await api(`/apps/${id}/betaGroups?filter[isInternalGroup]=false&fields[betaGroups]=name,publicLinkEnabled&limit=20`);
+    const betaGroups = [];
+    for (const g of groups.data) {
+      const inGroup = await api(`/betaGroups/${g.id}/builds?limit=50&fields[builds]=version`);
+      betaGroups.push({
+        id: g.id,
+        name: g.attributes.name,
+        publicLinkEnabled: Boolean(g.attributes.publicLinkEnabled),
+        buildIds: inGroup.data.map((b) => b.id),
+      });
+    }
     return {
       appId: id,
       appStoreVersions: versions.data.map((v) => ({
@@ -59,10 +87,13 @@ async function readAppStore(app) {
         build: buildOf[v.relationships?.build?.data?.id] ?? null,
       })),
       testFlightBuilds: builds.data.map((b) => ({
+        id: b.id,
         version: marketing[b.relationships?.preReleaseVersion?.data?.id] ?? null,
         build: b.attributes.version,
         processingState: b.attributes.processingState,
+        externalBuildState: betaState[b.relationships?.buildBetaDetail?.data?.id] ?? null,
       })),
+      betaGroups,
     };
   } catch (error) {
     return { error: error.message };

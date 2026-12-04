@@ -124,13 +124,39 @@ function planAppStore(appStore) {
   return { actions: [], notes: [`Version ${current.version} dans un état inattendu (${current.state}) : rien fait.`], owner: true };
 }
 
+// TestFlight (groupes de test externes, ex. « Testeurs Coach » avec lien public) :
+//   - le dernier build prêt (VALID) est ajouté à chaque groupe externe qui ne l'a pas ;
+//   - s'il n'a pas encore été envoyé à la revue bêta d'Apple, il y est soumis ;
+//   - une revue bêta refusée est signalée (motif dans App Store Connect).
+export function planTestFlight(appStore) {
+  const groups = appStore?.betaGroups ?? [];
+  if (!groups.length) return { actions: [], notes: [] };
+  const latest = (appStore.testFlightBuilds ?? []).filter((b) => b.processingState === "VALID" && b.id).sort((a, b) => Number(b.build) - Number(a.build))[0];
+  if (!latest) return { actions: [], notes: [] };
+  const build = { buildId: latest.id, build: latest.build, version: latest.version };
+  const actions = groups.filter((g) => !g.buildIds.includes(latest.id)).map((g) => ({ kind: "testflight-add", groupId: g.id, group: g.name, ...build }));
+  if (latest.externalBuildState === "READY_FOR_BETA_SUBMISSION") actions.push({ kind: "testflight-submit", ...build });
+  const notes = [];
+  let owner = false;
+  if (latest.externalBuildState === "BETA_REJECTED") {
+    notes.push(`TestFlight : revue bêta du build ${latest.build} refusée par Apple (motif dans App Store Connect, onglet TestFlight).`);
+    owner = true;
+  }
+  if (latest.externalBuildState === "MISSING_EXPORT_COMPLIANCE") {
+    notes.push(`TestFlight : le build ${latest.build} attend la déclaration de chiffrement (export compliance) dans App Store Connect.`);
+    owner = true;
+  }
+  return { actions, notes, owner };
+}
+
 /** { actions, notes, owner } pour l'état d'une appli ({ appStore, play }). */
 export function planStoreActions(status) {
   const play = planPlay(status.play);
   const ios = planAppStore(status.appStore);
+  const beta = status.appStore && !status.appStore.error && !status.appStore.skipped ? planTestFlight(status.appStore) : { actions: [], notes: [] };
   return {
-    actions: [...play.actions, ...ios.actions],
-    notes: [...play.notes, ...ios.notes],
-    owner: Boolean(ios.owner),
+    actions: [...play.actions, ...ios.actions, ...beta.actions],
+    notes: [...play.notes, ...ios.notes, ...beta.notes],
+    owner: Boolean(ios.owner || beta.owner),
   };
 }
