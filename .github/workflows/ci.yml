@@ -1,13 +1,9 @@
 name: CI
 
-# Doc seule (docs/, fichiers .md) : pas de CI, rien à vérifier.
+# Sur les PR seulement : la fusion (squash) reprend le contenu déjà vérifié sur la PR, et le
+# déploiement contrôle ensuite la santé du site. Doc seule (docs/, fichiers .md) : pas de CI.
 on:
   pull_request:
-    branches: [master]
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
-  push:
     branches: [master]
     paths-ignore:
       - "docs/**"
@@ -34,7 +30,7 @@ jobs:
           fetch-depth: 0
       - id: diff
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "web=true" >> "$GITHUB_OUTPUT"; exit 0
@@ -52,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: changes
     env:
-      TURBO_SCOPE: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+      TURBO_SCOPE: --affected
       DATABASE_URL: postgresql://evolyfoot:evolyfoot_ci@localhost:5432/evolyfoot_test?schema=public
     services:
       postgres:
@@ -97,9 +93,9 @@ jobs:
         run: pnpm db:generate
       - name: Appliquer les migrations PostgreSQL
         run: pnpm db:migrate:deploy
-      # Sur une PR, turbo ne vérifie que les paquets touchés et ceux qui en dépendent (--affected) :
+      # turbo ne vérifie que les paquets touchés et ceux qui en dépendent (--affected) :
       # une modif du web ne relance pas l'export des deux applis mobiles, et inversement. Un changement
-      # global (lockfile, turbo.json, package.json racine) relance tout. Sur master, tout est vérifié.
+      # global (lockfile, turbo.json, package.json racine) relance tout.
       - name: Vérifier les types
         run: pnpm exec turbo run typecheck $TURBO_SCOPE
       - name: Analyser le code
