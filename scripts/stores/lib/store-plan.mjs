@@ -90,7 +90,8 @@ function planAppStore(appStore) {
       owner: true,
     };
   }
-  const current = versions.find((v) => v.version === latest.version);
+  // « 1.1.0 » (app.json) et « 1.1 » (App Store) désignent la même version.
+  const current = versions.find((v) => compareVersions(v.version, latest.version) === 0);
   const submit = { kind: "ios-submit", version: latest.version, build: latest.build };
   if (!current || current.state === "PREPARE_FOR_SUBMISSION") return { actions: [submit], notes: [] };
 
