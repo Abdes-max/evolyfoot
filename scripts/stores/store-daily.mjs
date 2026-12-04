@@ -13,7 +13,7 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { planStoreActions, trackCode } from "./lib/store-plan.mjs";
-import { APPS, readStoreStatus } from "./store-status.mjs";
+import { APPS, appStoreApi, readStoreStatus } from "./store-status.mjs";
 
 const scripts = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dryRun = process.env.DRY_RUN === "true";
@@ -49,9 +49,46 @@ const lastLine = (output, marker) =>
     ?.trim() ?? "";
 
 function describe(action) {
-  return action.kind === "ios-submit"
-    ? `App Store : soumission de ${action.version} (build ${action.build})`
-    : `Google Play : version ${action.versionCode} vers ${action.track === "alpha" ? "le test fermé" : "la production"}`;
+  if (action.kind === "ios-submit") return `App Store : soumission de ${action.version} (build ${action.build})`;
+  if (action.kind === "testflight-add") return `TestFlight : build ${action.build} ajouté au groupe « ${action.group} »`;
+  if (action.kind === "testflight-submit") return `TestFlight : build ${action.build} envoyé à la revue bêta d'Apple`;
+  return `Google Play : version ${action.versionCode} vers ${action.track === "alpha" ? "le test fermé" : "la production"}`;
+}
+
+const WHATS_NEW =
+  "Nouvelle version bêta. Merci de signaler tout bug ou écran peu clair avec le bouton « Envoyer un commentaire » de TestFlight (une capture d'écran suffit).";
+
+/** Ajout d'un build à un groupe externe, ou envoi à la revue bêta (avec le texte « À tester » en français). */
+async function executeTestFlight(action) {
+  const api = appStoreApi();
+  try {
+    if (action.kind === "testflight-add") {
+      await api("POST", `/betaGroups/${action.groupId}/relationships/builds`, { data: [{ type: "builds", id: action.buildId }] });
+      return { ok: true, text: "fait" };
+    }
+    const localizations = await api("GET", `/builds/${action.buildId}/betaBuildLocalizations?limit=20`);
+    const fr = localizations.data.find((l) => l.attributes.locale?.startsWith("fr"));
+    if (!fr) {
+      await api("POST", "/betaBuildLocalizations", {
+        data: {
+          type: "betaBuildLocalizations",
+          attributes: { locale: "fr-FR", whatsNew: WHATS_NEW },
+          relationships: { build: { data: { type: "builds", id: action.buildId } } },
+        },
+      });
+    } else if (!fr.attributes.whatsNew) {
+      await api("PATCH", `/betaBuildLocalizations/${fr.id}`, {
+        data: { type: "betaBuildLocalizations", id: fr.id, attributes: { whatsNew: WHATS_NEW } },
+      });
+    }
+    await api("POST", "/betaAppReviewSubmissions", {
+      data: { type: "betaAppReviewSubmissions", relationships: { build: { data: { type: "builds", id: action.buildId } } } },
+    });
+    return { ok: true, text: "fait" };
+  } catch (error) {
+    console.error(error.message);
+    return { ok: false, text: `échec : ${error.message.slice(0, 200)}`, owner: true };
+  }
 }
 
 function execute(app, action, failedAlpha) {
@@ -106,6 +143,13 @@ function stateLines(status) {
   } else {
     lines.push(`- App Store : illisible (${ios?.error ?? ios?.skipped})`);
   }
+  for (const group of ios?.betaGroups ?? []) {
+    const latest = ios.testFlightBuilds?.find((b) => group.buildIds.includes(b.id));
+    lines.push(
+      `- TestFlight « ${group.name} »${group.publicLinkEnabled ? " (lien public)" : ""} : ` +
+        (latest ? `build ${latest.build}${latest.externalBuildState ? ` (${latest.externalBuildState})` : ""}` : "aucun build récent"),
+    );
+  }
   const play = status.play;
   if (play?.tracks) {
     const code = (name) => trackCode(play.tracks, name) || "–";
@@ -133,7 +177,7 @@ async function main() {
         continue;
       }
       acted = true;
-      const result = execute(app, action, failedAlpha);
+      const result = action.kind.startsWith("testflight-") ? await executeTestFlight(action) : execute(app, action, failedAlpha);
       if (action.kind === "play-promote" && action.track === "alpha" && !result.ok) failedAlpha = true;
       owner ||= Boolean(result.owner);
       done.push(`- ${describe(action)} : ${result.text}`);

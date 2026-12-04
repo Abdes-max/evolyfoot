@@ -1,6 +1,7 @@
 # Suivi quotidien des stores, entièrement dans GitHub Actions (les secrets des stores n'existent qu'ici) :
 # lit l'App Store et Google Play pour Coach et Player, promeut le dernier build Android interne en test
-# fermé (et tente la production), soumet à Apple le dernier build TestFlight prêt, puis commente un
+# fermé (et tente la production), soumet à Apple le dernier build TestFlight prêt, l'ajoute aux groupes
+# TestFlight externes (et à la revue bêta), puis commente un
 # rapport court en français sur l'issue « Suivi quotidien des stores » (créée si absente).
 # Règles : scripts/stores/lib/store-plan.mjs. Ne retire jamais une version de la revue Apple,
 # ne change jamais de piste ni de testeurs Play. Mêmes secrets que deploy-ios.yml et deploy-android.yml.

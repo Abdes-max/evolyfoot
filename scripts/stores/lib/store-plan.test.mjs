@@ -1,7 +1,7 @@
 // node --test scripts/stores/lib/*.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compareVersions, planStoreActions } from "./store-plan.mjs";
+import { compareVersions, planStoreActions, planTestFlight } from "./store-plan.mjs";
 
 const tracks = (internal, alpha, production) => ({
   tracks: [
@@ -97,6 +97,59 @@ test("build TestFlight numéroté sous la version App Store : jamais soumis", ()
 test("« 1.1.0 » et « 1.1 » sont la même version", () => {
   const ios = appStore([["1.1", "REJECTED", "100"]], [["1.1.0", "100"]]);
   const plan = planStoreActions({ play: inStep, appStore: ios });
+  assert.deepEqual(plan.actions, []);
+  assert.equal(plan.owner, true);
+});
+
+const beta = (builds, groupBuildIds) => ({
+  testFlightBuilds: builds.map(([id, build, externalBuildState, processingState = "VALID"]) => ({
+    id,
+    build,
+    version: "1.1.0",
+    processingState,
+    externalBuildState,
+  })),
+  betaGroups: [{ id: "g1", name: "Testeurs Coach", publicLinkEnabled: true, buildIds: groupBuildIds }],
+});
+
+test("TestFlight : nouveau build ajouté au groupe externe puis soumis à la revue bêta", () => {
+  const plan = planTestFlight(
+    beta(
+      [
+        ["b97", "97", "READY_FOR_BETA_SUBMISSION"],
+        ["b96", "96", "IN_BETA_TESTING"],
+      ],
+      ["b96"],
+    ),
+  );
+  assert.deepEqual(plan.actions, [
+    { kind: "testflight-add", groupId: "g1", group: "Testeurs Coach", buildId: "b97", build: "97", version: "1.1.0" },
+    { kind: "testflight-submit", buildId: "b97", build: "97", version: "1.1.0" },
+  ]);
+});
+
+test("TestFlight : build déjà dans le groupe et en revue bêta : rien", () => {
+  assert.deepEqual(planTestFlight(beta([["b97", "97", "WAITING_FOR_BETA_REVIEW"]], ["b97"])).actions, []);
+});
+
+test("TestFlight : build en traitement ignoré, sans groupe externe rien", () => {
+  assert.deepEqual(
+    planTestFlight(
+      beta(
+        [
+          ["b98", "98", null, "PROCESSING"],
+          ["b97", "97", "IN_BETA_TESTING"],
+        ],
+        ["b97"],
+      ),
+    ).actions,
+    [],
+  );
+  assert.deepEqual(planTestFlight({ testFlightBuilds: [{ id: "b1", build: "1", processingState: "VALID" }], betaGroups: [] }).actions, []);
+});
+
+test("TestFlight : revue bêta refusée signalée", () => {
+  const plan = planTestFlight(beta([["b97", "97", "BETA_REJECTED"]], ["b97"]));
   assert.deepEqual(plan.actions, []);
   assert.equal(plan.owner, true);
 });
