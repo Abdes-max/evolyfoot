@@ -1,0 +1,69 @@
+# Suivi quotidien des stores, entièrement dans GitHub Actions (les secrets des stores n'existent qu'ici) :
+# lit l'App Store et Google Play pour Coach et Player, promeut le dernier build Android interne en test
+# fermé (et tente la production), soumet à Apple le dernier build TestFlight prêt, puis commente un
+# rapport court en français sur l'issue « Suivi quotidien des stores » (créée si absente).
+# Règles : scripts/stores/lib/store-plan.mjs. Ne retire jamais une version de la revue Apple,
+# ne change jamais de piste ni de testeurs Play. Mêmes secrets que deploy-ios.yml et deploy-android.yml.
+name: Suivi quotidien des stores
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # 08:17 à Paris (heure d'hiver ; 09:17 en été)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Planifier et rapporter seulement, sans rien changer dans les stores.
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: store-daily
+  cancel-in-progress: false
+
+jobs:
+  follow-up:
+    name: Lire les stores, promouvoir, soumettre, rapporter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Tester les règles
+        run: node --test scripts/stores/lib/
+
+      - name: Suivre les stores
+        env:
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          REVIEW_COACH_LOGIN: ${{ secrets.APP_REVIEW_COACH_LOGIN }}
+          REVIEW_COACH_PASSWORD: ${{ secrets.APP_REVIEW_COACH_PASSWORD }}
+          REVIEW_PLAYER_LOGIN: ${{ secrets.APP_REVIEW_PLAYER_LOGIN }}
+          REVIEW_PLAYER_PASSWORD: ${{ secrets.APP_REVIEW_PLAYER_PASSWORD }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: node scripts/stores/store-daily.mjs
+
+      - name: Commenter le rapport sur l'issue de suivi
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Suivi quotidien des stores
+        run: |
+          [ -f store-daily-report.md ] || echo "### Suivi des stores : pas de rapport (voir le log)" > store-daily-report.md
+          issue=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -z "$issue" ]; then
+            url=$(gh issue create --title "$TITLE" \
+              --body "Rapport quotidien du workflow « Suivi quotidien des stores » (.github/workflows/store-daily.yml) pour Coach et Player.")
+            issue=${url##*/}
+          fi
+          gh issue comment "$issue" --body-file store-daily-report.md
