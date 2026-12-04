@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       web: ${{ steps.diff.outputs.web }}
+      docker: ${{ steps.diff.outputs.docker }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -33,10 +34,15 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "web=true" >> "$GITHUB_OUTPUT"; exit 0
+            echo "web=true" >> "$GITHUB_OUTPUT"; echo "docker=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           files=$(git diff --name-only "$BASE" HEAD)
           echo "$files"
+          if echo "$files" | grep -qE '^(Dockerfile|\.dockerignore|docker-compose\.yml|pnpm-lock\.yaml|pnpm-workspace\.yaml|package\.json|apps/web/package\.json|packages/[^/]+/package\.json)$'; then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docker=false" >> "$GITHUB_OUTPUT"
+          fi
           if echo "$files" | grep -qvE '^(apps/mobile/|apps/mobile-player/|scripts/|docs/|.*\.md$|\.github/workflows/(deploy-ios|deploy-android|promote-android-production|submit-ios-app-store|store-daily)\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
@@ -106,6 +112,22 @@ jobs:
         run: pnpm exec turbo run test $TURBO_SCOPE
       - name: Construire les applications
         run: pnpm exec turbo run build $TURBO_SCOPE
+
+  # Image de prod du web : construite seulement si sa recette ou les dépendances changent, pour
+  # qu'une image cassée soit vue sur la PR plutôt qu'au déploiement.
+  docker:
+    name: Image Docker du web
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Construire les images web et migrator
+        run: |
+          docker build --target migrator -t evolyfoot-migrator .
+          docker build --target web -t evolyfoot-web .
+          docker images evolyfoot-web --format '{{.Repository}} {{.Size}}'
 
   e2e:
     name: Parcours end-to-end

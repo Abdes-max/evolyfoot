@@ -12,3 +12,9 @@ playwright-report
 .env
 .env.*
 !.env.example
+# Applis mobiles : inutiles à l'image du web, seul leur package.json est gardé (voir Dockerfile).
+apps/mobile/*
+!apps/mobile/package.json
+apps/mobile-player/*
+!apps/mobile-player/package.json
+docs
