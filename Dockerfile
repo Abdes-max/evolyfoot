@@ -11,12 +11,15 @@ FROM node:22.23.3-bookworm-slim AS base
 RUN corepack enable
 WORKDIR /repo
 
-# --- Dépendances : installation unique pour tout le workspace pnpm. ---
+# --- Dépendances : seulement celles du web et des paquets dont il dépend. ---
 # Une seule COPY complète (pas d'optimisation manifest-first) : plus simple à maintenir
 # qu'un COPY par package.json de workspace, au prix d'un cache Docker moins fin.
+# Les applis mobiles (Expo, React Native) ne sont pas installées : le site n'en a pas besoin et
+# leur installation allongeait chaque déploiement. Leurs sources sont exclues par .dockerignore,
+# seul leur package.json reste (pnpm lit tous les manifestes du workspace).
 FROM base AS deps
 COPY . .
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --filter "@evolyfoot/web..."
 
 # --- Build : génère le client Prisma puis la sortie autonome de Next.js. ---
 FROM deps AS builder

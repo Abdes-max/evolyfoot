@@ -239,10 +239,13 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x ./gradlew
+          # Seulement les architectures des téléphones (ARM 64 et 32 bits) : les variantes x86 ne
+          # servent qu'aux émulateurs et doublaient presque la compilation du code natif.
+          abis="-PreactNativeArchitectures=arm64-v8a,armeabi-v7a"
           if [ -f "$RUNNER_TEMP/signing.init.gradle" ]; then
-            ./gradlew bundleRelease --no-daemon --init-script "$RUNNER_TEMP/signing.init.gradle"
+            ./gradlew bundleRelease --no-daemon "$abis" --init-script "$RUNNER_TEMP/signing.init.gradle"
           else
-            ./gradlew bundleRelease --no-daemon
+            ./gradlew bundleRelease --no-daemon "$abis"
           fi
           ls -la app/build/outputs/bundle/release/
           # Google refuse un App Bundle signé en debug : on le vérifie ici plutôt qu'à l'envoi.
