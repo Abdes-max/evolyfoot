@@ -104,6 +104,9 @@ describe("roster", () => {
     render(<EquipePage />);
     const retirer = await screen.findByRole("button", { name: "Retirer Kylian" });
     fireEvent.click(retirer);
+    // Rien n'est supprimé avant la confirmation.
+    expect(screen.getByText("Kylian")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retirer" }));
 
     await waitFor(() => expect(screen.queryByText("Kylian")).not.toBeInTheDocument());
   });

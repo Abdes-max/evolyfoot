@@ -319,24 +319,45 @@
   padding: 9px 11px;
   color: var(--ink);
 }
-.roster-row-actions {
+.roster-row-actions,
+.roster-row-confirm {
   display: flex;
-  gap: 7px;
+  align-items: center;
+  gap: 12px;
 }
-.roster-row-actions button {
-  min-width: 34px;
-  min-height: 34px;
+.roster-row-confirm span {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.roster-row-actions button,
+.roster-row-confirm button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 6px 10px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
 }
-.roster-row-actions button:hover {
+.roster-row-actions button:hover,
+.roster-row-confirm button:hover {
   color: var(--ink);
+}
+.roster-row-actions .roster-remove:hover {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.roster-row-confirm .roster-remove-confirm {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  color: var(--bad);
 }
 .roster-row small.field-error {
   width: 100%;

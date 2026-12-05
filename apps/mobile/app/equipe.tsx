@@ -4,8 +4,9 @@ import { Link, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { CollapsibleSection } from "../components/collapsible-section";
 import { CompetitionLineupEditor } from "../components/competition-lineup";
+import { PencilIcon, TrashIcon } from "../components/icons";
 import { PlayerAvatar } from "../components/player-avatar";
-import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { TeamCrest } from "../components/team-crest";
 import { useAuth, type AuthResult } from "../lib/auth-context";
 import { useUnread } from "../lib/push";
@@ -99,11 +100,19 @@ export default function EquipeScreen() {
     setEditingId(null);
   }
 
-  async function confirmRemove(id: string) {
+  async function remove(id: string) {
     const result = await removePlayer(id);
     if (!result.ok) {
       setRowError({ id, message: result.error });
     }
+  }
+
+  // La corbeille demande confirmation : un toucher à côté du crayon ne retire plus un joueur par erreur.
+  function confirmRemove(id: string, name: string) {
+    Alert.alert(`Retirer ${name} ?`, "Le joueur quitte l’effectif de l’équipe.", [
+      { text: "Annuler", style: "cancel" },
+      { text: "Retirer", style: "destructive", onPress: () => void remove(id) },
+    ]);
   }
 
   return (
@@ -244,12 +253,17 @@ export default function EquipeScreen() {
                         <TouchableOpacity
                           accessibilityLabel={`Renommer ${player.name}`}
                           onPress={() => startEditing(player.id, player.firstName, player.lastName)}
-                          style={styles.rowButton}
+                          style={styles.iconButton}
                         >
-                          <Text style={styles.rowButtonText}>✎</Text>
+                          <PencilIcon color={colors.ink} />
                         </TouchableOpacity>
-                        <TouchableOpacity accessibilityLabel={`Retirer ${player.name}`} onPress={() => confirmRemove(player.id)} style={styles.rowButton}>
-                          <Text style={styles.rowButtonText}>✕</Text>
+                        <TouchableOpacity
+                          accessibilityLabel={`Retirer ${player.name}`}
+                          accessibilityRole="button"
+                          onPress={() => confirmRemove(player.id, player.name)}
+                          style={styles.iconButton}
+                        >
+                          <TrashIcon color={colors.danger} />
                         </TouchableOpacity>
                       </View>
                     </>
@@ -432,9 +446,9 @@ const styles = themedStyles(() =>
       padding: 9,
       color: colors.ink,
     },
-    rowActions: { flexDirection: "row", gap: 7 },
+    rowActions: { flexDirection: "row", gap: 12 },
     rowButton: {
-      minHeight: 36,
+      minHeight: 44,
       justifyContent: "center",
       paddingHorizontal: 12,
       backgroundColor: colors.paper,
@@ -442,7 +456,17 @@ const styles = themedStyles(() =>
       borderWidth: 1,
       borderRadius: radii.sm,
     },
-    rowButtonText: { fontSize: 10, fontWeight: "800", color: colors.ink },
+    rowButtonText: { fontSize: 13, fontWeight: "800", color: colors.ink },
+    iconButton: {
+      width: 44,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.paper,
+      borderColor: colors.line,
+      borderWidth: 1,
+      borderRadius: radii.sm,
+    },
     empty: { color: colors.muted, fontSize: 11, textAlign: "center", marginTop: 30 },
   }),
 );

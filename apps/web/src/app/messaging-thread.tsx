@@ -18,8 +18,10 @@ function formatTime(iso: string): string {
 
 // Fil de discussion coach <-> joueur/tuteur, réutilisé des deux côtés (fiche joueur du coach,
 // onglet Messages du joueur/tuteur) -- seuls `fetchUrl`/`sendUrl`/`viewerRole` changent. Pas de
-// temps réel (websocket) pour cette première version : rechargé à l'ouverture et après envoi,
-// avec un bouton "Actualiser" pour le reste.
+// websocket : rechargé à l'ouverture, après envoi, puis toutes les 30 secondes tant que l'onglet est
+// visible (même rythme que la cloche des notifications) ; le bouton "Actualiser" reste disponible.
+const refreshMs = 30_000;
+
 export function MessagingThread({ fetchUrl, sendUrl, viewerRole }: { fetchUrl: string; sendUrl: string; viewerRole: MessageAuthorRole }) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
@@ -51,6 +53,15 @@ export function MessagingThread({ fetchUrl, sendUrl, viewerRole }: { fetchUrl: s
     return () => {
       cancelled = true;
     };
+  }, [fetchUrl]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void reload();
+    }, refreshMs);
+    return () => clearInterval(timer);
+    // reload ne dépend que de fetchUrl.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchUrl]);
 
   async function reload() {
