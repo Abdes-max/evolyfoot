@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { router, useLocalSearchParams } from "expo-router";
 import { competitionRecordLabel, concernedPlayers, type CompetitionLineup, type GameFormat, type PlayerSelection } from "@evolyfoot/domain";
 import { useEffect, useState } from "react";
@@ -360,7 +360,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 50 },
     back: { color: colors.primary, fontSize: 12, fontWeight: "800", marginBottom: 16 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, fontWeight: "800", color: colors.ink, marginTop: 10 },
+    title: { fontSize: 26, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 13, color: colors.muted, marginTop: 6 },
     form: { marginTop: 20, padding: spacing.md, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md, backgroundColor: colors.surface },
     formTitle: { fontSize: 16, fontWeight: "800", color: colors.ink },

@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   buildDevelopmentPlan,
   isPastSession,
@@ -155,7 +155,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 48 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 10, marginBottom: 20 },
+    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 20, fontFamily: fonts.display, textTransform: "uppercase" },
     tabs: {
       flexDirection: "row",
       gap: 6,

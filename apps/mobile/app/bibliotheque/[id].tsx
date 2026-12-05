@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { findTrainingActivity, type PersonalExercise, type TrainingActivity } from "@evolyfoot/domain";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -101,7 +101,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, fontWeight: "800", color: colors.ink, marginTop: 10, marginBottom: 12 },
+    title: { fontSize: 26, color: colors.ink, marginTop: 10, marginBottom: 12, fontFamily: fonts.display, textTransform: "uppercase" },
     muted: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 4, marginBottom: 8 },
     error: { fontSize: 12, fontWeight: "700", color: colors.danger },
     facts: { flexDirection: "row", gap: 8, marginBottom: 12 },

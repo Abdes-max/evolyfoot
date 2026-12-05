@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { playerPositionCodes, playerPositions } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -89,7 +89,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 48, gap: 10 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 24, fontWeight: "800", color: colors.ink, marginBottom: spacing.sm },
+    title: { fontSize: 24, color: colors.ink, marginBottom: spacing.sm, fontFamily: fonts.display, textTransform: "uppercase" },
     muted: { fontSize: 12, lineHeight: 18, color: colors.muted },
     row: {
       flexDirection: "row",

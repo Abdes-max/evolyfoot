@@ -11,6 +11,7 @@ import {
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Defs, Image as SvgImage, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { themedStyles } from "../lib/themed-styles";
+import { TeamCrest } from "./team-crest";
 
 const CARD_WIDTH = 300;
 const CARD_HEIGHT = 470;
@@ -29,13 +30,15 @@ interface PlayerCardProps {
   preferredFoot: string | null;
   scores: PlayerEvaluationScores | null;
   season: PlayerSeasonTotals;
+  // Club du joueur : son écusson se place sous la note, comme sur une carte de joueur de foot.
+  team?: { name: string; logo?: string | null } | null;
 }
 
 function frenchNumber(value: number): string {
   return value.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
 }
 
-export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot, scores, season }: PlayerCardProps) {
+export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot, scores, season, team }: PlayerCardProps) {
   const positionCode = position ? (playerPositionCodes[position as PlayerPosition] ?? position) : null;
   const topScore = scores ? Math.max(...playerEvaluationAspects.map((aspect) => scores[aspect])) : null;
   const columns = [playerEvaluationAspects.slice(0, 4), playerEvaluationAspects.slice(4)];
@@ -64,6 +67,11 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
           <Text style={styles.overall}>{scores ? frenchNumber(playerOverallScore(scores)) : "—"}</Text>
           {positionCode ? <Text style={styles.position}>{positionCode}</Text> : null}
           {jerseyNumber ? <Text style={styles.jersey}>N° {jerseyNumber}</Text> : null}
+          {team ? (
+            <View accessibilityLabel={`Club : ${team.name}`} style={styles.club}>
+              <TeamCrest logo={team.logo} name={team.name} size={40} />
+            </View>
+          ) : null}
         </View>
         {photo ? (
           <Svg accessibilityLabel={`Photo de ${name}`} height={PHOTO_HEIGHT} style={styles.photo} width={PHOTO_WIDTH}>
@@ -136,6 +144,18 @@ const styles = themedStyles(() =>
     overall: { color: colors.lime, fontSize: 46, lineHeight: 50, fontWeight: "900", ...glow(colors.lime) },
     position: { color: colors.primary, fontSize: 20, fontWeight: "900", ...glow(colors.primary) },
     jersey: { color: colors.ink, fontSize: 12, fontWeight: "800", marginTop: 2 },
+    // Écusson cerclé de l'accent avec un halo, comme les contours de la carte.
+    club: {
+      marginTop: 8,
+      padding: 3,
+      borderRadius: 26,
+      backgroundColor: "rgba(7,18,31,0.7)",
+      shadowColor: colors.primary,
+      shadowOpacity: 0.6,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 0 },
+      elevation: 6,
+    },
     photo: { position: "absolute", top: -22, right: -24 },
     initial: { color: colors.primary, fontSize: 96, lineHeight: 112, fontWeight: "900", marginRight: 22, ...glow(colors.primary) },
     name: {

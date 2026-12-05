@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   fieldClock,
   fieldSteps,
@@ -207,7 +207,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48, gap: 14 },
     head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     back: { fontSize: 13, fontWeight: "800", color: colors.primary },
-    title: { fontSize: 26, fontWeight: "800", color: colors.ink },
+    title: { fontSize: 26, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 15, lineHeight: 21, color: colors.ink },
     muted: { fontSize: 12, lineHeight: 17, color: colors.muted },
     link: { fontSize: 13, fontWeight: "800", color: colors.primary },

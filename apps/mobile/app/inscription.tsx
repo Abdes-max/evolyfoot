@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
@@ -61,7 +61,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingTop: 64 },
     step: { fontSize: 12, fontWeight: "800", letterSpacing: 1.2, color: colors.primary },
-    title: { fontSize: 34, lineHeight: 39, fontWeight: "800", color: colors.ink, marginTop: 12 },
+    title: { fontSize: 34, lineHeight: 39, color: colors.ink, marginTop: 12, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 10, marginBottom: 30 },
     label: { fontSize: 12, fontWeight: "800", color: colors.ink, marginBottom: 9, marginTop: 18 },
     input: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radii.sm, padding: 14, color: colors.ink },

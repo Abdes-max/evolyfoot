@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   addSubstitute,
   assignPlayerToSlot,
@@ -522,7 +522,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     titleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
-    title: { fontSize: 26, fontWeight: "800", color: colors.ink },
+    title: { fontSize: 26, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
     feedBadge: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.primary },
     feedBadgeText: { fontSize: 12, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
     body: { fontSize: 12.5, color: colors.muted, marginTop: 6 },

@@ -4,16 +4,16 @@
 export const darkColors = {
   ink: "#f4f6f9",
   muted: "#8b96a8",
-  paper: "#070b12",
-  surface: "#101722",
+  paper: "#0a0e15",
+  surface: "#121924",
   line: "#232c3c",
-  primary: "#2fd4ff",
+  primary: "#3ec6f5",
   primaryDark: "#123349",
   primarySoft: "#0f2233",
   primaryInk: "#062330",
   warn: "#ffb073",
   warnSoft: "#3a2416",
-  danger: "#ff8fa3",
+  danger: "#ff8080",
   dangerSoft: "#3a1a20",
   lime: "#c6ff3d",
   orange: "#ffb073",
@@ -60,6 +60,10 @@ export function parseTheme(value: string | null | undefined): ThemeName {
 export const colors: Palette = new Proxy(darkColors as Palette, {
   get: (_target, key) => (currentTheme === "light" ? lightColors : darkColors)[key as keyof Palette],
 });
+
+// Police des titres, la même que sur le web (Barlow Condensed, en capitales) : chargée par chaque appli au démarrage
+// (expo-font, fichier dans assets/fonts). Tant qu'elle n'est pas chargée, le texte garde la police du système.
+export const fonts = { display: "BarlowCondensed-ExtraBold" } as const;
 
 export const radii = { sm: 10, md: 18, lg: 28, pill: 999 } as const;
 

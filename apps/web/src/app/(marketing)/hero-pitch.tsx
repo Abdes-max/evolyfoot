@@ -31,7 +31,7 @@ export function HeroPitch() {
       </g>
       {teammates.map((player) => (
         <g className="m-pitch-player" key={player.label}>
-          <circle cx={player.x} cy={player.y} fill="#2fd4ff" r="15" />
+          <circle cx={player.x} cy={player.y} fill="#3ec6f5" r="15" />
           <text x={player.x} y={player.y + 4}>
             {player.label}
           </text>

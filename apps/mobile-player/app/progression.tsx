@@ -7,8 +7,11 @@ import {
   type PlayerEvaluationScores,
 } from "@evolyfoot/domain";
 import { Fragment, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, Platform } from "react-native";
 import Svg, { Circle, Line, Polygon, Text as SvgText } from "react-native-svg";
+
+// Sur le web, le texte SVG prend sinon une police à empattements ; sur iOS et Android, la police du système.
+const radarFont = Platform.select({ web: "system-ui, sans-serif", default: undefined });
 import { Screen } from "../components/screen";
 import { WaitingApproval } from "../components/waiting-approval";
 import { useDashboard } from "../lib/dashboard";
@@ -63,7 +66,7 @@ function Radar({ layers, previous }: { layers: readonly RadarLayer[]; previous: 
         return (
           <Fragment key={aspect}>
             <Line stroke={colors.line} x1={CENTER} x2={x} y1={CENTER} y2={y} />
-            <SvgText fill={colors.muted} fontSize={11} fontWeight="700" textAnchor="middle" x={labelX} y={labelY + 4}>
+            <SvgText fill={colors.muted} fontFamily={radarFont} fontSize={12} fontWeight="700" textAnchor="middle" x={labelX} y={labelY + 4}>
               {playerEvaluationAspectLabels[aspect]}
             </SvgText>
           </Fragment>

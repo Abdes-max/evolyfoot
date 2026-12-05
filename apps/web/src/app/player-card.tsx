@@ -9,6 +9,7 @@ import {
   type PlayerPosition,
   type PlayerSeasonTotals,
 } from "@evolyfoot/domain";
+import { TeamCrest } from "./team-crest";
 
 interface PlayerCardProps {
   name: string;
@@ -19,6 +20,8 @@ interface PlayerCardProps {
   scores: PlayerEvaluationScores | null;
   previousScores: PlayerEvaluationScores | null;
   season: PlayerSeasonTotals;
+  // Club du joueur : son écusson se place sous la note, comme sur une carte de joueur de foot.
+  team?: { name: string; logo?: string | null } | null;
 }
 
 function frenchNumber(value: number): string {
@@ -34,7 +37,7 @@ function trendLabel(current: number, previous: number): string {
 }
 
 // Carte joueur : uniquement ce que l'éducateur a renseigné, aucune note tant qu'il n'a pas évalué.
-export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot, scores, previousScores, season }: PlayerCardProps) {
+export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot, scores, previousScores, season, team }: PlayerCardProps) {
   const overall = scores ? playerOverallScore(scores) : null;
   const topScore = scores ? Math.max(...playerEvaluationAspects.map((aspect) => scores[aspect])) : null;
   const positionCode = position ? (playerPositionCodes[position as PlayerPosition] ?? position) : null;
@@ -50,6 +53,11 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
               </strong>
               {positionCode && <span>{positionCode}</span>}
               {jerseyNumber && <small>N° {jerseyNumber}</small>}
+              {team && (
+                <span className="player-card-club" title={team.name}>
+                  <TeamCrest logo={team.logo} name={team.name} size={40} />
+                </span>
+              )}
             </div>
             <div className="player-card-photo">
               {photo ? (

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CloseIcon, MenuIcon } from "../icons";
 import { ThemeToggle } from "../theme-toggle";
 
 const navLinks = [
@@ -49,7 +50,7 @@ export function SiteHeader() {
         onClick={() => setOpen((value) => !value)}
         type="button"
       >
-        <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+        {open ? <CloseIcon /> : <MenuIcon />}
       </button>
 
       {open && (

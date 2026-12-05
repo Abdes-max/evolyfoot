@@ -1,5 +1,5 @@
 import { diagnosticCriteria, summarizeDiagnostic, type DiagnosticScores } from "@evolyfoot/domain";
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { router } from "expo-router";
 import { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -86,7 +86,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { color: colors.primary, fontSize: 12, fontWeight: "800" },
-    title: { fontSize: 30, fontWeight: "800", color: colors.ink, marginTop: 10 },
+    title: { fontSize: 30, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { color: colors.muted, fontSize: 12, marginTop: 8, marginBottom: 20 },
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 10 },
     label: { fontSize: 12, fontWeight: "800", color: colors.ink },

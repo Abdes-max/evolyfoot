@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { playerPositionCodes, playerPositions, teamLineupMaxSubstitutes, type CompetitionLineup, type GameFormat } from "@evolyfoot/domain";
 import { Link, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -337,7 +337,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 30, fontWeight: "800", color: colors.ink, marginTop: 10 },
+    title: { fontSize: 30, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 8 },
     teamCard: {
       flexDirection: "row",

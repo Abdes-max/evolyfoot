@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   guidedSeasonCycle,
   rehydrateTrainingSession,
@@ -193,7 +193,7 @@ const styles = themedStyles(() =>
     },
     statusPrepared: { color: colors.primary, borderColor: colors.primary },
     statusDone: { color: colors.lime, borderColor: colors.lime },
-    title: { fontSize: 24, fontWeight: "800", color: colors.ink, marginTop: 6 },
+    title: { fontSize: 24, color: colors.ink, marginTop: 6, fontFamily: fonts.display, textTransform: "uppercase" },
     muted: { fontSize: 12, lineHeight: 17, color: colors.muted },
     primary: {
       minHeight: 52,

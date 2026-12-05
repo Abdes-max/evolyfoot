@@ -420,8 +420,8 @@
 }
 .player-block {
   padding: 20px 22px;
-  background: radial-gradient(520px 200px at 100% 0, rgba(47, 212, 255, 0.08), transparent 70%), var(--surface);
-  border: 1px solid rgba(47, 212, 255, 0.22);
+  background: radial-gradient(520px 200px at 100% 0, rgba(62, 198, 245, 0.08), transparent 70%), var(--surface);
+  border: 1px solid rgba(62, 198, 245, 0.22);
   border-radius: 16px;
 }
 .player-block-head {
@@ -438,7 +438,7 @@
   font-weight: 800;
   line-height: 1.1;
   text-transform: uppercase;
-  text-shadow: 0 0 14px rgba(47, 212, 255, 0.55);
+  text-shadow: 0 0 14px rgba(62, 198, 245, 0.55);
 }
 .player-edit {
   min-height: 44px;
@@ -465,14 +465,14 @@
   gap: clamp(22px, 4vw, 48px);
   align-items: start;
   padding: clamp(22px, 3vw, 36px);
-  border: 1px solid rgba(47, 212, 255, 0.35);
+  border: 1px solid rgba(62, 198, 245, 0.35);
   border-radius: 22px;
   background:
-    radial-gradient(560px 380px at 16% 18%, rgba(47, 212, 255, 0.26), transparent 70%),
+    radial-gradient(560px 380px at 16% 18%, rgba(62, 198, 245, 0.26), transparent 70%),
     radial-gradient(640px 220px at 50% 108%, rgba(198, 255, 61, 0.2), transparent 72%), #080f1a;
   box-shadow:
-    0 0 34px rgba(47, 212, 255, 0.14),
-    inset 0 0 60px rgba(47, 212, 255, 0.05);
+    0 0 34px rgba(62, 198, 245, 0.14),
+    inset 0 0 60px rgba(62, 198, 245, 0.05);
 }
 .player-hero::before {
   content: "";
@@ -482,7 +482,7 @@
   width: 1600px;
   height: 1600px;
   margin: -800px 0 0 -800px;
-  background: repeating-conic-gradient(from 0deg, rgba(47, 212, 255, 0.09) 0deg 5deg, transparent 5deg 15deg);
+  background: repeating-conic-gradient(from 0deg, rgba(62, 198, 245, 0.09) 0deg 5deg, transparent 5deg 15deg);
   -webkit-mask-image: radial-gradient(circle, #000 0, transparent 48%);
   mask-image: radial-gradient(circle, #000 0, transparent 48%);
   animation: player-rays 60s linear infinite;
@@ -514,7 +514,7 @@
 .player-card-frame {
   width: 100%;
   max-width: 310px;
-  filter: drop-shadow(0 0 7px rgba(47, 212, 255, 0.95)) drop-shadow(0 0 22px rgba(47, 212, 255, 0.5)) drop-shadow(0 16px 34px rgba(198, 255, 61, 0.22));
+  filter: drop-shadow(0 0 7px rgba(62, 198, 245, 0.95)) drop-shadow(0 0 22px rgba(62, 198, 245, 0.5)) drop-shadow(0 16px 34px rgba(198, 255, 61, 0.22));
   animation:
     player-card-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
     player-card-glow 3.6s ease-in-out infinite alternate;
@@ -536,7 +536,7 @@
   overflow: hidden;
   padding: 30px 22px 58px;
   background:
-    radial-gradient(240px 190px at 70% 16%, rgba(47, 212, 255, 0.5), transparent 72%),
+    radial-gradient(240px 190px at 70% 16%, rgba(62, 198, 245, 0.5), transparent 72%),
     radial-gradient(280px 150px at 50% 104%, rgba(198, 255, 61, 0.34), transparent 72%),
     repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 14px), linear-gradient(175deg, #0d2438, #07121f 62%, #0b1d1c);
 }
@@ -579,7 +579,7 @@
   font-family: var(--font-display), "Arial Narrow", sans-serif;
   font-size: 23px;
   font-weight: 800;
-  text-shadow: 0 0 10px rgba(47, 212, 255, 0.8);
+  text-shadow: 0 0 10px rgba(62, 198, 245, 0.8);
 }
 .player-card-rating small {
   color: #fff;
@@ -603,14 +603,14 @@
   height: 100%;
   object-fit: cover;
   object-position: top;
-  filter: drop-shadow(0 0 10px rgba(47, 212, 255, 0.55));
+  filter: drop-shadow(0 0 10px rgba(62, 198, 245, 0.55));
 }
 .player-card-photo span {
   color: var(--accent);
   font-family: var(--font-display), "Arial Narrow", sans-serif;
   font-size: 124px;
   font-weight: 800;
-  text-shadow: 0 0 26px rgba(47, 212, 255, 0.75);
+  text-shadow: 0 0 26px rgba(62, 198, 245, 0.75);
 }
 .player-card-name {
   position: relative;
@@ -624,8 +624,8 @@
   text-align: center;
   text-transform: uppercase;
   text-shadow:
-    0 0 14px rgba(47, 212, 255, 0.9),
-    0 0 34px rgba(47, 212, 255, 0.45);
+    0 0 14px rgba(62, 198, 245, 0.9),
+    0 0 34px rgba(62, 198, 245, 0.45);
   overflow-wrap: anywhere;
 }
 .player-card-foot {
@@ -696,7 +696,7 @@
   font-size: 23px;
   font-weight: 800;
   line-height: 1;
-  text-shadow: 0 0 10px rgba(47, 212, 255, 0.7);
+  text-shadow: 0 0 10px rgba(62, 198, 245, 0.7);
 }
 .player-card-season dt {
   color: #c9d7e4;
@@ -745,7 +745,7 @@
 }
 @keyframes player-card-glow {
   to {
-    filter: drop-shadow(0 0 10px rgba(198, 255, 61, 0.95)) drop-shadow(0 0 28px rgba(47, 212, 255, 0.6)) drop-shadow(0 16px 34px rgba(47, 212, 255, 0.3));
+    filter: drop-shadow(0 0 10px rgba(198, 255, 61, 0.95)) drop-shadow(0 0 28px rgba(62, 198, 245, 0.6)) drop-shadow(0 16px 34px rgba(62, 198, 245, 0.3));
   }
 }
 @keyframes player-card-shine {
@@ -1189,7 +1189,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(47, 212, 255, 0.35), transparent 60%), linear-gradient(160deg, #123349, #0a1219);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(62, 198, 245, 0.35), transparent 60%), linear-gradient(160deg, #123349, #0a1219);
   color: var(--ink);
   font: inherit;
   font-size: 12.5px;
@@ -1241,4 +1241,15 @@
 .player-games li {
   display: grid;
   gap: 2px;
+}
+
+/* Écusson du club sous la note : pastille ronde cerclée de l'accent, halo discret comme le reste de la carte. */
+.player-card-rating .player-card-club {
+  display: grid;
+  margin-top: 8px;
+  padding: 3px;
+  border-radius: 50%;
+  background: rgba(7, 18, 31, 0.7);
+  box-shadow: 0 0 14px rgba(62, 198, 245, 0.45);
+  text-shadow: none;
 }

@@ -264,7 +264,7 @@
 .prepare-season-session input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(47, 212, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(62, 198, 245, 0.18);
 }
 .prepare-season-session .primary-button {
   min-height: 48px;

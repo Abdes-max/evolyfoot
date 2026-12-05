@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   defaultNotificationPreferences,
   notificationCategories,
@@ -133,7 +133,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingTop: 56, paddingBottom: 48 },
     back: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginBottom: 4 },
     backText: { color: colors.primary, fontSize: 15, fontWeight: "800" },
-    title: { fontSize: 30, fontWeight: "800", color: colors.ink },
+    title: { fontSize: 30, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 14, lineHeight: 21, color: colors.muted, marginTop: 8 },
     section: { color: colors.muted, fontSize: 12, fontWeight: "800", textTransform: "uppercase", marginTop: 24, marginBottom: 8 },
     card: { borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },

@@ -326,9 +326,6 @@ export function ProfilView() {
                 )}
                 <div>
                   <h2>{profile.displayName}</h2>
-                  <span className="profil-rating" aria-label="Note du profil : indicative">
-                    ★★☆☆☆
-                  </span>
                   <div className="profil-photo-actions">
                     <button disabled={photoBusy} onClick={() => photoInputRef.current?.click()} type="button">
                       {photoBusy ? "Détourage…" : profile.photo ? "Changer la photo" : "Ajouter une photo"}

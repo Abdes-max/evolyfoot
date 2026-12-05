@@ -28,6 +28,7 @@ import {
 } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PinIcon } from "../icons";
 import { TeamCrest } from "../team-crest";
 import { TodayDate } from "../today-date";
 import { WeeklyCalendar } from "../weekly-calendar";
@@ -313,7 +314,11 @@ export function DashboardView() {
                 <>
                   <span className="home-event-kind">{nextEventKindLabels[nextCompetition.kind]}</span>
                   <h2>{nextCompetition.name}</h2>
-                  {nextCompetition.location && <p className="home-match-place">📍 {nextCompetition.location}</p>}
+                  {nextCompetition.location && (
+                    <p className="home-match-place">
+                      <PinIcon /> {nextCompetition.location}
+                    </p>
+                  )}
                   <Link className="small-primary" href={`${competitionPaths[nextCompetition.kind]}/${nextCompetition.id}`}>
                     Préparer le {nextEventKindLabels[nextCompetition.kind].toLowerCase()}
                   </Link>
@@ -325,7 +330,11 @@ export function DashboardView() {
                     <span aria-hidden="true">VS</span>
                     <strong>{nextMatch.venue === "home" ? nextMatch.opponent : (data.teamName ?? "Mon équipe")}</strong>
                   </div>
-                  {nextMatch.location && <p className="home-match-place">📍 {nextMatch.location}</p>}
+                  {nextMatch.location && (
+                    <p className="home-match-place">
+                      <PinIcon /> {nextMatch.location}
+                    </p>
+                  )}
                   <Link className="small-primary" href={`/match/${nextMatch.id}`}>
                     Préparer le match
                   </Link>

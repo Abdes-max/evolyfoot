@@ -2,6 +2,7 @@ import { colors, radii } from "@evolyfoot/design-tokens";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
+import { PinIcon } from "./icons";
 import { openInMaps } from "../lib/open-in-maps";
 import { themedStyles } from "../lib/themed-styles";
 
@@ -66,7 +67,10 @@ export function PlaceInput({ value, onChange }: { value: string; onChange: (valu
       )}
       {value.trim() && !(typing && places.length > 0) ? (
         <TouchableOpacity accessibilityRole="link" hitSlop={6} onPress={() => void openInMaps(value)}>
-          <Text style={styles.map}>📍 Ouvrir dans une appli de cartes</Text>
+          <View style={styles.mapRow}>
+            <PinIcon color={colors.primary} size={16} />
+            <Text style={styles.map}>Ouvrir dans une appli de cartes</Text>
+          </View>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -79,6 +83,7 @@ const styles = themedStyles(() =>
     suggestions: { marginTop: 4, borderWidth: 1, borderColor: colors.line, borderRadius: radii.sm, overflow: "hidden" },
     suggestion: { paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.surface },
     suggestionText: { fontSize: 13, color: colors.ink },
-    map: { fontSize: 12, fontWeight: "800", color: colors.primary, marginTop: 8 },
+    mapRow: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 },
+    map: { fontSize: 12, fontWeight: "800", color: colors.primary },
   }),
 );

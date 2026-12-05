@@ -524,7 +524,7 @@
 .convocation-settings-options button.is-selected,
 .convocation-settings-defaults button.is-selected {
   border-color: var(--accent);
-  background: rgba(47, 212, 255, 0.14);
+  background: rgba(62, 198, 245, 0.14);
 }
 .convocation-settings-actions {
   display: flex;

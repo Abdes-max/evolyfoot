@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { diagnosticCriteria } from "@evolyfoot/domain";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -116,7 +116,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, fontWeight: "800", color: colors.ink, marginTop: 10 },
+    title: { fontSize: 26, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     muted: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 4 },
     error: { fontSize: 12, fontWeight: "700", color: colors.danger },
     link: { fontSize: 12, fontWeight: "800", color: colors.primary, marginTop: 10 },

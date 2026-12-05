@@ -164,9 +164,6 @@ nav {
   /* Place de la cloche des notifications, fixée en haut à droite (.app-bell). */
   margin-right: 56px;
 }
-.nav-short {
-  display: none;
-}
 
 .season-card {
   margin-top: auto;
@@ -477,10 +474,17 @@ nav {
   text-align: center;
 }
 .home-match-place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   margin: 0;
   color: var(--muted);
   font-size: 12px;
-  text-align: center;
+}
+.home-match-place svg {
+  width: 14px;
+  height: 14px;
 }
 .home-trio {
   display: grid;
@@ -1016,20 +1020,8 @@ button.week-calendar-badge:focus-visible {
     min-width: 15px;
     padding: 2px 4px;
   }
-  /* Barre du bas : 5 onglets avec un libellé court sous l'icône (le libellé complet reste le nom accessible). */
+  /* Barre du bas : 5 onglets avec leur libellé sous l'icône. */
   .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  .nav-short {
-    display: block;
     font-size: 12px;
     font-weight: 700;
     line-height: 1.1;
@@ -1298,16 +1290,20 @@ button.week-calendar-badge:focus-visible {
 .primary-button {
   text-decoration: none;
 }
+/* Libellé centré à 16 px, flèche juste après (pas à l'autre bout du bouton). */
 .continue-button {
   width: 100%;
+  min-height: 52px;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border: 0;
   border-radius: 11px;
-  padding: 15px 17px;
+  padding: 14px 17px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
 }
 /* Bouton secondaire (bordure, pas de fond) plutôt qu'un texte souligné en petit -- même largeur
@@ -1326,7 +1322,7 @@ button.week-calendar-badge:focus-visible {
   border-radius: 11px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   text-decoration: none;
 }

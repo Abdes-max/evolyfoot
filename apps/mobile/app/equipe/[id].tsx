@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   buildPlayerEvaluationSeasons,
   playerEvaluationAspectLabels,
@@ -460,7 +460,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, fontWeight: "800", color: colors.ink, marginTop: 4 },
+    title: { fontSize: 26, color: colors.ink, marginTop: 4, fontFamily: fonts.display, textTransform: "uppercase" },
     header: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 },
     headerText: { flex: 1 },
     avatar: {
