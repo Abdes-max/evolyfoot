@@ -161,6 +161,11 @@ nav {
 
 .topbar-crest {
   flex: 0 0 auto;
+  /* Place de la cloche des notifications, fixée en haut à droite (.app-bell). */
+  margin-right: 56px;
+}
+.nav-short {
+  display: none;
 }
 
 .season-card {
@@ -183,7 +188,7 @@ nav {
 }
 .team-switch {
   margin-top: 6px;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 10px;
   color: var(--ink);
   background: var(--surface);
@@ -227,7 +232,7 @@ nav {
 
 .eyebrow {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 1.1px;
   font-weight: 800;
   text-transform: uppercase;
@@ -267,7 +272,7 @@ nav {
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .avatar-photo {
@@ -280,7 +285,7 @@ nav {
 }
 .coach-link div span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .coach > button:not(.theme-toggle) {
   min-height: 44px;
@@ -288,7 +293,7 @@ nav {
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -322,7 +327,7 @@ nav {
 }
 .date {
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.3px;
 }
@@ -333,7 +338,7 @@ nav {
   border-radius: 10px;
   padding: 0 14px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -353,7 +358,7 @@ nav {
 .week-day .dname {
   display: block;
   color: var(--muted-2);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.6px;
 }
@@ -364,7 +369,7 @@ nav {
   height: 26px;
   margin: 6px auto 0;
   border-radius: 50%;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--muted-2);
   border: 1px dashed var(--line);
@@ -461,7 +466,7 @@ nav {
 }
 .home-event-kind {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-align: center;
@@ -532,7 +537,7 @@ nav {
   background: var(--accent);
   border-radius: 99px;
   padding: 7px 11px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .focus-card h2,
@@ -578,7 +583,7 @@ nav {
   justify-content: space-between;
   margin-top: 12px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 /* Repère visuel, pas un lien à part : la carte entière (.focus-card) est désormais le seul
    élément cliquable -- voir le commentaire sur .card-link plus bas. Une flèche accent au lieu
@@ -594,7 +599,7 @@ nav {
   border: 1px solid var(--line);
   border-radius: 99px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 750;
 }
 .session-meta {
@@ -602,7 +607,7 @@ nav {
   gap: 18px;
   margin: 14px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .primary-button {
@@ -612,7 +617,7 @@ nav {
   background: var(--accent);
   color: var(--accent-ink);
   padding: 12px 16px;
-  min-height: 40px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -639,13 +644,13 @@ nav {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 11px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   color: var(--accent-dark);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -681,7 +686,7 @@ nav {
   font-size: 14px;
 }
 .score span {
-  font-size: 8px;
+  font-size: 12px;
   opacity: 0.75;
 }
 .score.strong {
@@ -703,7 +708,7 @@ nav {
 .priority-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .priority-card button {
@@ -715,7 +720,7 @@ nav {
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -745,7 +750,7 @@ nav {
 .insight-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .actions {
@@ -762,10 +767,10 @@ nav {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   border-radius: 8px;
   padding: 8px 13px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -812,7 +817,7 @@ nav {
   min-width: 0;
 }
 .week-calendar-day-label {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.4px;
   color: var(--accent-dark);
@@ -900,7 +905,7 @@ button.week-calendar-badge:focus-visible {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .week-calendar-legend .week-calendar-badge {
   width: 20px;
@@ -916,7 +921,7 @@ button.week-calendar-badge:focus-visible {
 }
 @media (max-width: 420px) {
   .week-calendar-day-label {
-    font-size: 7.5px;
+    font-size: 12px;
   }
   .week-calendar-badge {
     width: 20px;
@@ -1011,6 +1016,7 @@ button.week-calendar-badge:focus-visible {
     min-width: 15px;
     padding: 2px 4px;
   }
+  /* Barre du bas : 5 onglets avec un libellé court sous l'icône (le libellé complet reste le nom accessible). */
   .nav-label {
     position: absolute;
     width: 1px;
@@ -1021,6 +1027,15 @@ button.week-calendar-badge:focus-visible {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+  }
+  .nav-short {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .nav-item-desktop {
+    display: none;
   }
   .content {
     padding: 30px 22px 96px;
@@ -1149,7 +1164,7 @@ button.week-calendar-badge:focus-visible {
   display: flex;
   gap: 24px;
   color: var(--muted-2);
-  font-size: 10px;
+  font-size: 12px;
 }
 .onboarding-intro li.current {
   color: var(--accent);
@@ -1161,7 +1176,7 @@ button.week-calendar-badge:focus-visible {
   margin-top: 26px;
   gap: 0;
   flex-wrap: wrap;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.4px;
   text-transform: uppercase;
@@ -1202,12 +1217,12 @@ button.week-calendar-badge:focus-visible {
 .field-hint {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .team-form label,
 .team-form legend {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .team-form label {
@@ -1242,7 +1257,7 @@ button.week-calendar-badge:focus-visible {
   border-radius: 10px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .choice.active,
@@ -1264,7 +1279,7 @@ button.week-calendar-badge:focus-visible {
 }
 .field-error {
   color: #ff8fa3;
-  font-size: 9px;
+  font-size: 12px;
 }
 .success-message {
   padding: 13px 15px;
@@ -1273,11 +1288,11 @@ button.week-calendar-badge:focus-visible {
   color: var(--good);
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: 12px;
 }
 .success-message span {
   margin-top: 3px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .continue-button,
 .primary-button {
@@ -1292,7 +1307,7 @@ button.week-calendar-badge:focus-visible {
   padding: 15px 17px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 /* Bouton secondaire (bordure, pas de fond) plutôt qu'un texte souligné en petit -- même largeur
@@ -1311,7 +1326,7 @@ button.week-calendar-badge:focus-visible {
   border-radius: 11px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -1359,7 +1374,7 @@ button.week-calendar-badge:focus-visible {
   border-radius: 99px;
   background: var(--surface-2);
   color: var(--accent-dark);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
@@ -1394,7 +1409,7 @@ button.week-calendar-badge:focus-visible {
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--good);
   border-radius: 8px;
@@ -1435,7 +1450,7 @@ button.week-calendar-badge:focus-visible {
   justify-content: flex-end;
   gap: 90px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .criterion-card {
   display: grid;
@@ -1453,7 +1468,7 @@ button.week-calendar-badge:focus-visible {
   margin: 0 0 5px;
 }
 .criterion-card p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin: 0;
 }
@@ -1474,7 +1489,7 @@ button.week-calendar-badge:focus-visible {
   display: block;
 }
 .rating button span {
-  font-size: 7px;
+  font-size: 12px;
 }
 .rating button.active {
   background: var(--accent);
@@ -1499,12 +1514,12 @@ button.week-calendar-badge:focus-visible {
   padding: 13px;
   background: var(--surface);
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .diagnostic-result article span,
 .diagnostic-result p {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 5px;
 }
 @media (max-width: 700px) {
@@ -1527,7 +1542,7 @@ button.week-calendar-badge:focus-visible {
 
 .diagnostic-result > a {
   color: var(--accent-dark);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -1551,6 +1566,8 @@ button.week-calendar-badge:focus-visible {
 .page-header {
   height: 150px;
   padding: 0 max(25px, calc((100% - 1280px) / 2));
+  /* Place de la cloche des notifications, fixée en haut à droite (.app-bell). */
+  padding-right: max(72px, calc((100% - 1280px) / 2));
   background: linear-gradient(155deg, #123349, #0a1219);
   color: var(--ink);
   display: grid;
@@ -1581,7 +1598,7 @@ button.week-calendar-badge:focus-visible {
 .page-header p {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1615,7 +1632,7 @@ button.week-calendar-badge:focus-visible {
   color: var(--accent-ink);
   padding: 9px 12px;
   border-radius: 99px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
 }
 .plan-content {
@@ -1642,11 +1659,11 @@ button.week-calendar-badge:focus-visible {
 }
 .plan-summary small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   margin-bottom: 6px;
 }
 .plan-summary strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .development-week {
   display: grid;
@@ -1672,7 +1689,7 @@ button.week-calendar-badge:focus-visible {
   font-weight: 800;
 }
 .phase {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--accent-dark);
   font-weight: 800;
   text-transform: uppercase;
@@ -1682,7 +1699,7 @@ button.week-calendar-badge:focus-visible {
   margin: 5px 0;
 }
 .development-week p {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   margin: 0;
 }
@@ -1691,7 +1708,7 @@ button.week-calendar-badge:focus-visible {
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 99px;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 750;
 }
 .plan-actions {
@@ -1778,7 +1795,7 @@ button.week-calendar-badge:focus-visible {
 .session-builder-summary p {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .session-builder-summary > strong {
   flex: 0 0 auto;
@@ -1811,7 +1828,7 @@ button.week-calendar-badge:focus-visible {
   border: 1px solid var(--line);
   color: var(--accent);
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .session-block article {
@@ -1827,7 +1844,7 @@ button.week-calendar-badge:focus-visible {
 }
 .session-block-kind {
   color: var(--accent-dark);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -1837,13 +1854,13 @@ button.week-calendar-badge:focus-visible {
   font-size: 14px;
 }
 .session-block-heading > strong {
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .session-block-text > p {
   margin: 0 0 14px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .session-block-actions {
@@ -1857,7 +1874,7 @@ button.week-calendar-badge:focus-visible {
   color: var(--ink);
   border-radius: 8px;
   padding: 7px 9px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
 }
 .session-block-actions button:disabled {
@@ -1879,7 +1896,7 @@ button.week-calendar-badge:focus-visible {
   border-radius: 10px;
   background: var(--warn-bg);
   color: var(--warn);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .session-validation-status {
@@ -1888,7 +1905,7 @@ button.week-calendar-badge:focus-visible {
   border-radius: 10px;
   background: var(--good-bg);
   color: var(--good);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 @media (max-width: 600px) {
@@ -1990,7 +2007,7 @@ button.week-calendar-badge:focus-visible {
   border: 1px solid var(--accent);
   border-radius: 999px;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 

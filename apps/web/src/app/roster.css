@@ -95,7 +95,7 @@
 .roster-side-title {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.1px;
 }
@@ -169,7 +169,7 @@
   border-radius: 10px;
   background: var(--info-bg);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 .roster-no-team a {
   color: var(--accent);
@@ -187,7 +187,7 @@
 .roster-add-form label {
   display: block;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   margin-bottom: 8px;
 }
@@ -214,7 +214,7 @@
   padding: 0 18px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .roster-add-row button:disabled {
@@ -266,7 +266,7 @@
 }
 .roster-row-identity small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 /* Demande d’accès d’un tuteur en attente : à accepter ou refuser sur la fiche du joueur. */
 .roster-tutor-request {
@@ -274,7 +274,7 @@
   border-radius: 999px;
   background: #ef4444;
   color: #fff;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   padding: 2px 8px;
 }
@@ -302,7 +302,7 @@
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .roster-avatar img {
@@ -364,13 +364,17 @@
 }
 .roster-empty {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   padding: 20px 0;
 }
 @media (max-width: 1100px) {
   .roster-layout {
     grid-template-columns: 1fr;
+  }
+  /* Une colonne : les joueurs d'abord, les réglages et outils de l'équipe ensuite. */
+  .roster-side {
+    order: 2;
   }
 }
 @media (max-width: 950px) {
@@ -437,18 +441,18 @@
   text-shadow: 0 0 14px rgba(47, 212, 255, 0.55);
 }
 .player-edit {
-  min-height: 34px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0 14px;
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .player-count {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 /* Bandeau de la fiche : carte joueur à gauche, profil à droite, sur un fond de faisceaux néon qui
@@ -579,7 +583,7 @@
 }
 .player-card-rating small {
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 /* Photo agrandie, fondue vers le bas dans la carte ; le halo suit la silhouette d'une photo détourée. */
@@ -628,7 +632,7 @@
   display: block;
   margin-top: 5px;
   color: #c9d7e4;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
@@ -696,7 +700,7 @@
 }
 .player-card-season dt {
   color: #c9d7e4;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .player-card-empty {
@@ -709,7 +713,7 @@
 .player-card-trend {
   margin: 8px 0 0;
   color: var(--volt);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-align: center;
 }
@@ -724,13 +728,13 @@
   justify-content: center;
 }
 .player-photo-actions button {
-  min-height: 36px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 6px 12px;
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 @keyframes player-card-in {
@@ -782,7 +786,7 @@
 }
 .player-grid dt {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -805,7 +809,7 @@
 }
 .player-form label span {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .player-form input,
@@ -834,13 +838,13 @@
   gap: 10px;
 }
 .player-primary {
-  min-height: 42px;
+  min-height: 44px;
   border: 0;
   border-radius: 9px;
   padding: 0 18px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .player-primary:disabled {
@@ -848,20 +852,20 @@
   cursor: not-allowed;
 }
 .player-ghost {
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 0 16px;
   background: transparent;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .player-error {
   grid-column: 1/-1;
   margin: 6px 0 0;
   color: var(--warn);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .player-evaluation-radar {
@@ -873,7 +877,7 @@
 .player-radar-caption {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -908,7 +912,7 @@
   gap: 10px;
 }
 .player-evaluation-date span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -927,7 +931,7 @@
   gap: 10px;
 }
 .player-evaluation-row span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -944,19 +948,19 @@
   gap: 8px;
 }
 .player-evaluation-form-actions button[type="button"] {
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 0 16px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .player-evaluation-empty {
   margin: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .player-evaluation-history {
   list-style: none;
@@ -984,7 +988,7 @@
 }
 .player-evaluation-history span {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .player-evaluation-history-actions {
   display: flex;
@@ -992,13 +996,13 @@
   flex-shrink: 0;
 }
 .player-evaluation-history button {
-  min-height: 32px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 6px 11px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 /* Case à cocher "comparer sur le graphe" + pastille de couleur associée, voir colorForEvaluation
@@ -1026,7 +1030,7 @@
 /* Tuteurs d’un joueur (tutor-access.tsx) : demandes à accepter et comptes associés. */
 .tutor-renew {
   margin-top: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .tutor-list {
   margin-top: 18px;
@@ -1060,7 +1064,7 @@
 }
 .tutor-list li span {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .tutor-actions {
@@ -1075,7 +1079,7 @@
   border-radius: 9px;
   padding: 10px 12px;
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 @media (max-width: 950px) {
   .player-shell {
@@ -1120,7 +1124,7 @@
 .player-seasons {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11.5px;
+  font-size: 12px;
   min-width: 560px;
 }
 .player-seasons th,
@@ -1132,7 +1136,7 @@
 }
 .player-seasons thead th {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1144,7 +1148,7 @@
 .player-seasons tbody th small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .player-seasons-up {

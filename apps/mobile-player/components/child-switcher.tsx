@@ -99,6 +99,6 @@ const styles = themedStyles(() =>
     chipText: { color: colors.ink, fontSize: 14, fontWeight: "800" },
     chipTextActive: { color: colors.primaryInk },
     badge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "#e5383b" },
-    badgeText: { color: "#ffffff", fontSize: 11, fontWeight: "900" },
+    badgeText: { color: "#ffffff", fontSize: 12, fontWeight: "900" },
   }),
 );

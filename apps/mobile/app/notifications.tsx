@@ -99,7 +99,7 @@ const styles = themedStyles(() =>
     back: { fontSize: 12, fontWeight: "800", color: colors.primary },
     title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 6 },
     link: { fontSize: 13, fontWeight: "800", color: colors.primary },
-    muted: { fontSize: 11, color: colors.muted },
+    muted: { fontSize: 12, color: colors.muted },
     item: { width: "100%", padding: 14, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, gap: 6 },
     unread: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
     itemHead: { flexDirection: "row", alignItems: "center", gap: 8 },

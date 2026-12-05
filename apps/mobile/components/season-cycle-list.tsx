@@ -149,7 +149,7 @@ const styles = themedStyles(() =>
     },
     weekCurrent: { borderTopColor: colors.primary, borderRightColor: colors.primary, borderBottomColor: colors.primary },
     weekTitle: { fontSize: 14, fontWeight: "800", color: colors.ink },
-    weekTheme: { fontSize: 11, color: colors.muted, marginTop: 4, marginBottom: 6 },
+    weekTheme: { fontSize: 12, color: colors.muted, marginTop: 4, marginBottom: 6 },
     slot: {
       flexDirection: "row",
       alignItems: "center",
@@ -162,7 +162,7 @@ const styles = themedStyles(() =>
       borderColor: colors.line,
       backgroundColor: colors.paper,
     },
-    slotDay: { fontSize: 11, fontWeight: "800", color: colors.muted },
+    slotDay: { fontSize: 12, fontWeight: "800", color: colors.muted },
     slotTitle: { fontSize: 14, fontWeight: "800", marginTop: 2 },
     slotStatus: { fontSize: 12, color: colors.muted, marginTop: 2 },
     slotButton: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radii.pill },

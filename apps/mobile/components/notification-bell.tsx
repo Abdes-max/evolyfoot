@@ -63,6 +63,6 @@ const styles = themedStyles(() =>
       borderWidth: 2,
       borderColor: colors.paper,
     },
-    badgeText: { color: "#ffffff", fontSize: 10.5, fontWeight: "900" },
+    badgeText: { color: "#ffffff", fontSize: 12, fontWeight: "900" },
   }),
 );

@@ -181,7 +181,16 @@ export function SaisonView() {
         )}
         <div className="season-months">
           {calendar.months.map((month) => (
-            <article className={month.isCurrent ? "season-month current" : "season-month"} key={month.key}>
+            <article
+              className={[
+                "season-month",
+                month.isCurrent && "current",
+                (month.year < now.getFullYear() || (month.year === now.getFullYear() && month.month < now.getMonth())) && "past",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              key={month.key}
+            >
               <h2>{monthLabel(month.year, month.month)}</h2>
               <div className="season-month-grid" role="grid">
                 {weekdayHeaders.map((header) => (
@@ -194,7 +203,10 @@ export function SaisonView() {
                     <span aria-hidden className="season-day empty" key={`vide-${index}`} />
                   ) : (
                     <div className={sameDay(now, month.year, month.month, day) ? "season-day today" : "season-day"} key={day} role="gridcell">
-                      <span className="season-day-number">{day}</span>
+                      <span className="season-day-number">
+                        <span className="season-day-weekday">{weekdayHeaders[index % 7]} </span>
+                        {day}
+                      </span>
                       {month.events
                         .filter((event) => sameDay(new Date(event.date), month.year, month.month, day))
                         .map((event: SeasonEvent<CalendarEvent>) => (

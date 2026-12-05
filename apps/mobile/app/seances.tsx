@@ -10,6 +10,7 @@ import {
   type SessionScope,
 } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
+import { usePullToRefresh } from "../lib/pull-to-refresh";
 import { useCallback, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ConvocationSettings } from "../components/convocation-settings";
@@ -34,6 +35,7 @@ export default function SeancesScreen() {
   const slotLabels: readonly string[] = team?.trainingDays.length ? team.trainingDays : ["Séance 1"];
   // Avec une saison guidée, la vue « Par cycle » suit les cycles de 4 semaines de la saison.
   const season = useSeasonCycle();
+  const refreshControl = usePullToRefresh(async () => setSessions(await listSessions()));
 
   useFocusEffect(
     useCallback(() => {
@@ -51,7 +53,7 @@ export default function SeancesScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl}>
         <Text style={styles.step}>MES SÉANCES</Text>
         <Text style={styles.title}>Le cycle, séance par séance.</Text>
         <ConvocationSettings />
@@ -152,7 +154,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 48 },
-    step: { fontSize: 10, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
+    step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 10, marginBottom: 20 },
     tabs: {
       flexDirection: "row",
@@ -175,7 +177,7 @@ const styles = themedStyles(() =>
     filterTextActive: { color: colors.primaryInk },
     week: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 12 },
     weekTitle: { fontSize: 14, fontWeight: "800", color: colors.ink },
-    weekTheme: { fontSize: 11, color: colors.muted, marginTop: 4, marginBottom: 10 },
+    weekTheme: { fontSize: 12, color: colors.muted, marginTop: 4, marginBottom: 10 },
     slot: {
       minHeight: 64,
       flexDirection: "row",

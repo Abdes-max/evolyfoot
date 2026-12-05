@@ -184,7 +184,7 @@
 }
 .session-run-kind {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -225,17 +225,17 @@
   grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 8px;
 }
 .session-run-actions button,
 .session-run-actions select {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 9px;
   border: 1px solid var(--line);
   border-radius: 7px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .session-run-actions button:hover:not(:disabled) {
@@ -255,7 +255,7 @@
   margin: 14px 0;
 }
 .session-exercise-bar button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 13px;
   border: 1px solid var(--line);
   border-radius: 9px;

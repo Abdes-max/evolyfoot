@@ -14,13 +14,13 @@
   background: var(--surface);
 }
 .player-space-logout {
-  min-height: 38px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 0 14px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -148,7 +148,7 @@
 .player-space-caption {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .player-space-history {
   list-style: none;
@@ -161,7 +161,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .player-space-days {
@@ -178,7 +178,7 @@
 .player-space-week-group h3 {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -196,7 +196,7 @@
 }
 .player-space-matches span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 /* Ligne non cliquable (compétition), posée directement sur le <li>. */
 .player-space-card {
@@ -229,7 +229,7 @@
 }
 .player-space-tag {
   font-weight: 800;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -244,7 +244,7 @@
   padding: 3px 9px;
   border-radius: 99px;
   font-weight: 800;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -263,7 +263,7 @@
 .response-badge--absent small {
   text-transform: none;
   font-weight: 600;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0;
   opacity: 0.85;
 }
@@ -296,7 +296,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
   text-transform: uppercase;
@@ -389,7 +389,7 @@
 
 .player-match-detail-rsvp p {
   margin: 0 0 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
   text-transform: uppercase;
@@ -404,7 +404,7 @@
 }
 .rsvp-control-choices .choice {
   flex: 1;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 99px;
   border: 1px solid var(--line);
@@ -451,7 +451,7 @@
 .rsvp-popup-field {
   display: grid;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -472,7 +472,7 @@
   gap: 8px;
 }
 .rsvp-popup-cancel {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 9px;
   border: 1px solid var(--line);
@@ -482,7 +482,7 @@
   font-size: 12px;
 }
 .rsvp-popup-confirm {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border-radius: 9px;
   border: none;
@@ -516,7 +516,7 @@
   line-height: 1.45;
 }
 .map-embed-consent button {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 13px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -540,7 +540,7 @@
   text-decoration: none;
 }
 .account-privacy-delete {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--warn);
   border-radius: 9px;

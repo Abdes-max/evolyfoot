@@ -132,7 +132,7 @@ const styles = themedStyles(() =>
       borderWidth: 2,
       borderColor: colors.surface,
     },
-    badgeText: { color: "#ffffff", fontSize: 11, fontWeight: "900" },
+    badgeText: { color: "#ffffff", fontSize: 12, fontWeight: "900" },
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingTop: 56, paddingBottom: spacing.xl },
     back: { alignSelf: "flex-start", marginTop: -36, marginBottom: spacing.sm, paddingVertical: 6 },

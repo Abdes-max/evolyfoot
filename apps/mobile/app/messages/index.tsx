@@ -88,7 +88,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 48, gap: 10 },
-    step: { fontSize: 10, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
+    step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     title: { fontSize: 24, fontWeight: "800", color: colors.ink, marginBottom: spacing.sm },
     muted: { fontSize: 12, lineHeight: 18, color: colors.muted },
     row: {
@@ -117,6 +117,6 @@ const styles = themedStyles(() =>
     number: { color: colors.muted, opacity: 0.6, fontSize: 22, fontWeight: "900", fontStyle: "italic" },
     chevron: { color: colors.muted, fontSize: 20, fontWeight: "800" },
     badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radii.pill, backgroundColor: colors.primary },
-    badgeText: { color: colors.primaryInk, fontSize: 10.5, fontWeight: "900" },
+    badgeText: { color: colors.primaryInk, fontSize: 12, fontWeight: "900" },
   }),
 );

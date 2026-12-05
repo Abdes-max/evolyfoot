@@ -145,8 +145,6 @@ export default function EquipeScreen() {
           </View>
         )}
 
-        {team && <TeamCalendarFeedCard calendarFeedUrl={team.calendarFeedUrl ?? null} onSave={saveTeamCalendarFeedUrl} />}
-
         {!team && (
           <Link asChild href="/onboarding">
             <TouchableOpacity style={styles.noTeamLink}>
@@ -275,12 +273,14 @@ export default function EquipeScreen() {
           );
         })}
         {roster.length === 0 && <Text style={styles.empty}>Aucun joueur pour l’instant.</Text>}
+        {/* Réglage ponctuel de l'équipe : après les joueurs, qu'on consulte bien plus souvent. */}
+        {team && <TeamCalendarFeedCard calendarFeedUrl={team.calendarFeedUrl ?? null} onSave={saveTeamCalendarFeedUrl} />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-// Monté seulement une fois l'équipe chargée (voir `{team && <TeamCalendarFeedCard .../>}` ci-dessus) :
+// Monté seulement une fois l'équipe chargée (voir `{team && <TeamCalendarFeedCard .../>}` ci-dessus, sous la liste des joueurs) :
 // l'état local part donc toujours de la bonne valeur initiale, sans effet pour le resynchroniser.
 function TeamCalendarFeedCard({ calendarFeedUrl, onSave }: { calendarFeedUrl: string | null; onSave: (url: string | null) => Promise<AuthResult> }) {
   const [input, setInput] = useState(calendarFeedUrl ?? "");
@@ -336,7 +336,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
-    step: { fontSize: 10, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
+    step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     title: { fontSize: 30, fontWeight: "800", color: colors.ink, marginTop: 10 },
     body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 8 },
     teamCard: {
@@ -386,10 +386,10 @@ const styles = themedStyles(() =>
       backgroundColor: colors.paper,
     },
     avatarText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
-    rowPosition: { fontSize: 11.5, color: colors.muted, marginTop: 2 },
+    rowPosition: { fontSize: 12, color: colors.muted, marginTop: 2 },
     lineupHint: { color: colors.muted, fontSize: 12.5, lineHeight: 18 },
     tutorRequest: { alignSelf: "flex-start", marginTop: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: "#ef4444" },
-    tutorRequestText: { color: "#ffffff", fontSize: 10.5, fontWeight: "800" },
+    tutorRequestText: { color: "#ffffff", fontSize: 12, fontWeight: "800" },
     jersey: { color: colors.muted, opacity: 0.6, fontSize: 26, fontWeight: "900", fontStyle: "italic", marginRight: 4 },
     feedCard: {
       marginTop: 12,
@@ -401,11 +401,11 @@ const styles = themedStyles(() =>
       gap: 6,
     },
     feedLabel: { fontSize: 13, fontWeight: "800", color: colors.ink },
-    feedHint: { fontSize: 11.5, color: colors.muted, lineHeight: 16 },
-    feedRemove: { fontSize: 11, fontWeight: "800", color: colors.muted, marginTop: 2 },
+    feedHint: { fontSize: 12, color: colors.muted, lineHeight: 16 },
+    feedRemove: { fontSize: 12, fontWeight: "800", color: colors.muted, marginTop: 2 },
     noTeamLink: { marginTop: 12, padding: 12, backgroundColor: colors.primarySoft, borderRadius: radii.sm },
-    noTeamText: { color: colors.primary, fontSize: 11, fontWeight: "800" },
-    label: { fontSize: 11, fontWeight: "800", color: colors.ink, marginTop: 24, marginBottom: 9 },
+    noTeamText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
+    label: { fontSize: 12, fontWeight: "800", color: colors.ink, marginTop: 24, marginBottom: 9 },
     addRow: { flexDirection: "row", gap: 9 },
     // minWidth: 0 -- sans lui, les deux champs ne rétrécissent pas et poussent « Ajouter » hors de l’écran.
     input: {
@@ -419,8 +419,8 @@ const styles = themedStyles(() =>
       color: colors.ink,
     },
     addButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 18, backgroundColor: colors.primary, borderRadius: radii.sm },
-    addButtonText: { color: colors.primaryInk, fontSize: 11, fontWeight: "800" },
-    fieldError: { color: colors.danger, fontSize: 10, marginTop: 6 },
+    addButtonText: { color: colors.primaryInk, fontSize: 12, fontWeight: "800" },
+    fieldError: { color: colors.danger, fontSize: 12, marginTop: 6 },
     row: {
       marginTop: 10,
       padding: 14,
@@ -467,6 +467,6 @@ const styles = themedStyles(() =>
       borderWidth: 1,
       borderRadius: radii.sm,
     },
-    empty: { color: colors.muted, fontSize: 11, textAlign: "center", marginTop: 30 },
+    empty: { color: colors.muted, fontSize: 12, textAlign: "center", marginTop: 30 },
   }),
 );

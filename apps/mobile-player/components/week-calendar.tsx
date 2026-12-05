@@ -119,7 +119,7 @@ const styles = themedStyles(() =>
     title: { color: colors.ink, fontSize: 12, fontWeight: "900", letterSpacing: 0.5, textTransform: "uppercase" },
     grid: { flexDirection: "row", gap: 6 },
     day: { flex: 1, alignItems: "center", gap: 7, minWidth: 0 },
-    dayLabel: { color: "#86e8ff", fontSize: 9, fontWeight: "800", letterSpacing: 0.4 },
+    dayLabel: { color: "#86e8ff", fontSize: 12, fontWeight: "800", letterSpacing: 0.4 },
     dayLabelToday: { color: colors.primaryInk, backgroundColor: colors.primary, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1, overflow: "hidden" },
     cell: {
       width: "100%",
@@ -136,6 +136,6 @@ const styles = themedStyles(() =>
     badge: { alignItems: "center", justifyContent: "center" },
     legend: { gap: 5 },
     legendItem: { flexDirection: "row", alignItems: "center", gap: 8 },
-    legendText: { color: colors.muted, fontSize: 10.5 },
+    legendText: { color: colors.muted, fontSize: 12 },
   }),
 );

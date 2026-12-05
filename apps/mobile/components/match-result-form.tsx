@@ -229,7 +229,7 @@ const styles = themedStyles(() =>
     dash: { color: colors.muted, fontSize: 28, fontWeight: "900" },
     players: { gap: 8 },
     playersHead: { flexDirection: "row", alignItems: "center" },
-    headText: { color: colors.muted, fontSize: 11, fontWeight: "800", textTransform: "uppercase" },
+    headText: { color: colors.muted, fontSize: 12, fontWeight: "800", textTransform: "uppercase" },
     col: { width: 104, alignItems: "center" },
     playerRow: { flexDirection: "row", alignItems: "center", paddingVertical: 4, borderTopWidth: 1, borderTopColor: colors.line },
     playerName: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: "700", paddingRight: 6 },

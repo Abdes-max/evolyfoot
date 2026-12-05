@@ -97,10 +97,10 @@ export function AdjustmentCard({ suggestion, onDecision }: AdjustmentCardProps) 
 const styles = themedStyles(() =>
   StyleSheet.create({
     card: { backgroundColor: colors.surface, borderColor: colors.line, borderRadius: radii.md, borderWidth: 1, marginTop: 20, padding: spacing.md },
-    eyebrow: { color: colors.primary, fontSize: 10, fontWeight: "800", letterSpacing: 1.1 },
+    eyebrow: { color: colors.primary, fontSize: 12, fontWeight: "800", letterSpacing: 1.1 },
     title: { color: colors.ink, fontSize: 22, fontWeight: "800", lineHeight: 28, marginTop: 8 },
     detail: { marginTop: 16 },
-    label: { color: colors.muted, fontSize: 10, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" },
+    label: { color: colors.muted, fontSize: 12, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" },
     body: { color: colors.ink, fontSize: 13, lineHeight: 19, marginTop: 4 },
     status: { color: colors.primary, fontSize: 13, fontWeight: "800", lineHeight: 19, marginTop: 18 },
     actions: { gap: 8, marginTop: 18 },

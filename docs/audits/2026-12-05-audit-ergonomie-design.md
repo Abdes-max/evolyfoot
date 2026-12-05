@@ -68,3 +68,27 @@ Chaque lot tient dans une seule PR, donc un seul déploiement.
 3. **Lot C, cohérence visuelle** : palette unique, polices dans les applis, icônes, libellés, accessibilité (#13 à #20).
 
 À vérifier après chaque lot : captures avant/après des mêmes pages, en bureau et téléphone, et mesures automatiques.
+
+## Captures de l'appli Coach (version navigateur, compte réel)
+
+- Accueil : le prénom était coupé en plein mot (« Abdesle / m, ») par la cloche, le thème et l'avatar sur la même ligne.
+- Mesures (cibles sous 44 px / textes sous 12 px) avant correction : Équipe 43/58 et 52, Saison 148/270 et 389,
+  Bibliothèque 668 textes sous 12 px, Profil 11/17.
+- La carte du prochain match affichait « J3 - CS MONT B LUZY - ET.S. MILLOISE » comme adversaire (constat #1).
+
+## Statut au 5 décembre 2026
+
+- Lot A : corrigé (constats 1 à 4).
+- Lot B : corrigé dans la même PR.
+  - textes à 12 px minimum (web, Coach, Player ; hors schémas tactiques et graphiques) ;
+  - boutons à 44 px ;
+  - barre du bas du web à 5 onglets avec libellés ;
+  - saison en liste de jours sur téléphone, mois passés masqués ;
+  - joueurs avant les réglages (web et Coach) ;
+  - import du calendrier en bouton secondaire ;
+  - cloche décalée ;
+  - accueil de Coach réorganisé ;
+  - tirer pour actualiser les séances, matchs et observations de Coach.
+    Vérifié sur les vraies pages en simulant les nouvelles règles : aucun débordement, aucun texte coupé.
+- Restent du lot B : onglets Matchs / Tournois / Plateaux, menu « ⋯ » des activités de séance.
+- Lot C : à faire.

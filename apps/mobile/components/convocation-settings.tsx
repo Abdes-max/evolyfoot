@@ -151,7 +151,7 @@ const styles = themedStyles(() =>
       borderColor: colors.line,
       backgroundColor: colors.surface,
     },
-    label: { color: colors.muted, fontSize: 11, fontWeight: "900", letterSpacing: 0.6 },
+    label: { color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 0.6 },
     summaryText: { color: colors.ink, fontSize: 14, fontWeight: "800", marginTop: 2 },
     link: { color: colors.primary, fontSize: 14, fontWeight: "800" },
     title: { color: colors.ink, fontSize: 16, fontWeight: "900" },

@@ -177,7 +177,7 @@ const styles = themedStyles(() =>
     pickText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
     message: { color: colors.ink, fontSize: 12, marginTop: 8 },
     review: { marginTop: 10, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-    hint: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+    hint: { color: colors.muted, fontSize: 12, lineHeight: 16 },
     row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, marginTop: 6 },
     box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
     boxChecked: { borderColor: colors.primary, backgroundColor: colors.primary },
@@ -187,7 +187,7 @@ const styles = themedStyles(() =>
     primary: { minHeight: 46, marginTop: 12, alignItems: "center", justifyContent: "center", borderRadius: radii.sm, backgroundColor: colors.primary },
     primaryText: { color: colors.primaryInk, fontSize: 13, fontWeight: "800" },
     disabled: { opacity: 0.5 },
-    cancel: { minHeight: 40, alignItems: "center", justifyContent: "center" },
+    cancel: { minHeight: 44, alignItems: "center", justifyContent: "center" },
     cancelText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
   }),
 );

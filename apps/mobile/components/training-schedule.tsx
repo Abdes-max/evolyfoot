@@ -134,7 +134,7 @@ const styles = themedStyles(() =>
     day: { color: colors.ink, fontSize: 14, fontWeight: "900" },
     time: {
       width: 84,
-      minHeight: 40,
+      minHeight: 44,
       paddingHorizontal: 10,
       borderRadius: radii.sm,
       borderWidth: 1,
