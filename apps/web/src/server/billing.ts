@@ -84,6 +84,8 @@ export interface PaymentGateway {
   syncQuantities(input: { subscriptionId: string; cycle: BillingCycle; lines: BillingLine[] }): Promise<void>;
   // État actuel de l'abonnement chez Stripe ; null s'il n'existe pas (ou plus) dans le mode des clés en place.
   subscriptionState(subscriptionId: string): Promise<SubscriptionUpdate | null>;
+  // Abonnement en cours (essai, actif ou impayé) le plus récent du client chez Stripe ; null s'il n'en a aucun.
+  liveSubscriptionOf(customerId: string): Promise<SubscriptionUpdate | null>;
   // Vérifie la signature et ne garde que les événements d'abonnement ; null pour les autres.
   readWebhook(payload: string, signature: string): Promise<WebhookSubscriptionEvent | null>;
 }
@@ -182,6 +184,9 @@ async function withSummary(
 
 // GET : état de l'abonnement. Pour un abonné, l'état est revérifié chez Stripe : un webhook manqué, ou un
 // abonnement de test resté en base après le passage aux clés live, ne laisse pas un état faux affiché.
+// Pour un compte non abonné déjà client Stripe (retour de paiement, réabonnement), Stripe est interrogé
+// aussi : si l'avis de création de l'abonnement tarde ou se perd, le coach qui vient de payer n'est pas
+// bloqué.
 export function createGetBillingHandler(
   resolveAccount: Resolve,
   store: Pick<BillingStore, "summary" | "applySubscription" | "coachIdOfCustomer">,
@@ -208,6 +213,15 @@ export function createGetBillingHandler(
             cycle: null,
             currentPeriodEnd: null,
           });
+          current = await store.summary(account.id);
+        }
+      } else if (payments && summary.access.state !== "subscribed" && summary.stripeCustomerId) {
+        const live = await payments.liveSubscriptionOf(summary.stripeCustomerId).catch((error: unknown) => {
+          log(error);
+          return null;
+        });
+        if (live) {
+          await applyAndNotify(store, summary.stripeCustomerId, live, notify, log);
           current = await store.summary(account.id);
         }
       }
@@ -451,6 +465,11 @@ export async function createStripeGateway(): Promise<PaymentGateway | null> {
         if ((error as { code?: string }).code === "resource_missing") return null;
         throw error;
       }
+    },
+    async liveSubscriptionOf(customerId) {
+      const { data } = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 10 });
+      const live = data.filter((subscription) => liveStatuses.has(subscription.status)).sort((a, b) => b.created - a.created)[0];
+      return live ? toUpdate(live).update : null;
     },
     async readWebhook(payload, signature) {
       const event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
