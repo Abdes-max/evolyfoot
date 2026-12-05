@@ -368,6 +368,12 @@ export function DashboardView() {
                   </div>
                   <strong>{progress}%</strong>
                 </div>
+                {season && (
+                  <p className="focus-season">
+                    Saison : semaine {Math.min(seasonWeek, seasonWeeks.length)} sur {seasonWeeks.length} · {data.seasonPreparedCount} séance
+                    {data.seasonPreparedCount > 1 ? "s" : ""} préparée{data.seasonPreparedCount > 1 ? "s" : ""} sur {seasonSlots}
+                  </p>
+                )}
                 <div className="focus-footer">
                   <span>
                     {doneSlots}/{totalSlots} séances préparées
@@ -394,26 +400,30 @@ export function DashboardView() {
             {/* Calendrier de la semaine : la composition du prochain match est sur la page Mon équipe. */}
             <WeeklyCalendar />
 
-            <Link aria-label="Voir ma saison" className="home-card card-link" href="/saison">
-              <span className="eyebrow">MA SAISON</span>
-              {season ? (
-                <>
-                  <h2>
-                    Semaine {Math.min(seasonWeek, seasonWeeks.length)} sur {seasonWeeks.length}
-                  </h2>
-                  <p>Priorités : {season.priorities.join(" · ")}</p>
-                  <p className="home-card-figure">
-                    {data.seasonPreparedCount} séance{data.seasonPreparedCount > 1 ? "s" : ""} préparée{data.seasonPreparedCount > 1 ? "s" : ""} sur{" "}
-                    {seasonSlots}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2>Lance ta saison guidée</h2>
-                  <p>Choisis tes priorités : la saison se construit semaine par semaine.</p>
-                </>
-              )}
-            </Link>
+            {/* Avec une saison et un cycle en cours, l'avancement de la saison est dans la carte du cycle (une carte
+                presque vide en moins) ; sinon cette carte invite à lancer la saison. */}
+            {!(season && plan && week) && (
+              <Link aria-label="Voir ma saison" className="home-card card-link" href="/saison">
+                <span className="eyebrow">MA SAISON</span>
+                {season ? (
+                  <>
+                    <h2>
+                      Semaine {Math.min(seasonWeek, seasonWeeks.length)} sur {seasonWeeks.length}
+                    </h2>
+                    <p>Priorités : {season.priorities.join(" · ")}</p>
+                    <p className="home-card-figure">
+                      {data.seasonPreparedCount} séance{data.seasonPreparedCount > 1 ? "s" : ""} préparée{data.seasonPreparedCount > 1 ? "s" : ""} sur{" "}
+                      {seasonSlots}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2>Lance ta saison guidée</h2>
+                    <p>Choisis tes priorités : la saison se construit semaine par semaine.</p>
+                  </>
+                )}
+              </Link>
+            )}
           </section>
 
           <section className="section-head">
