@@ -43,6 +43,7 @@ function payments(): PaymentGateway {
     createPortal: vi.fn(async () => "https://billing.stripe.test/p"),
     syncQuantities: vi.fn(async () => undefined),
     subscriptionState: vi.fn(async () => null),
+    liveSubscriptionOf: vi.fn(async () => null),
     readWebhook: vi.fn(async () => ({
       customerId: "cus_1",
       update: { subscriptionId: "sub_1", status: "active", cycle: "monthly" as const, currentPeriodEnd: null },
@@ -91,6 +92,54 @@ describe("abonnement : API", () => {
     )(new Request("http://localhost/api/billing"));
     expect(store.applySubscription).toHaveBeenCalledWith("cus_test", expect.objectContaining({ subscriptionId: "sub_test", status: "canceled" }));
     expect((await response.json()).billing.access.state).toBe("trial");
+  });
+
+  it("active l'abonnement payé dont Stripe n'a pas encore envoyé l'avis (webhook en retard ou perdu)", async () => {
+    let subscribed = false;
+    const store = {
+      summary: async () =>
+        summary({
+          access: subscribed ? { state: "subscribed", status: "active" } : { state: "expired", trialEndsAt: new Date("2026-11-25") },
+          subscriptionStatus: subscribed ? "active" : "canceled",
+          stripeCustomerId: "cus_1",
+          stripeSubscriptionId: subscribed ? "sub_new" : "sub_old",
+        }),
+      applySubscription: vi.fn(async () => {
+        subscribed = true;
+        return true;
+      }),
+      coachIdOfCustomer: vi.fn(async () => "coach-1"),
+    };
+    const gateway = payments();
+    vi.mocked(gateway.liveSubscriptionOf).mockResolvedValue({ subscriptionId: "sub_new", status: "active", cycle: "season", currentPeriodEnd: null });
+    const notify = vi.fn(async () => undefined);
+    const response = await createGetBillingHandler(
+      async () => coach,
+      store,
+      gateway,
+      () => undefined,
+      notify,
+    )(new Request("http://localhost/api/billing"));
+    expect(gateway.liveSubscriptionOf).toHaveBeenCalledWith("cus_1");
+    expect(store.applySubscription).toHaveBeenCalledWith("cus_1", expect.objectContaining({ subscriptionId: "sub_new", status: "active" }));
+    expect(notify).toHaveBeenCalledWith(expect.anything(), "started");
+    expect((await response.json()).billing.access.state).toBe("subscribed");
+  });
+
+  it("laisse l'accès expiré quand Stripe n'a aucun abonnement en cours pour le client", async () => {
+    const store = {
+      summary: async () => summary({ access: { state: "expired", trialEndsAt: new Date("2026-11-25") }, stripeCustomerId: "cus_1" }),
+      applySubscription: vi.fn(),
+      coachIdOfCustomer: vi.fn(),
+    };
+    const response = await createGetBillingHandler(
+      async () => coach,
+      store,
+      payments(),
+      () => undefined,
+    )(new Request("http://localhost/api/billing"));
+    expect(store.applySubscription).not.toHaveBeenCalled();
+    expect((await response.json()).billing.access.state).toBe("expired");
   });
 
   it("crée le client Stripe puis la page de paiement, en gardant les jours d'essai", async () => {
