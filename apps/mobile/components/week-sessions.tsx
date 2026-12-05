@@ -156,7 +156,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     empty: { color: colors.muted, fontSize: 13, textAlign: "center", marginVertical: spacing.lg },
     day: { marginBottom: spacing.md },
-    dayLabel: { color: colors.muted, fontSize: 11, fontWeight: "900", letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 6 },
+    dayLabel: { color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 6 },
     card: { gap: 4, padding: spacing.md, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, marginBottom: 8 },
     cardHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: spacing.sm },
     cardTitle: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: "800" },

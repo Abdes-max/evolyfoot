@@ -316,7 +316,7 @@ const styles = themedStyles(() =>
     avatarText: { color: colors.muted, fontSize: 13, fontWeight: "800" },
     rowName: { flex: 1, gap: 2 },
     name: { color: colors.ink, fontSize: 15, fontWeight: "700" },
-    status: { fontSize: 11, fontWeight: "800", textTransform: "uppercase" },
+    status: { fontSize: 12, fontWeight: "800", textTransform: "uppercase" },
     statusLate: { color: "#ffb073" },
     statusAbsent: { color: colors.danger },
     noteButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 8, backgroundColor: colors.line },

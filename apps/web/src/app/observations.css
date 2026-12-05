@@ -63,7 +63,7 @@
 .observation-type-badge {
   padding: 6px 10px;
   border-radius: 99px;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -73,7 +73,7 @@
 .observation-trend-badge {
   padding: 6px 10px;
   border-radius: 99px;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -97,11 +97,11 @@
 .observation-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .observation-card-link {
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .observation-detail-content {
@@ -129,7 +129,7 @@
 }
 .observation-detail-summary dt {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -168,7 +168,7 @@
 .observation-detail-rating span {
   padding: 6px 10px;
   border-radius: 99px;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -184,7 +184,7 @@
   padding: 8px 13px;
   border-radius: 99px;
   border: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .observation-detail-signal.highlight {
@@ -218,7 +218,7 @@
   border-radius: 99px;
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 

@@ -103,7 +103,7 @@ export function CalendarImport<CreatedMatch>({ teamName, gameFormat, formationId
 
   return (
     <section aria-label="Importer un calendrier" className="calendar-import">
-      <button className="match-new-button" onClick={() => inputRef.current?.click()} type="button">
+      <button className="match-new-button secondary" onClick={() => inputRef.current?.click()} type="button">
         Importer un calendrier (.ics)
       </button>
       <input accept=".ics,text/calendar" aria-label="Fichier de calendrier" className="visually-hidden" onChange={readFile} ref={inputRef} type="file" />

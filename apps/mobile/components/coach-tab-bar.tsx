@@ -76,7 +76,7 @@ const styles = themedStyles(() =>
     tab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 3 },
     iconWrap: { width: 46, height: 30, alignItems: "center", justifyContent: "center", borderRadius: 15 },
     iconWrapActive: { backgroundColor: colors.primarySoft },
-    label: { color: colors.muted, fontSize: 10.5, fontWeight: "800" },
+    label: { color: colors.muted, fontSize: 12, fontWeight: "800" },
     labelActive: { color: colors.primary },
     line: { width: 24, height: 2, backgroundColor: "transparent" },
     lineActive: { backgroundColor: colors.lime },

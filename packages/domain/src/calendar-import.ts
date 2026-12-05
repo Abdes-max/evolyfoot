@@ -86,16 +86,40 @@ function normalize(value: string): string {
     .trim();
 }
 
-// « FC Horizon - US Vallée » : l'adversaire est l'autre équipe, et la première citée reçoit.
+// Mots qui désignent le club dans un nom d'équipe : sans catégorie (« U11 »), sans sigle court (« FC »,
+// « ES », « ET.S. ») ni ponctuation. « U11 - ES Milloise » et « ET.S. MILLOISE » donnent tous deux « milloise ».
+function clubWords(value: string): string[] {
+  return normalize(value)
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter((word) => word.length >= 4 && !/^u\d+$/.test(word));
+}
+
+function isTeam(side: string, teamWords: readonly string[]): boolean {
+  if (teamWords.length === 0) return false;
+  const words = new Set(clubWords(side));
+  return teamWords.every((word) => words.has(word));
+}
+
+// Numéro de journée en tête du titre des calendriers de ligue : « J3 », « J 12 », « Journée 4 ».
+const roundPrefix = /^(?:j|journee)\s*\d+$/;
+
+// « FC Horizon - US Vallée » : l'adversaire est l'autre équipe, et la première citée reçoit. Les calendriers de
+// ligue ajoutent la journée en tête (« J3 - CS Mont B Luzy - ET.S. Milloise ») : elle est ignorée.
 export function fixtureFromTitle(title: string, teamName: string): ImportedFixture {
-  const sides = title.split(/\s+(?:-|–|—|vs\.?|contre|\/)\s+/i).map((side) => side.trim());
+  let sides = title.split(/\s+(?:-|–|—|vs\.?|contre|\/)\s+/i).map((side) => side.trim());
+  if (sides.length === 3 && roundPrefix.test(normalize(sides[0]))) {
+    sides = sides.slice(1);
+  }
   const [first, second] = sides;
   if (sides.length === 2 && first && second) {
-    const team = normalize(teamName);
-    if (team && normalize(first).includes(team)) {
+    const team = clubWords(teamName);
+    const firstIsTeam = isTeam(first, team);
+    const secondIsTeam = isTeam(second, team);
+    if (firstIsTeam && !secondIsTeam) {
       return { opponent: second, venue: "home" };
     }
-    if (team && normalize(second).includes(team)) {
+    if (secondIsTeam && !firstIsTeam) {
       return { opponent: first, venue: "away" };
     }
   }

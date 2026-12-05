@@ -100,7 +100,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
-    step: { fontSize: 10, fontWeight: "800", color: colors.primary },
+    step: { fontSize: 12, fontWeight: "800", color: colors.primary },
     title: { fontSize: 30, fontWeight: "800", color: colors.ink, marginTop: 10 },
     body: { fontSize: 12, lineHeight: 19, color: colors.muted, marginTop: 8, marginBottom: 24 },
     card: {
@@ -116,9 +116,9 @@ const styles = themedStyles(() =>
     number: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
     numberText: { fontWeight: "800", color: colors.primary },
     content: { flex: 1 },
-    phase: { fontSize: 8, fontWeight: "800", color: colors.primary },
+    phase: { fontSize: 12, fontWeight: "800", color: colors.primary },
     intention: { fontSize: 13, fontWeight: "800", color: colors.ink, marginTop: 5 },
-    observable: { fontSize: 9, lineHeight: 14, color: colors.muted, marginTop: 6 },
+    observable: { fontSize: 12, lineHeight: 14, color: colors.muted, marginTop: 6 },
     sessionButton: {
       alignItems: "center",
       justifyContent: "center",

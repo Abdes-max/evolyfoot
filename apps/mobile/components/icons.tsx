@@ -106,3 +106,22 @@ export function BellIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M14.5 5.5 18.5 9.5" />
+      <Path d="M5 19l1-4L16 5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L9 18Z" />
+    </Icon>
+  );
+}
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <Path d="M4.5 7h15" />
+      <Path d="M9.5 7V5h5v2" />
+      <Path d="M6.5 7l1 12a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1l1-12" />
+    </Icon>
+  );
+}

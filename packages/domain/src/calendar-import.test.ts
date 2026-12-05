@@ -68,6 +68,19 @@ describe("adversaire déduit du titre", () => {
     expect(fixtureFromTitle("U.S. Vallée – ÉTOILE SPORTIVE", "Etoile sportive")).toEqual({ opponent: "U.S. Vallée", venue: "away" });
   });
 
+  it("ignore la journée et la catégorie des calendriers de ligue", () => {
+    expect(fixtureFromTitle("J3 - CS MONT B LUZY - ET.S. MILLOISE", "U11 - ES Milloise")).toEqual({ opponent: "CS MONT B LUZY", venue: "away" });
+    expect(fixtureFromTitle("J4 - ET.S. MILLOISE - A.S. AIX-EN-PROVENCE", "U11 - ES Milloise")).toEqual({
+      opponent: "A.S. AIX-EN-PROVENCE",
+      venue: "home",
+    });
+    expect(fixtureFromTitle("Journée 12 - AS La Ciotat - ES Milloise", "ES Milloise")).toEqual({ opponent: "AS La Ciotat", venue: "away" });
+  });
+
+  it("ne tranche pas quand le nom du club est dans les deux équipes", () => {
+    expect(fixtureFromTitle("FC Horizon - FC Horizon B", "FC Horizon")).toEqual({ opponent: "FC Horizon - FC Horizon B", venue: "home" });
+  });
+
   it("garde le titre entier s'il ne reconnaît pas l'équipe", () => {
     expect(fixtureFromTitle("Tournoi de printemps", "FC Horizon")).toEqual({ opponent: "Tournoi de printemps", venue: "home" });
     expect(fixtureFromTitle("Saint-Maur - Créteil", "FC Horizon")).toEqual({ opponent: "Saint-Maur - Créteil", venue: "home" });

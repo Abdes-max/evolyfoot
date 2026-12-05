@@ -135,7 +135,7 @@ const styles = themedStyles(() =>
     rating: { alignItems: "center", minWidth: 68, zIndex: 1 },
     overall: { color: colors.lime, fontSize: 46, lineHeight: 50, fontWeight: "900", ...glow(colors.lime) },
     position: { color: colors.primary, fontSize: 20, fontWeight: "900", ...glow(colors.primary) },
-    jersey: { color: colors.ink, fontSize: 11, fontWeight: "800", marginTop: 2 },
+    jersey: { color: colors.ink, fontSize: 12, fontWeight: "800", marginTop: 2 },
     photo: { position: "absolute", top: -22, right: -24 },
     initial: { color: colors.primary, fontSize: 96, lineHeight: 112, fontWeight: "900", marginRight: 22, ...glow(colors.primary) },
     name: {
@@ -148,7 +148,7 @@ const styles = themedStyles(() =>
       marginTop: 4,
       ...glow(colors.primary),
     },
-    foot: { color: colors.muted, fontSize: 11, fontWeight: "700", textAlign: "center", marginTop: 3 },
+    foot: { color: colors.muted, fontSize: 12, fontWeight: "700", textAlign: "center", marginTop: 3 },
     stats: { flexDirection: "row", marginTop: 8, paddingVertical: 6, borderTopWidth: 1, borderBottomWidth: 1, borderColor: "rgba(198,255,61,0.42)" },
     column: { flex: 1, alignItems: "center" },
     columnDivider: { borderRightWidth: 1, borderRightColor: "rgba(198,255,61,0.42)" },
@@ -160,6 +160,6 @@ const styles = themedStyles(() =>
     season: { flexDirection: "row", marginTop: 8 },
     seasonItem: { flex: 1, alignItems: "center" },
     seasonValue: { color: colors.primary, fontSize: 20, lineHeight: 23, fontWeight: "900" },
-    seasonLabel: { color: colors.muted, fontSize: 10, fontWeight: "800" },
+    seasonLabel: { color: colors.muted, fontSize: 12, fontWeight: "800" },
   }),
 );

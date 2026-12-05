@@ -183,7 +183,7 @@
 }
 .m-float small {
   color: var(--m-volt);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .m-float strong {
@@ -320,7 +320,7 @@
   display: block;
   margin-top: 10px;
   color: var(--m-volt);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .m-showcase h3 {
@@ -356,7 +356,7 @@
 }
 .m-audience small {
   color: var(--m-volt);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
 }

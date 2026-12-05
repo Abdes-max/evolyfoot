@@ -134,11 +134,11 @@ const styles = themedStyles(() =>
       backgroundColor: colors.dangerSoft,
     },
     bannerPill: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, backgroundColor: "#ef4444" },
-    bannerPillText: { color: "#ffffff", fontSize: 11, fontWeight: "900", letterSpacing: 1 },
+    bannerPillText: { color: "#ffffff", fontSize: 12, fontWeight: "900", letterSpacing: 1 },
     bannerText: { color: colors.danger, fontSize: 15, fontWeight: "800" },
     box: { gap: 8, marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.line },
     state: { color: colors.danger, fontSize: 13, fontWeight: "800" },
-    label: { color: colors.primary, fontSize: 10, fontWeight: "800", letterSpacing: 0.6 },
+    label: { color: colors.primary, fontSize: 12, fontWeight: "800", letterSpacing: 0.6 },
     hint: { color: colors.muted, fontSize: 12 },
     input: {
       minHeight: 70,

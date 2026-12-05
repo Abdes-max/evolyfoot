@@ -48,7 +48,7 @@
 .statistics-hint {
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   text-align: center;
 }
 .statistics-report {
@@ -90,7 +90,7 @@
   padding: 0 16px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .statistics-tournament-form button:disabled {
@@ -122,16 +122,16 @@
 }
 .statistics-tournament-list span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .statistics-tournament-list button {
-  min-height: 36px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 12px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -148,7 +148,7 @@
   min-width: 260px;
 }
 .statistics-evaluation-form label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ink);
 }
@@ -167,7 +167,7 @@
   gap: 10px;
 }
 .statistics-evaluation-row span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -186,7 +186,7 @@
   padding: 0 16px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   margin-top: 4px;
 }
@@ -197,7 +197,7 @@
 .statistics-saved {
   margin: 0;
   color: var(--good);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 

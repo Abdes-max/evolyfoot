@@ -22,6 +22,8 @@ function formatTime(iso: string): string {
     : parsed.toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+const refreshMs = 30_000;
+
 export default function MessagesScreen() {
   const { sessionToken } = useAuth();
   const [messages, setMessages] = useState<readonly Message[]>([]);
@@ -29,25 +31,25 @@ export default function MessagesScreen() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
+  const load = useCallback(async () => {
+    const response = await apiFetch("/api/joueur/messages", { sessionToken }).catch(() => null);
+    const body = await response?.json().catch(() => null);
+    if (response?.ok) {
+      setMessages(body?.messages ?? []);
+      setError("");
+    } else {
+      setError("Impossible de charger les messages.");
+    }
+  }, [sessionToken]);
+
+  // Chargé à l'ouverture, puis toutes les 30 secondes tant que l'écran est affiché : un message du coach
+  // apparaît sans quitter l'écran.
   useFocusEffect(
     useCallback(() => {
-      let cancelled = false;
-      (async () => {
-        const response = await apiFetch("/api/joueur/messages", { sessionToken }).catch(() => null);
-        const body = await response?.json().catch(() => null);
-        if (!cancelled) {
-          if (response?.ok) {
-            setMessages(body?.messages ?? []);
-            setError("");
-          } else {
-            setError("Impossible de charger les messages.");
-          }
-        }
-      })();
-      return () => {
-        cancelled = true;
-      };
-    }, [sessionToken]),
+      void load();
+      const timer = setInterval(() => void load(), refreshMs);
+      return () => clearInterval(timer);
+    }, [load]),
   );
 
   async function send() {
@@ -73,7 +75,7 @@ export default function MessagesScreen() {
   }
 
   return (
-    <Screen stickToBottom title="Messages">
+    <Screen onRefresh={load} stickToBottom title="Messages">
       {messages.length === 0 && !error ? <Text style={styles.note}>Écris ici à ton éducateur.</Text> : null}
       {messages.map((message) => {
         const mine = message.authorRole === "player";
@@ -113,10 +115,10 @@ const styles = themedStyles(() =>
     bubble: { maxWidth: "85%", padding: 12, marginBottom: spacing.sm, borderRadius: radii.sm },
     mine: { alignSelf: "flex-end", backgroundColor: colors.primary },
     theirs: { alignSelf: "flex-start", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primaryDark },
-    author: { color: colors.lime, fontSize: 11, fontWeight: "800", marginBottom: 2 },
+    author: { color: colors.lime, fontSize: 12, fontWeight: "800", marginBottom: 2 },
     text: { color: colors.ink, fontSize: 14, lineHeight: 20 },
     textMine: { color: colors.primaryInk, fontWeight: "600" },
-    time: { marginTop: 4, color: colors.muted, fontSize: 10.5, fontWeight: "700" },
+    time: { marginTop: 4, color: colors.muted, fontSize: 12, fontWeight: "700" },
     timeMine: { color: "rgba(6,35,48,0.65)", textAlign: "right" },
     error: { color: colors.danger, fontSize: 13, marginVertical: spacing.sm },
     input: {

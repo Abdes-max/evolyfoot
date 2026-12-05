@@ -91,6 +91,7 @@ test("l’éducateur gère l’effectif nominatif de son équipe", async ({ page
   await expect(page.getByText("Ousmane Dembélé")).toBeVisible();
 
   await page.getByRole("button", { name: "Retirer Ousmane Dembélé" }).click();
+  await page.getByRole("button", { name: "Retirer", exact: true }).click();
   await expect(page.getByText("Ousmane Dembélé")).not.toBeVisible();
   await expect(page.getByText("Aucun joueur pour l’instant.")).toBeVisible();
 });

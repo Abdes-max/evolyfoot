@@ -40,7 +40,7 @@
   border-radius: 10px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   margin-bottom: 24px;
 }
@@ -63,7 +63,7 @@
   flex-direction: column;
   gap: 8px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .match-create-form input,
@@ -87,7 +87,7 @@
   padding: 0;
   margin-bottom: 8px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 /* Adresse et formation : un espacement régulier entre les blocs du formulaire. */
@@ -101,10 +101,10 @@
   margin-top: 6px;
 }
 .match-create-actions button {
-  min-height: 40px;
+  min-height: 44px;
   border-radius: 9px;
   padding: 0 16px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .match-create-actions button[type="submit"] {
@@ -150,7 +150,7 @@
 .match-status {
   padding: 6px 10px;
   border-radius: 99px;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -170,14 +170,14 @@
 }
 .match-feed-note {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-transform: none;
   letter-spacing: normal;
 }
 .match-card-format {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 .match-card h2 {
@@ -187,7 +187,7 @@
 .match-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .match-card-lineup {
   font-weight: 700;
@@ -197,7 +197,7 @@
    contente maintenant de l'espacement, la couleur/graisse venant de .card-cta. */
 .match-card-link {
   margin-top: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .match-prep-layout {
@@ -334,7 +334,7 @@
   width: 15px;
   height: 15px;
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -350,7 +350,7 @@
   margin-bottom: 14px;
 }
 .match-game-format-picker span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -369,13 +369,13 @@
   margin-bottom: 14px;
 }
 .match-formation-picker button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 13px;
   border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .match-formation-picker button.active {
@@ -391,7 +391,7 @@
 .match-slot-hint {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -434,7 +434,7 @@
   gap: 5px;
 }
 .match-details-form label span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -454,13 +454,13 @@
 }
 .match-details-save {
   align-self: flex-start;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--accent);
   border-radius: 9px;
   background: var(--accent-soft, transparent);
   color: var(--accent);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .match-result {
@@ -505,7 +505,7 @@
   display: grid;
   gap: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .match-result-score input {
@@ -533,7 +533,7 @@
 }
 .match-result-players thead th {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .match-result-players td {
@@ -542,7 +542,7 @@
 }
 .match-result-players input {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-2);
@@ -563,7 +563,7 @@
 .match-attendance > p {
   margin: 0 0 11px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .match-attendance-list {
   list-style: none;
@@ -581,7 +581,7 @@
   border-radius: 8px;
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .match-attendance-list label.absent {
@@ -595,7 +595,7 @@
   margin: 4px 0 0;
   padding: 0 2px;
   color: var(--bad);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -614,7 +614,7 @@
   gap: 6px;
 }
 .match-convocation-send {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 10px;
   border: 1px solid var(--accent);
@@ -629,7 +629,7 @@
 .match-convocation-feedback {
   margin: 0;
   color: var(--good);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -637,13 +637,13 @@
    largeur sous le panneau "Détails". */
 .competition-detail-remove {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 4px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .competition-detail-remove:hover {
@@ -686,7 +686,7 @@
   padding: 0 16px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .competitions-form > button:disabled {
@@ -706,7 +706,7 @@
 .competitions-empty {
   margin: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 /* .competitions-list réutilise désormais .match-list/.match-card tel quel (voir
    competitions-panel.tsx) -- même forme de carte cliquable qu'un match, plus de ligne/bouton
@@ -830,7 +830,7 @@
 }
 .match-analysis-toggle {
   flex: 0 0 auto;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--accent);
   border-radius: 999px;
@@ -858,7 +858,7 @@
   font-weight: 700;
 }
 .match-analysis-system {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -959,7 +959,7 @@
 .match-analysis-balance {
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .match-analysis-balance.advantage {
@@ -990,7 +990,7 @@
 }
 .match-analysis-exercises a {
   display: block;
-  min-height: 40px;
+  min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -1229,7 +1229,7 @@ span.match-pitch-token-face {
   width: 16px;
   height: 16px;
   margin-left: 6px;
-  font-size: 10px;
+  font-size: 12px;
   vertical-align: middle;
 }
 
@@ -1358,7 +1358,7 @@ span.match-pitch-token-face {
   font-size: 15px;
 }
 .competition-game-opponent {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -1398,7 +1398,7 @@ span.match-pitch-token-face {
   margin: 18px 0 12px;
 }
 .match-scope-filters button {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 18px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -1493,9 +1493,9 @@ span.match-pitch-token-face {
   border: 1px solid var(--accent);
   border-radius: 10px;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 12px;
 }
 .competitions-form-actions {
@@ -1509,7 +1509,7 @@ span.match-pitch-token-face {
   border: 0;
   border-radius: 9px;
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   min-height: 44px;
   padding: 0 16px;
@@ -1594,4 +1594,12 @@ span.match-pitch-token-face {
   color: var(--bad);
   font-size: 13px;
   font-weight: 800;
+}
+
+/* Import du calendrier : action secondaire, moins marquée que « + Nouveau match ». */
+.match-new-button.secondary {
+  background: transparent;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  color: var(--ink);
 }

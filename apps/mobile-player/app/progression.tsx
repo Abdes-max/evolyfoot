@@ -292,7 +292,7 @@ const styles = themedStyles(() =>
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
     chip: {
       color: colors.ink,
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: "700",
       paddingHorizontal: 8,
       paddingVertical: 3,
@@ -315,10 +315,10 @@ const styles = themedStyles(() =>
     up: { color: colors.lime },
     down: { color: colors.danger },
     barRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 5 },
-    barLabel: { width: 74, color: colors.muted, fontSize: 11, fontWeight: "700" },
+    barLabel: { width: 74, color: colors.muted, fontSize: 12, fontWeight: "700" },
     barTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: "hidden" },
     barFill: { height: "100%", borderRadius: 3, backgroundColor: colors.primary },
-    barValue: { width: 30, color: colors.ink, fontSize: 11, fontWeight: "800", textAlign: "right" },
+    barValue: { width: 30, color: colors.ink, fontSize: 12, fontWeight: "800", textAlign: "right" },
     section: { color: colors.ink, fontSize: 22, fontWeight: "900", textTransform: "uppercase", marginTop: spacing.lg, marginBottom: spacing.sm },
   }),
 );

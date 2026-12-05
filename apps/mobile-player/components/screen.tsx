@@ -1,7 +1,7 @@
 import { colors, spacing } from "@evolyfoot/design-tokens";
 import { Link, router, usePathname } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { ChildSwitcher } from "./child-switcher";
 import { pendingResponses, useDashboard } from "../lib/dashboard";
@@ -58,43 +58,58 @@ export function Screen({
   action,
   children,
   stickToBottom = false,
+  onRefresh,
 }: {
   title: string;
   action?: ReactNode;
   children: ReactNode;
   stickToBottom?: boolean;
+  // Avec onRefresh, l'écran s'actualise en le tirant vers le bas.
+  onRefresh?: () => Promise<void>;
 }) {
+  const [refreshing, setRefreshing] = useState(false);
+  async function refresh() {
+    if (!onRefresh) return;
+    setRefreshing(true);
+    await onRefresh().catch(() => undefined);
+    setRefreshing(false);
+  }
   const scroll = useRef<ScrollView>(null);
   const pathname = usePathname();
   // Changer d’enfant recharge le contenu de l’écran (chaque écran relit ses données au montage).
   const [childVersion, setChildVersion] = useState(0);
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView
-        contentContainerStyle={styles.page}
-        onContentSizeChange={() => stickToBottom && scroll.current?.scrollToEnd({ animated: false })}
-        ref={scroll}
-      >
-        {/* Retour sur chaque page sauf la carte (accueil) ; sans historique, ramène à l'accueil. */}
-        {pathname !== "/" ? (
-          <TouchableOpacity
-            accessibilityLabel="Retour"
-            accessibilityRole="button"
-            hitSlop={12}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            style={styles.back}
-          >
-            <Text style={styles.backText}>‹ Retour</Text>
-          </TouchableOpacity>
-        ) : null}
-        <View style={styles.header}>
-          <Text style={styles.title}>{title}</Text>
-          {action}
-        </View>
-        <View style={styles.horizon} />
-        <ChildSwitcher onChange={() => setChildVersion((version) => version + 1)} />
-        <View key={childVersion}>{children}</View>
-      </ScrollView>
+      {/* Le clavier pousse le contenu vers le haut : le champ de saisie (messages) reste visible sur iPhone. */}
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.keyboard}>
+        <ScrollView
+          contentContainerStyle={styles.page}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => stickToBottom && scroll.current?.scrollToEnd({ animated: false })}
+          ref={scroll}
+          refreshControl={onRefresh ? <RefreshControl onRefresh={refresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        >
+          {/* Retour sur chaque page sauf la carte (accueil) ; sans historique, ramène à l'accueil. */}
+          {pathname !== "/" ? (
+            <TouchableOpacity
+              accessibilityLabel="Retour"
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+              style={styles.back}
+            >
+              <Text style={styles.backText}>‹ Retour</Text>
+            </TouchableOpacity>
+          ) : null}
+          <View style={styles.header}>
+            <Text style={styles.title}>{title}</Text>
+            {action}
+          </View>
+          <View style={styles.horizon} />
+          <ChildSwitcher onChange={() => setChildVersion((version) => version + 1)} />
+          <View key={childVersion}>{children}</View>
+        </ScrollView>
+      </KeyboardAvoidingView>
       <TabBar />
     </SafeAreaView>
   );
@@ -102,6 +117,7 @@ export function Screen({
 
 const styles = themedStyles(() =>
   StyleSheet.create({
+    keyboard: { flex: 1 },
     badge: {
       position: "absolute",
       top: -12,
@@ -116,7 +132,7 @@ const styles = themedStyles(() =>
       borderWidth: 2,
       borderColor: colors.surface,
     },
-    badgeText: { color: "#ffffff", fontSize: 11, fontWeight: "900" },
+    badgeText: { color: "#ffffff", fontSize: 12, fontWeight: "900" },
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingTop: 56, paddingBottom: spacing.xl },
     back: { alignSelf: "flex-start", marginTop: -36, marginBottom: spacing.sm, paddingVertical: 6 },

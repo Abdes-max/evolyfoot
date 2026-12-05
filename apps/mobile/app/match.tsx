@@ -2,6 +2,7 @@ import { colors, radii, spacing } from "@evolyfoot/design-tokens";
 import { gameFormats, listFormations, matchesInScope, matchScopeLabels } from "@evolyfoot/domain";
 import type { GameFormat, MatchScope, MatchStatus, MatchVenue, PlayerSelection } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
+import { usePullToRefresh } from "../lib/pull-to-refresh";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -55,6 +56,10 @@ export default function MatchListScreen() {
   const [submitting, setSubmitting] = useState(false);
   // Joueurs concernés, tout l'effectif par défaut (voir ConcernedPlayersPicker).
   const [selectedPlayerIds, setSelectedPlayerIds] = useState<PlayerSelection>(null);
+  const refreshControl = usePullToRefresh(async () => {
+    const result = await listMatches();
+    if (result.ok) setMatches(result.matches);
+  });
 
   // Relue à chaque retour sur l'écran : un match vient peut-être d'être joué ou son résultat saisi.
   useFocusEffect(
@@ -98,7 +103,7 @@ export default function MatchListScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl}>
         <Text style={styles.step}>MATCHS</Text>
         <Text style={styles.title}>Prépare et suis tes matchs.</Text>
         <Text style={styles.body}>
@@ -279,17 +284,17 @@ const styles = themedStyles(() =>
     metaRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
-    step: { fontSize: 10, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
+    step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 10 },
     body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 8 },
     newButton: { minHeight: 44, marginTop: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, borderRadius: radii.sm },
     newButtonText: { color: colors.primaryInk, fontSize: 12, fontWeight: "800" },
     createForm: { marginTop: 20, padding: spacing.md, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md, backgroundColor: colors.surface },
-    label: { fontSize: 11, fontWeight: "800", color: colors.ink, marginTop: 14, marginBottom: 8 },
+    label: { fontSize: 12, fontWeight: "800", color: colors.ink, marginTop: 14, marginBottom: 8 },
     input: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: radii.sm, padding: 12, color: colors.ink },
     choiceRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     choice: {
-      minHeight: 40,
+      minHeight: 44,
       paddingHorizontal: 14,
       alignItems: "center",
       justifyContent: "center",
@@ -299,7 +304,7 @@ const styles = themedStyles(() =>
       backgroundColor: colors.paper,
     },
     formatChoice: {
-      minHeight: 40,
+      minHeight: 44,
       minWidth: 40,
       paddingHorizontal: 10,
       alignItems: "center",
@@ -310,21 +315,21 @@ const styles = themedStyles(() =>
       backgroundColor: colors.paper,
     },
     choiceActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-    choiceText: { color: colors.muted, fontSize: 11, fontWeight: "800" },
+    choiceText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
     choiceTextActive: { color: colors.primary },
-    fieldError: { color: colors.danger, fontSize: 10, marginTop: 10 },
+    fieldError: { color: colors.danger, fontSize: 12, marginTop: 10 },
     createActions: { flexDirection: "row", gap: 10, marginTop: 16 },
     submitButton: {
-      minHeight: 40,
+      minHeight: 44,
       paddingHorizontal: 16,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.primary,
       borderRadius: radii.sm,
     },
-    submitButtonText: { color: colors.primaryInk, fontSize: 11, fontWeight: "800" },
+    submitButtonText: { color: colors.primaryInk, fontSize: 12, fontWeight: "800" },
     cancelButton: {
-      minHeight: 40,
+      minHeight: 44,
       paddingHorizontal: 16,
       alignItems: "center",
       justifyContent: "center",
@@ -332,15 +337,15 @@ const styles = themedStyles(() =>
       borderColor: colors.line,
       borderRadius: radii.sm,
     },
-    cancelButtonText: { color: colors.muted, fontSize: 11, fontWeight: "800" },
-    empty: { color: colors.muted, fontSize: 11, textAlign: "center", marginTop: 30 },
+    cancelButtonText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
+    empty: { color: colors.muted, fontSize: 12, textAlign: "center", marginTop: 30 },
     card: { marginTop: 14, padding: spacing.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md },
     cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     statusBadgeCancelled: { backgroundColor: "#ef4444", borderColor: "#ef4444" },
     statusTextCancelled: { color: "#ffffff" },
     statusBadge: { paddingVertical: 5, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.primarySoft },
     statusBadgePlayed: { backgroundColor: "rgba(52,211,153,.14)" },
-    statusText: { fontSize: 9, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
+    statusText: { fontSize: 12, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
     statusTextPlayed: { color: "#34d399" },
     statusBadgeFeed: {
       paddingVertical: 5,
@@ -350,8 +355,8 @@ const styles = themedStyles(() =>
       borderColor: colors.primary,
       backgroundColor: "transparent",
     },
-    statusTextFeed: { fontSize: 9, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
-    cardFormat: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+    statusTextFeed: { fontSize: 12, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
+    cardFormat: { color: colors.muted, fontSize: 12, fontWeight: "700" },
     cardTitle: { fontSize: 17, fontWeight: "800", color: colors.ink, marginTop: 6 },
     filters: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
     filter: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
@@ -360,8 +365,8 @@ const styles = themedStyles(() =>
     filterTextActive: { color: colors.primaryInk },
     score: { fontSize: 15, fontWeight: "900", marginTop: 8 },
     scoreMissing: { color: colors.primary, fontSize: 12, fontWeight: "800", marginTop: 8 },
-    cardBody: { color: colors.muted, fontSize: 11.5, marginTop: 2 },
+    cardBody: { color: colors.muted, fontSize: 12, marginTop: 2 },
     cancelledLine: { color: colors.danger, fontSize: 12.5, fontWeight: "800", marginTop: 6 },
-    cardLink: { color: colors.primary, fontSize: 11.5, fontWeight: "800", marginTop: 8 },
+    cardLink: { color: colors.primary, fontSize: 12, fontWeight: "800", marginTop: 8 },
   }),
 );

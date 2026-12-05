@@ -177,7 +177,7 @@ const styles = themedStyles(() =>
     sub: { color: colors.muted, fontSize: 12, marginTop: 2 },
     chevron: { color: colors.muted, fontSize: 18, paddingLeft: spacing.sm },
     body: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
-    label: { color: colors.muted, fontSize: 11, fontWeight: "800", textTransform: "uppercase", marginTop: 4 },
+    label: { color: colors.muted, fontSize: 12, fontWeight: "800", textTransform: "uppercase", marginTop: 4 },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper },
     chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },

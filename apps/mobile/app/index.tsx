@@ -185,22 +185,22 @@ export default function HomeScreen() {
         <CardGlow variant="page" />
       </View>
       <ScrollView contentContainerStyle={styles.page}>
+        {/* Écusson et actions sur une ligne, salutation en pleine largeur dessous : le prénom n'est plus coupé
+            par la cloche, le thème et l'avatar sur un écran de téléphone. */}
         <View style={styles.header}>
-          <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
-            {team ? <TeamCrest logo={team.logo} name={team.name} size={48} /> : null}
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>{today}</Text>
-              <Text style={styles.title}>Bonjour {firstName},</Text>
-              <Text style={styles.subtitle}>{team ? `${team.name} · ${team.ageGroup}` : "Pas encore d’équipe"}</Text>
-            </View>
-          </View>
+          {team ? <TeamCrest logo={team.logo} name={team.name} size={48} /> : <View />}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <NotificationBell />
             <ThemeToggle />
-            <TouchableOpacity accessibilityLabel="Mon compte" onPress={confirmLogout} style={styles.avatar}>
+            <TouchableOpacity accessibilityLabel="Mon compte" accessibilityRole="button" onPress={confirmLogout} style={styles.avatar}>
               <Text style={styles.avatarText}>{educator ? initials(educator.displayName) : "?"}</Text>
             </TouchableOpacity>
           </View>
+        </View>
+        <View style={styles.greeting}>
+          <Text style={styles.eyebrow}>{today}</Text>
+          <Text style={styles.title}>Bonjour {firstName},</Text>
+          <Text style={styles.subtitle}>{team ? `${team.name} · ${team.ageGroup}` : "Pas encore d’équipe"}</Text>
         </View>
 
         <Text style={styles.sectionTitle}>Prochaine séance</Text>
@@ -386,15 +386,16 @@ const styles = themedStyles(() =>
       justifyContent: "center",
       backgroundColor: "#ef4444",
     },
-    unreadBadgeText: { fontSize: 11, fontWeight: "800", color: "#ffffff" },
+    unreadBadgeText: { fontSize: 12, fontWeight: "800", color: "#ffffff" },
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 48 },
-    header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.xl },
-    eyebrow: { fontSize: 10, letterSpacing: 1.2, fontWeight: "800", color: colors.muted },
+    header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.md },
+    greeting: { marginBottom: spacing.xl },
+    eyebrow: { fontSize: 12, letterSpacing: 1.2, fontWeight: "800", color: colors.muted },
     title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 6 },
     subtitle: { fontSize: 13, color: colors.muted, marginTop: 4 },
-    avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
-    avatarText: { color: colors.primary, fontSize: 11, fontWeight: "800" },
+    avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
+    avatarText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
     versus: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, marginVertical: spacing.sm },
     versusTeam: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: "800", textAlign: "center" },
     versusMark: { color: colors.muted, fontSize: 22, fontWeight: "900", fontStyle: "italic" },
@@ -412,7 +413,7 @@ const styles = themedStyles(() =>
       shadowRadius: 13,
       shadowOffset: { width: 0, height: 0 },
     },
-    focusEyebrow: { fontSize: 9, letterSpacing: 1, color: colors.lime, fontWeight: "800" },
+    focusEyebrow: { fontSize: 12, letterSpacing: 1, color: colors.lime, fontWeight: "800" },
     matchCard: { overflow: "hidden" },
     // Prochaine séance : carte cyan au texte foncé et bouton foncé, comme .session-card.home-primary.
     primaryCard: {
@@ -427,7 +428,7 @@ const styles = themedStyles(() =>
     primaryMuted: { color: primaryMutedColor() },
     primaryChip: {
       color: colors.primaryInk,
-      fontSize: 11,
+      fontSize: 12,
       letterSpacing: 0,
       paddingVertical: 4,
       paddingHorizontal: 10,
@@ -445,11 +446,11 @@ const styles = themedStyles(() =>
     progress: { height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,.08)", marginTop: 24, overflow: "hidden" },
     progressValue: { height: 6, backgroundColor: colors.primary, borderRadius: 3 },
     row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-    focusMeta: { fontSize: 10, color: colors.muted, marginTop: 10 },
+    focusMeta: { fontSize: 12, color: colors.muted, marginTop: 10 },
     sectionTitle: { fontSize: 18, fontWeight: "800", color: colors.ink, marginTop: 32, marginBottom: 14 },
     sessionCard: { padding: spacing.lg, backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.line },
     chip: {
-      fontSize: 9,
+      fontSize: 12,
       fontWeight: "800",
       color: colors.primary,
       backgroundColor: colors.primarySoft,
@@ -470,7 +471,7 @@ const styles = themedStyles(() =>
       justifyContent: "space-between",
       alignItems: "center",
     },
-    buttonText: { fontSize: 11, fontWeight: "800", color: colors.primaryInk },
+    buttonText: { fontSize: 12, fontWeight: "800", color: colors.primaryInk },
     observationButton: {
       minHeight: 44,
       marginTop: 16,
@@ -483,7 +484,7 @@ const styles = themedStyles(() =>
       justifyContent: "space-between",
       alignItems: "center",
     },
-    observationText: { fontSize: 11, fontWeight: "800", color: colors.primary },
+    observationText: { fontSize: 12, fontWeight: "800", color: colors.primary },
     suggestion: {
       flexDirection: "row",
       gap: 12,
@@ -508,6 +509,6 @@ const styles = themedStyles(() =>
       justifyContent: "space-between",
       alignItems: "center",
     },
-    setupText: { color: colors.ink, fontSize: 11, fontWeight: "800" },
+    setupText: { color: colors.ink, fontSize: 12, fontWeight: "800" },
   }),
 );

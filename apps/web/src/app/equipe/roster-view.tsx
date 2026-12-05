@@ -3,6 +3,7 @@
 import { playerPositionCodes, playerPositions } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { PencilIcon, TrashIcon } from "../icons";
 import { resizeImageToDataUrl } from "../image-resize";
 import { useNotifications } from "../notification-bell";
 import { SidebarNav } from "../sidebar-nav";
@@ -57,6 +58,8 @@ async function readErrorMessage(response: Response): Promise<string> {
 
 export function RosterView() {
   const [logoBusy, setLogoBusy] = useState(false);
+  // Retrait d'un joueur en deux temps : la croix demande confirmation au lieu de supprimer tout de suite.
+  const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(null);
   const [logoError, setLogoError] = useState("");
   const [authenticated, setAuthenticated] = useState<boolean | undefined>(undefined);
   const [team, setTeam] = useState<TeamSummary | null>(null);
@@ -453,14 +456,39 @@ export function RosterView() {
                                     {player.jerseyNumber || "–"}
                                   </span>
                                 </Link>
-                                <div className="roster-row-actions">
-                                  <button aria-label={`Renommer ${player.name}`} onClick={() => startEditing(player)} title="Renommer" type="button">
-                                    ✎
-                                  </button>
-                                  <button aria-label={`Retirer ${player.name}`} onClick={() => removePlayer(player.id)} title="Retirer" type="button">
-                                    ✕
-                                  </button>
-                                </div>
+                                {confirmingRemoveId === player.id ? (
+                                  <div className="roster-row-confirm" role="group" aria-label={`Retirer ${player.name} de l'équipe ?`}>
+                                    <span>Retirer de l&apos;équipe ?</span>
+                                    <button
+                                      className="roster-remove-confirm"
+                                      onClick={() => {
+                                        setConfirmingRemoveId(null);
+                                        void removePlayer(player.id);
+                                      }}
+                                      type="button"
+                                    >
+                                      Retirer
+                                    </button>
+                                    <button onClick={() => setConfirmingRemoveId(null)} type="button">
+                                      Annuler
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div className="roster-row-actions">
+                                    <button aria-label={`Renommer ${player.name}`} onClick={() => startEditing(player)} title="Renommer" type="button">
+                                      <PencilIcon />
+                                    </button>
+                                    <button
+                                      aria-label={`Retirer ${player.name}`}
+                                      className="roster-remove"
+                                      onClick={() => setConfirmingRemoveId(player.id)}
+                                      title="Retirer"
+                                      type="button"
+                                    >
+                                      <TrashIcon />
+                                    </button>
+                                  </div>
+                                )}
                               </>
                             )}
                             {rowError?.id === player.id && <small className="field-error">{rowError.message}</small>}
