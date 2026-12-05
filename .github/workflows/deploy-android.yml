@@ -187,6 +187,31 @@ jobs:
           cache: gradle
           cache-dependency-path: pnpm-lock.yaml
 
+      # Cache de compilation du code natif (C++ de React Native, Reanimated, Expo) : CMake lit
+      # CMAKE_C(XX)_COMPILER_LAUNCHER dans l'environnement et passe par ccache, qui ressort les
+      # fichiers déjà compilés au build précédent au lieu de les recompiler.
+      - name: Installer ccache
+        if: steps.secrets-check.outputs.ready == 'true'
+        run: |
+          sudo apt-get install -y --no-install-recommends ccache >/dev/null
+          {
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+            echo "CCACHE_DIR=$HOME/.cache/ccache"
+            echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
+            echo "CCACHE_COMPILERCHECK=content"
+            echo "CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime"
+            echo "CCACHE_MAXSIZE=2G"
+          } >> "$GITHUB_ENV"
+
+      - name: Cache ccache
+        if: steps.secrets-check.outputs.ready == 'true'
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-android-${{ matrix.app }}-${{ github.run_id }}
+          restore-keys: ccache-android-${{ matrix.app }}-
+
       # versionCode : numéro de run (unique et croissant) ; versionName : `version` d'app.json.
       # Modifié sur la copie du runner uniquement, avant que prebuild ne génère build.gradle.
       - name: Générer le projet Android natif
@@ -242,11 +267,16 @@ jobs:
           # Seulement les architectures des téléphones (ARM 64 et 32 bits) : les variantes x86 ne
           # servent qu'aux émulateurs et doublaient presque la compilation du code natif.
           abis="-PreactNativeArchitectures=arm64-v8a,armeabi-v7a"
+          # Pas d'analyse « lint vital » au build (1 à 3 min) : la CI des PR vérifie déjà le code
+          # (types, lint, tests) et Google Play contrôle l'App Bundle à l'envoi.
+          skip_lint="-x lintVitalRelease"
+          ccache -z >/dev/null
           if [ -f "$RUNNER_TEMP/signing.init.gradle" ]; then
-            ./gradlew bundleRelease --no-daemon "$abis" --init-script "$RUNNER_TEMP/signing.init.gradle"
+            ./gradlew bundleRelease --no-daemon "$abis" $skip_lint --init-script "$RUNNER_TEMP/signing.init.gradle"
           else
-            ./gradlew bundleRelease --no-daemon "$abis"
+            ./gradlew bundleRelease --no-daemon "$abis" $skip_lint
           fi
+          ccache -s
           ls -la app/build/outputs/bundle/release/
           # Google refuse un App Bundle signé en debug : on le vérifie ici plutôt qu'à l'envoi.
           if [ -f "$RUNNER_TEMP/signing.init.gradle" ]; then
