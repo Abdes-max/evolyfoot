@@ -1,8 +1,13 @@
 name: CD
 
-# Même modèle que le déploiement d'arena-pulse sur ce VPS partagé (voir docs/delivery.md) :
-# SSH + `git pull` + `docker compose up -d --build` directement sur l'hôte, pas d'image
-# pré-construite via registre. Bootstrap initial (clone du dépôt, réseau Docker partagé, .env)
+# Images construites ici, dans GitHub Actions (job `build`), puis publiées sur GHCR
+# (ghcr.io/abdes-max/evolyfoot-web et evolyfoot-migrate, étiquetées par commit). Le VPS ne compile
+# plus rien : il récupère le code (compose, .env), télécharge les deux images et redémarre. Les builds
+# sur le serveur partagé faisaient monter la charge à 9, écrivaient ~8 Go par déploiement et
+# remplissaient le disque de cache (constaté le 04/12/2026). Repli manuel toujours possible sur le
+# VPS : `docker compose up -d --build` reconstruit localement.
+#
+# Historique : Bootstrap initial (clone du dépôt, réseau Docker partagé, .env)
 # fait et premier déploiement manuel validé le 3 septembre 2026 (health check OK) -- voir
 # docs/delivery.md. Se déclenche donc désormais sur chaque merge dans master, sans approbation
 # manuelle (l'environnement GitHub `production` n'a aucune règle de protection configurée) :
@@ -40,11 +45,52 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  WEB_IMAGE: ghcr.io/abdes-max/evolyfoot-web
+  MIGRATE_IMAGE: ghcr.io/abdes-max/evolyfoot-migrate
+
 jobs:
+  build:
+    name: Construire et publier les images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Image du site (web)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: web
+          push: true
+          tags: ${{ env.WEB_IMAGE }}:${{ github.sha }},${{ env.WEB_IMAGE }}:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+      - name: Image des migrations (migrate)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: ${{ env.MIGRATE_IMAGE }}:${{ github.sha }},${{ env.MIGRATE_IMAGE }}:latest
+          cache-from: type=gha,scope=migrate
+          cache-to: type=gha,scope=migrate,mode=max
+
   deploy:
+    needs: build
     name: Déployer sur le VPS
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      packages: read
     steps:
       - name: Récupérer le code et redémarrer la stack
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
@@ -53,6 +99,9 @@ jobs:
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           BILLING_ENFORCED: ${{ vars.BILLING_ENFORCED }}
           FETCH_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
+          WEB_TAG: ${{ env.WEB_IMAGE }}:${{ github.sha }}
+          MIGRATE_TAG: ${{ env.MIGRATE_IMAGE }}:${{ github.sha }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
@@ -61,11 +110,11 @@ jobs:
           # Généreux plutôt que d'investiguer une cause réseau précise -- même rationale que
           # le déploiement d'arena-pulse sur ce même hôte.
           timeout: 90s
-          # La limite par défaut de 10 minutes coupait le déploiement juste après le build.
-          command_timeout: 25m
+          # Plus de build sur le serveur : téléchargement des images et redémarrage seulement.
+          command_timeout: 15m
           # Paiement Stripe : secrets GitHub facultatifs, transmis à docker compose. Absents, on garde
           # les valeurs du .env du serveur (une variable vide exportée les masquerait).
-          envs: STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,BILLING_ENFORCED,FETCH_TOKEN
+          envs: STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,BILLING_ENFORCED,FETCH_TOKEN,GHCR_USER,WEB_TAG,MIGRATE_TAG
           script: |
             set -euo pipefail
             for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET BILLING_ENFORCED; do
@@ -74,9 +123,23 @@ jobs:
             cd "${{ secrets.DEPLOY_PATH }}"
             auth="$(printf 'x-access-token:%s' "$FETCH_TOKEN" | base64 -w0)"
             git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" fetch origin master
-            unset auth FETCH_TOKEN
+            unset auth
             git reset --hard origin/master
-            docker compose up -d --build
+            # Images du commit, construites par le job `build`. Leurs noms sont écrits dans le .env du
+            # serveur pour qu'un `docker compose up -d` manuel (après modif du .env) reprenne les mêmes.
+            for pair in "EVOLYFOOT_WEB_IMAGE=$WEB_TAG" "EVOLYFOOT_MIGRATE_IMAGE=$MIGRATE_TAG"; do
+              name="${pair%%=*}"
+              if grep -q "^$name=" .env; then sed -i "s|^$name=.*|$pair|" .env; else echo "$pair" >> .env; fi
+            done
+            # Connexion au registre avec le jeton temporaire du workflow (lecture seule, expire à la fin
+            # du job), retirée juste après le téléchargement.
+            printf '%s' "$FETCH_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            unset FETCH_TOKEN
+            pulled=0
+            docker compose pull migrate web && pulled=1
+            docker logout ghcr.io
+            [ "$pulled" = 1 ]
+            docker compose up -d --no-build
             docker image prune -f
       - name: Vérifier la santé du déploiement
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1

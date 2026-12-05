@@ -1,7 +1,7 @@
-# Déploiement sur un VPS partagé avec d'autres projets (voir docs/delivery.md). Ce fichier ne
-# tire pas d'image depuis un registre : le workflow de déploiement (.github/workflows/cd.yml)
-# fait `git pull` puis `docker compose up -d --build` directement sur l'hôte, comme les autres
-# projets déjà déployés dessus.
+# Déploiement sur un VPS partagé avec d'autres projets (voir docs/delivery.md). Les images `web` et
+# `migrate` sont construites par GitHub Actions et publiées sur GHCR (.github/workflows/cd.yml) ; le
+# déploiement les télécharge puis lance `docker compose up -d --no-build`. En repli, sur le serveur,
+# `docker compose up -d --build` reconstruit localement comme avant.
 #
 # Pas de service Caddy ici : les ports 80/443 sont déjà occupés par le Caddy d'un autre projet
 # sur ce même VPS. `web` rejoint le réseau Docker externe partagé `edge` (créé une fois lors du
@@ -34,6 +34,9 @@ services:
   # depends_on ci-dessous), puis quitte -- pas de restart: policy. Même schéma que le service
   # `migrate` d'arena-pulse sur ce même VPS.
   migrate:
+    # Image construite par GitHub Actions (cd.yml) ; nom écrit dans le .env par le déploiement.
+    # Sans cette variable (ou avec `--build`), l'image est reconstruite localement.
+    image: ${EVOLYFOOT_MIGRATE_IMAGE:-evolyfoot-migrate:local}
     build:
       context: .
       target: migrator
@@ -44,6 +47,7 @@ services:
         condition: service_healthy
 
   web:
+    image: ${EVOLYFOOT_WEB_IMAGE:-evolyfoot-web:local}
     build:
       context: .
       target: web
