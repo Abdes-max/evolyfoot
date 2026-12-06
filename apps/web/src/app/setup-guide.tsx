@@ -100,7 +100,7 @@ export function SetupGuide() {
         </section>
       ) : null}
       <button aria-expanded={open} className="setup-guide-toggle" onClick={() => setOpen((value) => !value)} type="button">
-        <span aria-hidden="true">🚀</span> Guide de configuration {guide.done}/{guide.total}
+        Guide de configuration {guide.done}/{guide.total}
       </button>
     </div>
   );

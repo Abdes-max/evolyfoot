@@ -13,7 +13,6 @@ import { colorForEvaluation } from "../../evaluation-colors";
 import { EvaluationSeasonsTable } from "../../evaluation-seasons-table";
 import { AccountPrivacy } from "../../account-privacy";
 import { PlayerCard } from "../../player-card";
-import { TeamCrest } from "../../team-crest";
 import { PlayerSpaceHeader } from "../player-space-header";
 import { usePlayerDashboard } from "./use-player-dashboard";
 import { WaitingApproval } from "../waiting-approval";
@@ -84,7 +83,7 @@ export function PlayerSpaceView() {
                 <h1>{dashboard.player.name}</h1>
                 {dashboard.team && (
                   <p className="player-space-team">
-                    <TeamCrest logo={dashboard.team.logo} name={dashboard.team.name} size={24} /> {dashboard.team.name} · {dashboard.team.ageGroup}
+                    {dashboard.team.name} · {dashboard.team.ageGroup}
                   </p>
                 )}
               </div>
@@ -100,6 +99,7 @@ export function PlayerSpaceView() {
                 previousScores={coachEvaluations[1]?.scores ?? null}
                 scores={latest?.scores ?? null}
                 season={dashboard.season}
+                team={dashboard.team}
               />
             </div>
 

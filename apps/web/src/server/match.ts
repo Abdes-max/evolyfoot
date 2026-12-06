@@ -475,7 +475,11 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
   async function syncCalendarFeed(educatorId: string): Promise<void> {
     try {
       const team = await teamRepository.findForEducator(educatorId);
-      if (!team?.profile.calendarFeedUrl) {
+      if (!team) {
+        return;
+      }
+      await service.repairImportedTitles(educatorId, team.profile.name);
+      if (!team.profile.calendarFeedUrl) {
         return;
       }
       const events = await fetchCalendarFeed(educatorId, team.profile.calendarFeedUrl);

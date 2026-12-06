@@ -384,7 +384,7 @@
 }
 .place-input-list li:hover,
 .place-input-list li.active {
-  background: var(--primary-soft, rgba(47, 212, 255, 0.14));
+  background: var(--primary-soft, rgba(62, 198, 245, 0.14));
 }
 
 .player-match-detail-rsvp p {

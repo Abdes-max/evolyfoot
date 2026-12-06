@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -97,7 +97,7 @@ const styles = themedStyles(() =>
     page: { width: "100%", maxWidth: 640, alignSelf: "center", padding: spacing.lg, paddingBottom: 48, gap: 10 },
     head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary },
-    title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 6 },
+    title: { fontSize: 28, color: colors.ink, marginTop: 6, fontFamily: fonts.display, textTransform: "uppercase" },
     link: { fontSize: 13, fontWeight: "800", color: colors.primary },
     muted: { fontSize: 12, color: colors.muted },
     item: { width: "100%", padding: 14, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, gap: 6 },

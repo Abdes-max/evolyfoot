@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   activityCategoryLabels,
   developmentThemes,
@@ -236,7 +236,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 10, marginBottom: 16 },
+    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 16, fontFamily: fonts.display, textTransform: "uppercase" },
     search: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radii.sm, padding: 12, color: colors.ink },
     chips: { gap: 6, paddingVertical: 8 },
     chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: colors.line },

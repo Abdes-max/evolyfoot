@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { allFormationIds, diagnosticCriteria, playStyles, type DiagnosticScores } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -501,9 +501,6 @@ function ProfileBanner({
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.bannerName}>{displayName}</Text>
-          <Text accessibilityLabel="Note du profil : indicative" style={styles.rating}>
-            ★★☆☆☆
-          </Text>
           {photo && (
             <TouchableOpacity accessibilityRole="button" disabled={photoBusy} onPress={removePhoto}>
               <Text style={styles.removePhoto}>Retirer la photo</Text>
@@ -876,7 +873,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 10, marginBottom: 20 },
+    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 20, fontFamily: fonts.display, textTransform: "uppercase" },
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 12 },
     sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
     cardTitle: { fontSize: 14, fontWeight: "800", color: colors.ink, textTransform: "uppercase", letterSpacing: 0.5, flexShrink: 1 },
@@ -918,7 +915,6 @@ const styles = themedStyles(() =>
     avatarText: { fontSize: 18, fontWeight: "800", color: colors.primaryInk },
     bannerName: { fontSize: 20, fontWeight: "800", color: colors.primaryInk },
     removePhoto: { fontSize: 12, fontWeight: "800", color: colors.primaryInk, opacity: 0.85, marginTop: 4 },
-    rating: { fontSize: 13, letterSpacing: 2, color: colors.primaryInk, opacity: 0.85 },
     plan: { alignItems: "flex-start", gap: 4 },
     planName: { fontSize: 13, fontWeight: "800", letterSpacing: 0.6, color: colors.primaryInk },
     planNote: { fontSize: 12, color: colors.primaryInk, opacity: 0.85 },

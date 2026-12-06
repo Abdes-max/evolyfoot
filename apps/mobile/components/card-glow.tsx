@@ -17,15 +17,15 @@ type VariantName = "primary" | "focus" | "match" | "page" | "button";
 
 const darkVariants: Record<VariantName, Variant> = {
   // .session-card.home-primary : grande carte cyan de la prochaine séance, reflet blanc en haut à gauche.
-  primary: { from: "#7fdcff", via: "#2fd4ff", to: "#1aa7d8", glow: "#ffffff", glowOpacity: 0.35, cx: "0%", cy: "0%" },
+  primary: { from: "#7fdcff", via: "#3ec6f5", to: "#1aa7d8", glow: "#ffffff", glowOpacity: 0.35, cx: "0%", cy: "0%" },
   // .focus-card : dégradé bleu nuit et halo citron en haut à droite.
   focus: { from: "#123349", to: "#0c1a26", glow: "#c6ff3d", glowOpacity: 0.12, cx: "100%", cy: "0%" },
   // .home-match : halo cyan au centre, sur le fond des cartes.
-  match: { from: "#101722", to: "#101722", glow: "#3ec6f5", glowOpacity: 0.1, cx: "50%", cy: "50%" },
+  match: { from: "#121924", to: "#121924", glow: "#3ec6f5", glowOpacity: 0.1, cx: "50%", cy: "50%" },
   // Fond de page (body) : halo cyan en haut à droite.
-  page: { from: "#070b12", to: "#070b12", glow: "#2fd4ff", glowOpacity: 0.1, cx: "85%", cy: "0%" },
+  page: { from: "#0a0e15", to: "#0a0e15", glow: "#3ec6f5", glowOpacity: 0.1, cx: "85%", cy: "0%" },
   // .continue-button : dégradé cyan.
-  button: { from: "#2fd4ff", to: "#86e8ff", glow: null, glowOpacity: 0, cx: "0%", cy: "0%" },
+  button: { from: "#3ec6f5", to: "#86e8ff", glow: null, glowOpacity: 0, cx: "0%", cy: "0%" },
 };
 
 // Thème clair : fonds clairs pour la page et les cartes, carte principale en bleu plus profond (texte blanc lisible).

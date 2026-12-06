@@ -6,7 +6,6 @@ import { PhotoChoice } from "../components/photo-choice";
 import { EventCard } from "../components/event-card";
 import { GamesList } from "../components/games-list";
 import { PlayerCard } from "../components/player-card";
-import { TeamCrest } from "../components/team-crest";
 import { ThemeToggle } from "../components/theme-toggle";
 import { Screen } from "../components/screen";
 import { WaitingApproval } from "../components/waiting-approval";
@@ -91,7 +90,6 @@ export default function MyCardScreen() {
         <>
           {dashboard.team ? (
             <View style={styles.teamRow}>
-              <TeamCrest logo={dashboard.team.logo} name={dashboard.team.name} size={28} />
               <Text style={styles.team}>
                 {dashboard.team.name} · {dashboard.team.ageGroup}
               </Text>
@@ -105,6 +103,7 @@ export default function MyCardScreen() {
             preferredFoot={dashboard.player.preferredFoot}
             scores={latestCoach?.scores ?? null}
             season={dashboard.season}
+            team={dashboard.team}
           />
           <TouchableOpacity accessibilityRole="button" disabled={photoBusy} onPress={() => void changePhoto()} style={styles.photoButton}>
             <Text style={styles.photoButtonText}>{photoBusy ? "Détourage…" : dashboard.player.photo ? "Changer ma photo" : "Ajouter ma photo"}</Text>

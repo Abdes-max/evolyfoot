@@ -5,13 +5,13 @@
   --surface: #101722;
   --surface-2: #172131;
   --line: #243044;
-  --accent: #2fd4ff;
+  --accent: #3ec6f5;
   --accent-dark: #86e8ff;
   --volt: #c6ff3d;
 }
 
 body {
-  background: radial-gradient(900px 480px at 85% -10%, rgba(47, 212, 255, 0.1), transparent 70%), var(--paper);
+  background: radial-gradient(900px 480px at 85% -10%, rgba(62, 198, 245, 0.1), transparent 70%), var(--paper);
 }
 
 .page-header h1,
@@ -50,13 +50,13 @@ body {
 .nav-item.active:hover {
   color: var(--accent-ink);
   background: linear-gradient(120deg, var(--accent), var(--accent-dark));
-  box-shadow: 0 8px 22px rgba(47, 212, 255, 0.25);
+  box-shadow: 0 8px 22px rgba(62, 198, 245, 0.25);
 }
 
 .continue-button,
 .seances-create {
   background: linear-gradient(120deg, var(--accent), var(--accent-dark));
-  box-shadow: 0 10px 26px rgba(47, 212, 255, 0.24);
+  box-shadow: 0 10px 26px rgba(62, 198, 245, 0.24);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease;
@@ -64,7 +64,7 @@ body {
 .continue-button:hover:not(:disabled),
 .seances-create:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(47, 212, 255, 0.36);
+  box-shadow: 0 14px 32px rgba(62, 198, 245, 0.36);
 }
 .continue-button:active:not(:disabled),
 .seances-create:active {
@@ -94,7 +94,7 @@ body {
 .season-month:hover,
 .personal-exercise-list li:hover {
   transform: translateY(-2px);
-  border-color: rgba(47, 212, 255, 0.45);
+  border-color: rgba(62, 198, 245, 0.45);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
 }
 .focus-card {
@@ -164,8 +164,8 @@ main > :nth-child(3) {
 .page-header {
   position: relative;
   box-shadow:
-    0 1px 0 rgba(47, 212, 255, 0.55),
-    0 8px 34px rgba(47, 212, 255, 0.16);
+    0 1px 0 rgba(62, 198, 245, 0.55),
+    0 8px 34px rgba(62, 198, 245, 0.16);
 }
 .page-header::after {
   content: "";
@@ -177,11 +177,11 @@ main > :nth-child(3) {
   background: linear-gradient(90deg, transparent, var(--accent), var(--volt), var(--accent), transparent);
 }
 .page-header h1 {
-  text-shadow: 0 0 18px rgba(47, 212, 255, 0.55);
+  text-shadow: 0 0 18px rgba(62, 198, 245, 0.55);
 }
 .focus-card {
-  box-shadow: 0 0 26px rgba(47, 212, 255, 0.16);
-  border-color: rgba(47, 212, 255, 0.4);
+  box-shadow: 0 0 26px rgba(62, 198, 245, 0.16);
+  border-color: rgba(62, 198, 245, 0.4);
 }
 
 .session-style-note {
@@ -309,7 +309,7 @@ main > :nth-child(3) {
   /* La carte garde son fond sombre : son texte clair serait illisible sur le blanc du papier. */
   .player-card-border,
   .player-card {
-    --accent: #2fd4ff;
+    --accent: #3ec6f5;
     --accent-dark: #86e8ff;
     --volt: #c6ff3d;
     print-color-adjust: exact;

@@ -1,4 +1,6 @@
+import { fonts } from "@evolyfoot/design-tokens";
 import { router, Stack, usePathname } from "expo-router";
+import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, type ReactNode } from "react";
 import { AuthProvider, useAuth } from "../lib/auth-context";
@@ -31,6 +33,8 @@ function ThemedStatusBar() {
 }
 
 export default function RootLayout() {
+  // Police des titres : l'appli s'affiche sans l'attendre (repli sur la police du système le temps du chargement).
+  useFonts({ [fonts.display]: require("../assets/fonts/BarlowCondensed-ExtraBold.ttf") });
   return (
     <ThemeProvider>
       <AuthProvider>

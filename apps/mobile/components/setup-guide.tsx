@@ -110,7 +110,7 @@ export function SetupGuide() {
       ) : null}
       <TouchableOpacity accessibilityRole="button" onPress={() => setOpen((value) => !value)} style={styles.toggle}>
         <Text style={styles.toggleLabel}>
-          🚀 Guide de configuration {guide.done}/{guide.total}
+          Guide de configuration {guide.done}/{guide.total}
         </Text>
       </TouchableOpacity>
     </View>

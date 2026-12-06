@@ -9,10 +9,10 @@
   position: sticky;
   top: 16px;
   overflow: hidden;
-  border: 1px solid rgba(47, 212, 255, 0.28);
+  border: 1px solid rgba(62, 198, 245, 0.28);
   border-radius: 18px;
-  background: radial-gradient(420px 240px at 50% 0, rgba(47, 212, 255, 0.14), transparent 72%), #0b131e;
-  box-shadow: 0 0 28px rgba(47, 212, 255, 0.1);
+  background: radial-gradient(420px 240px at 50% 0, rgba(62, 198, 245, 0.14), transparent 72%), #0b131e;
+  box-shadow: 0 0 28px rgba(62, 198, 245, 0.1);
 }
 .sheet-facts {
   display: flex;
@@ -166,7 +166,7 @@
     transform 160ms ease;
 }
 .session-run-item:hover {
-  border-color: rgba(47, 212, 255, 0.55);
+  border-color: rgba(62, 198, 245, 0.55);
   transform: translateX(2px);
 }
 .session-run-thumb {
@@ -321,7 +321,7 @@
   opacity: 0.5;
 }
 .tactical-player-token .tactical-diagram-token {
-  filter: drop-shadow(0 0 4px rgba(47, 212, 255, 0.55));
+  filter: drop-shadow(0 0 4px rgba(62, 198, 245, 0.55));
 }
 .tactical-player-pass {
   stroke: #fff;
@@ -535,7 +535,7 @@
 }
 .season-plan li.current {
   border-color: var(--accent);
-  box-shadow: 0 0 18px rgba(47, 212, 255, 0.18);
+  box-shadow: 0 0 18px rgba(62, 198, 245, 0.18);
 }
 .season-plan li > span {
   color: var(--accent-dark);

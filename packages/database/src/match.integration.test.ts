@@ -352,6 +352,23 @@ describe("PostgreSQL match persistence", () => {
     expect(matches[0]).toMatchObject({ location: "Stade Y", fromFeed: true });
   });
 
+  it("corrige l'adversaire d'un match importé avec le titre complet de la ligue, sans toucher aux autres", async () => {
+    const educator = await createEducator("repair-titles");
+    await service.create(educator.id, { opponent: "J3 - CS MONT B LUZY - ET.S. MILLOISE", dateLabel: "S1", venue: "home", gameFormat: 8 });
+    await service.create(educator.id, { opponent: "US Vallée", dateLabel: "S2", venue: "home", gameFormat: 8 });
+
+    await expect(service.repairImportedTitles(educator.id, "U11 - ES Milloise")).resolves.toBe(1);
+    const matches = await service.list(educator.id);
+
+    expect(matches.map(({ opponent, venue }) => ({ opponent, venue }))).toEqual(
+      expect.arrayContaining([
+        { opponent: "CS MONT B LUZY", venue: "away" },
+        { opponent: "US Vallée", venue: "home" },
+      ]),
+    );
+    await expect(service.repairImportedTitles(educator.id, "U11 - ES Milloise")).resolves.toBe(0);
+  });
+
   it("ignore un événement de flux sans UID", async () => {
     const educator = await createEducator("feed-no-uid");
 

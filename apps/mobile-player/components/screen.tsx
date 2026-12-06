@@ -1,4 +1,4 @@
-import { colors, spacing } from "@evolyfoot/design-tokens";
+import { colors, spacing, fonts } from "@evolyfoot/design-tokens";
 import { Link, router, usePathname } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -36,7 +36,8 @@ export function TabBar() {
         return (
           <Link asChild href={tab.href} key={tab.href}>
             <TouchableOpacity accessibilityRole="tab" accessibilityState={{ selected: active }} style={styles.tab}>
-              <View>
+              {/* Pastille à côté du libellé (et non par-dessus) : « Calendrier 11 » reste lisible. */}
+              <View style={styles.tabLabelRow}>
                 <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{tab.label}</Text>
                 {(badges[tab.href] ?? 0) > 0 && !active ? (
                   <View accessibilityLabel={`${badges[tab.href]} nouveautés`} style={styles.badge}>
@@ -118,10 +119,8 @@ export function Screen({
 const styles = themedStyles(() =>
   StyleSheet.create({
     keyboard: { flex: 1 },
+    tabLabelRow: { flexDirection: "row", alignItems: "center", gap: 4 },
     badge: {
-      position: "absolute",
-      top: -12,
-      right: -14,
       minWidth: 20,
       height: 20,
       paddingHorizontal: 5,
@@ -129,8 +128,6 @@ const styles = themedStyles(() =>
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: "#e5383b",
-      borderWidth: 2,
-      borderColor: colors.surface,
     },
     badgeText: { color: "#ffffff", fontSize: 12, fontWeight: "900" },
     safe: { flex: 1, backgroundColor: colors.paper },
@@ -142,10 +139,10 @@ const styles = themedStyles(() =>
       flex: 1,
       color: colors.ink,
       fontSize: 30,
-      fontWeight: "900",
       textTransform: "uppercase",
       textShadowColor: colors.primary,
       textShadowOffset: { width: 0, height: 0 },
+      fontFamily: fonts.display,
       textShadowRadius: 12,
     },
     horizon: { height: 2, marginTop: spacing.sm, marginBottom: spacing.lg, backgroundColor: colors.primary, opacity: 0.8 },

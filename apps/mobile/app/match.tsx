@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { gameFormats, listFormations, matchesInScope, matchScopeLabels } from "@evolyfoot/domain";
 import type { GameFormat, MatchScope, MatchStatus, MatchVenue, PlayerSelection } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
@@ -285,7 +285,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 10 },
+    title: { fontSize: 28, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 8 },
     newButton: { minHeight: 44, marginTop: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, borderRadius: radii.sm },
     newButtonText: { color: colors.primaryInk, fontSize: 12, fontWeight: "800" },

@@ -2,14 +2,14 @@
   "expo": {
     "name": "EvolyFoot Player",
     "slug": "evolyfoot-player",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "scheme": "evolyfoot-player",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#070b12"
+      "backgroundColor": "#0a0e15"
     },
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -27,7 +27,7 @@
       [
         "expo-notifications",
         {
-          "color": "#2fd4ff",
+          "color": "#3ec6f5",
           "mode": "production"
         }
       ]
@@ -49,7 +49,7 @@
       "package": "com.evolyfoot.player",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#070b12"
+        "backgroundColor": "#0a0e15"
       }
     }
   }

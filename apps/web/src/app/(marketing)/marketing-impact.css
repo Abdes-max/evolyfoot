@@ -4,7 +4,7 @@
   --m-bg: #070b12;
   --m-surface: rgba(19, 27, 40, 0.72);
   --m-line: rgba(134, 232, 255, 0.14);
-  --m-accent: #2fd4ff;
+  --m-accent: #3ec6f5;
   --m-accent-dark: #86e8ff;
   --m-volt: #c6ff3d;
   font-family: var(--font-manrope), Inter, "Segoe UI", Arial, sans-serif;
@@ -48,12 +48,12 @@
 }
 .m-btn-primary {
   background: linear-gradient(120deg, var(--m-accent), #86e8ff);
-  box-shadow: 0 10px 30px rgba(47, 212, 255, 0.28);
+  box-shadow: 0 10px 30px rgba(62, 198, 245, 0.28);
 }
 .m-btn-primary:hover {
   background: linear-gradient(120deg, #86e8ff, var(--m-volt));
   transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(47, 212, 255, 0.4);
+  box-shadow: 0 14px 36px rgba(62, 198, 245, 0.4);
 }
 .m-btn:active {
   transform: scale(0.97);
@@ -85,7 +85,7 @@
   width: 620px;
   height: 620px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(47, 212, 255, 0.24), rgba(198, 255, 61, 0.07) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(62, 198, 245, 0.24), rgba(198, 255, 61, 0.07) 45%, transparent 70%);
   animation: m-glow 7s ease-in-out infinite alternate;
 }
 .m-impact-copy h1 {
@@ -135,7 +135,7 @@
   background: #0b111b;
   box-shadow:
     0 40px 90px rgba(0, 0, 0, 0.55),
-    0 0 60px rgba(47, 212, 255, 0.16);
+    0 0 60px rgba(62, 198, 245, 0.16);
   transform: rotate(3deg);
 }
 .m-pitch {
@@ -239,7 +239,7 @@
   padding: 14px 0;
   border-block: 1px solid var(--m-line);
   transform: rotate(-1deg) scale(1.02);
-  background: rgba(47, 212, 255, 0.05);
+  background: rgba(62, 198, 245, 0.05);
 }
 .m-ticker > div {
   display: flex;
@@ -277,7 +277,7 @@
 .m-audience:hover,
 .m-showcase li:hover {
   transform: translateY(-4px);
-  border-color: rgba(47, 212, 255, 0.5);
+  border-color: rgba(62, 198, 245, 0.5);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
 }
 .m-loop {
@@ -348,7 +348,7 @@
   padding: 26px;
   border: 1px solid var(--m-line);
   border-radius: 22px;
-  background: radial-gradient(420px 220px at 90% 0, rgba(47, 212, 255, 0.2), transparent 70%), var(--m-surface);
+  background: radial-gradient(420px 220px at 90% 0, rgba(62, 198, 245, 0.2), transparent 70%), var(--m-surface);
   text-decoration: none;
 }
 .m-audience:nth-child(2) {
@@ -487,6 +487,6 @@
 }
 
 .m-showcase {
-  scrollbar-color: rgba(47, 212, 255, 0.5) transparent;
+  scrollbar-color: rgba(62, 198, 245, 0.5) transparent;
   scrollbar-width: thin;
 }

@@ -193,6 +193,30 @@ export class MatchService {
   // un match par événement portant un UID, identifié par cet UID d'une synchro à l'autre (voir
   // MatchRepository.upsertFeedMatch) -- ne touche jamais un match déjà préparé au-delà de ses
   // champs d'identité/horaire. Un événement qui échoue à s'enregistrer n'empêche pas les suivants.
+  // Matchs importés depuis un fichier .ics avant la lecture des titres « J3 - Club A - Club B » : l'adversaire contient
+  // encore les deux équipes et le match est noté à domicile. Corrigés une fois, à l'ouverture de la liste, tant qu'ils
+  // ne sont pas joués. Sans effet si le titre est ambigu (fixtureFromTitle le rend alors tel quel).
+  async repairImportedTitles(educatorId: string, teamName: string): Promise<number> {
+    const matches = await this.matchRepository.listByEducator(educatorId);
+    let repaired = 0;
+    for (const match of matches) {
+      if (match.status !== "scheduled" || match.cancelledAt) {
+        continue;
+      }
+      const fixture = fixtureFromTitle(match.opponent, teamName);
+      if (fixture.opponent === match.opponent) {
+        continue;
+      }
+      try {
+        await this.matchRepository.update(match.id, educatorId, { opponent: fixture.opponent, venue: fixture.venue });
+        repaired += 1;
+      } catch {
+        // Best-effort : la liste s'affiche même si une correction échoue.
+      }
+    }
+    return repaired;
+  }
+
   async syncFeed(educatorId: string, teamName: string, gameFormat: GameFormat, formationId: string, events: readonly CalendarEvent[]): Promise<void> {
     for (const event of events) {
       if (!event.uid) {

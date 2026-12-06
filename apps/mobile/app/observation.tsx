@@ -18,7 +18,7 @@ import {
   type ObservationReport,
   type PlayerReference,
 } from "@evolyfoot/domain";
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -316,7 +316,7 @@ const styles = themedStyles(() =>
     header: { padding: spacing.lg, backgroundColor: colors.primaryDark, borderWidth: 1, borderColor: colors.line, borderRadius: radii.lg, marginBottom: 20 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     headerStep: { fontSize: 12, fontWeight: "800", color: colors.muted, letterSpacing: 1.1 },
-    title: { fontSize: 30, lineHeight: 36, fontWeight: "800", color: colors.ink, marginTop: 12 },
+    title: { fontSize: 30, lineHeight: 36, color: colors.ink, marginTop: 12, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 7 },
     headerBody: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 7 },
     intro: { marginBottom: 20 },

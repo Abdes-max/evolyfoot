@@ -1,4 +1,4 @@
-import { colors, getTheme, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, getTheme, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   nextEvent,
   nextEventKindLabels,
@@ -392,7 +392,7 @@ const styles = themedStyles(() =>
     header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.md },
     greeting: { marginBottom: spacing.xl },
     eyebrow: { fontSize: 12, letterSpacing: 1.2, fontWeight: "800", color: colors.muted },
-    title: { fontSize: 28, fontWeight: "800", color: colors.ink, marginTop: 6 },
+    title: { fontSize: 28, color: colors.ink, marginTop: 6, fontFamily: fonts.display, textTransform: "uppercase" },
     subtitle: { fontSize: 13, color: colors.muted, marginTop: 4 },
     avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
     avatarText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
@@ -407,7 +407,7 @@ const styles = themedStyles(() =>
       overflow: "hidden",
       backgroundColor: colors.primaryDark,
       borderWidth: 1,
-      borderColor: "rgba(47, 212, 255, 0.4)",
+      borderColor: "rgba(62, 198, 245, 0.4)",
       shadowColor: colors.primary,
       shadowOpacity: 0.16,
       shadowRadius: 13,

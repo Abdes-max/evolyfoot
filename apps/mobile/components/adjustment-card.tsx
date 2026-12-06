@@ -1,7 +1,7 @@
 import type { AdjustmentSuggestion } from "@evolyfoot/domain";
 import { useState } from "react";
 import { AccessibilityInfo, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { themedStyles } from "../lib/themed-styles";
 
 type Decision = "pending" | "accepted" | "declined";
@@ -98,7 +98,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     card: { backgroundColor: colors.surface, borderColor: colors.line, borderRadius: radii.md, borderWidth: 1, marginTop: 20, padding: spacing.md },
     eyebrow: { color: colors.primary, fontSize: 12, fontWeight: "800", letterSpacing: 1.1 },
-    title: { color: colors.ink, fontSize: 22, fontWeight: "800", lineHeight: 28, marginTop: 8 },
+    title: { color: colors.ink, fontSize: 22, lineHeight: 28, marginTop: 8, fontFamily: fonts.display, textTransform: "uppercase" },
     detail: { marginTop: 16 },
     label: { color: colors.muted, fontSize: 12, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase" },
     body: { color: colors.ink, fontSize: 13, lineHeight: 19, marginTop: 4 },

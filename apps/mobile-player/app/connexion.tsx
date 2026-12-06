@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Linking, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
@@ -60,11 +60,11 @@ const styles = themedStyles(() =>
       color: colors.ink,
       fontSize: 36,
       lineHeight: 40,
-      fontWeight: "900",
       textTransform: "uppercase",
       marginTop: 12,
       textShadowColor: colors.primary,
       textShadowOffset: { width: 0, height: 0 },
+      fontFamily: fonts.display,
       textShadowRadius: 14,
     },
     body: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 12, marginBottom: 22 },
