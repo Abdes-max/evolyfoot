@@ -290,7 +290,7 @@ export function createSendCompetitionConvocationHandler(
 
 export async function createConvocationGateway(): Promise<{ gateway: ConvocationGateway; disconnect: () => Promise<void> }> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     CompetitionConvocationService,
     ConvocationService,
     PrismaEducatorRepository,
@@ -304,7 +304,7 @@ export async function createConvocationGateway(): Promise<{ gateway: Convocation
     NotifyingMessageRepository,
   } = await import("@evolyfoot/database");
   const { notificationServiceFor } = await import("./notifications");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const educatorRepository = new PrismaEducatorRepository(database.prisma);
   const playerRepository = new PrismaPlayerRepository(database.prisma);
   const messageRepository = new NotifyingMessageRepository(new PrismaMessageRepository(database.prisma), await notificationServiceFor(database), console.error);

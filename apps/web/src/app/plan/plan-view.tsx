@@ -21,6 +21,7 @@ import { useEffect, useMemo, useState } from "react";
 import { cycleWeekDateRangeLabel } from "../date-format";
 import { SidebarNav } from "../sidebar-nav";
 import { currentCycleWeek } from "../session/cycle";
+import { sharedGet } from "../shared-get";
 
 // Diagnostic de démonstration, utilisé tant qu'aucun diagnostic réel n'est disponible
 // (visiteur anonyme, ou éducateur connecté n'ayant pas encore fait le sien).
@@ -51,7 +52,7 @@ export function PlanView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled || !sessionBody.educator) {
           return;
@@ -59,10 +60,10 @@ export function PlanView() {
 
         const [diagnosticResponse, teamResponse, sessionsResponse, programResponse, seasonSessionsResponse] = await Promise.all([
           fetch("/api/diagnostic"),
-          fetch("/api/team"),
+          sharedGet("/api/team"),
           fetch("/api/sessions"),
-          fetch("/api/season-program"),
-          fetch("/api/sessions?scope=season"),
+          sharedGet("/api/season-program"),
+          sharedGet("/api/sessions?scope=season"),
         ]);
         const programBody = await programResponse.json().catch(() => ({ program: null }));
         const seasonSessionsBody = await seasonSessionsResponse.json().catch(() => ({ sessions: [] }));

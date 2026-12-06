@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sharedGet } from "./shared-get";
 
 export interface NotificationItem {
   id: string;
@@ -28,7 +29,7 @@ const emptyFeed: NotificationFeed = { notifications: [], unreadCount: 0, unreadM
 export function useNotifications(): [NotificationFeed, () => Promise<void>] {
   const [feed, setFeed] = useState<NotificationFeed>(emptyFeed);
   const reload = useCallback(async () => {
-    const response = await fetch("/api/notifications").catch(() => null);
+    const response = await sharedGet("/api/notifications").catch(() => null);
     const body = response?.ok ? await response.json().catch(() => null) : null;
     if (body) setFeed({ ...emptyFeed, ...body });
   }, []);

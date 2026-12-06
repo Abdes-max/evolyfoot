@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { currentCycleWeek, cycleWeekLabel, suggestedMeetingAt } from "./cycle";
 import { SessionBuilder } from "./session-builder";
+import { sharedGet } from "../shared-get";
 
 // Diagnostic et équipe de démonstration, utilisés tant qu'aucune donnée réelle n'est disponible
 // (visiteur anonyme, ou éducateur connecté n'ayant pas encore fait son diagnostic ou son équipe).
@@ -68,7 +69,7 @@ export function SessionView({ weekNumber, slot }: SessionViewProps) {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;
@@ -80,7 +81,7 @@ export function SessionView({ weekNumber, slot }: SessionViewProps) {
         }
 
         const [teamResponse, diagnosticResponse, rosterResponse, sessionsResponse, personalResponse, profileResponse] = await Promise.all([
-          fetch("/api/team"),
+          sharedGet("/api/team"),
           fetch("/api/diagnostic"),
           fetch("/api/roster"),
           fetch("/api/sessions"),

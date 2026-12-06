@@ -23,6 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 import { cycleWeekDateRangeLabel } from "../date-format";
 import { SeasonCycleWeeks } from "./season-cycle-weeks";
 import { currentCycleWeek, firstFreeCycleSlot, trainingCycleWeekCount } from "../session/cycle";
+import { sharedGet } from "../shared-get";
 
 interface SavedSession {
   id: string;
@@ -76,7 +77,7 @@ export function SeancesView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;
@@ -88,11 +89,11 @@ export function SeancesView() {
         setAuthenticated(true);
 
         const [teamResponse, diagnosticResponse, sessionsResponse, programResponse, seasonSessionsResponse] = await Promise.all([
-          fetch("/api/team"),
+          sharedGet("/api/team"),
           fetch("/api/diagnostic"),
           fetch("/api/sessions"),
-          fetch("/api/season-program"),
-          fetch("/api/sessions?scope=season"),
+          sharedGet("/api/season-program"),
+          sharedGet("/api/sessions?scope=season"),
         ]);
         const programBody = await programResponse.json().catch(() => ({ program: null }));
         const seasonSessionsBody = await seasonSessionsResponse.json().catch(() => ({ sessions: [] }));

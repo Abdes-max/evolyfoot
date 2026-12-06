@@ -3,6 +3,7 @@
 import { buildSeasonPlan, currentCycleWeek, type DiagnosticScores } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { sharedGet } from "../shared-get";
 
 interface PlanData {
   scores: DiagnosticScores | null;
@@ -24,7 +25,7 @@ export function SeasonPlanView({ now }: { now: Date }) {
       const [diagnosticResponse, sessionsResponse, teamResponse] = await Promise.all([
         fetch("/api/diagnostic"),
         fetch("/api/sessions"),
-        fetch("/api/team"),
+        sharedGet("/api/team"),
       ]).catch(() => []);
       const diagnosticBody = await diagnosticResponse?.json().catch(() => null);
       const sessionsBody = await sessionsResponse?.json().catch(() => null);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BarChart, DonutChart } from "../charts";
 import { PrintButton } from "../print-button";
+import { sharedGet } from "../shared-get";
 
 export function StatisticsView() {
   const [authenticated, setAuthenticated] = useState<boolean | undefined>(undefined);
@@ -15,7 +16,7 @@ export function StatisticsView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled || !sessionBody.educator) {
           setAuthenticated(Boolean(sessionBody.educator));

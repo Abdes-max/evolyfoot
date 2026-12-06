@@ -286,8 +286,8 @@ export async function resolvePlayerAccountFromRequest(request: Request): Promise
 }
 
 export async function createAuthGateway(): Promise<{ gateway: AuthGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, AuthService, PrismaEducatorRepository, PrismaSessionRepository } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, AuthService, PrismaEducatorRepository, PrismaSessionRepository } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new AuthService(new PrismaEducatorRepository(database.prisma), new PrismaSessionRepository(database.prisma));
 
   return {

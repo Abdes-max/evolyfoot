@@ -354,14 +354,14 @@ export async function createTrainingSessionGateway(): Promise<{
   disconnect: () => Promise<void>;
 }> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     TrainingSessionService,
     PrismaEducatorRepository,
     PrismaPersonalExerciseRepository,
     PrismaPlayerRepository,
     PrismaTrainingSessionRepository,
   } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new TrainingSessionService(
     new PrismaEducatorRepository(database.prisma),
     new PrismaTrainingSessionRepository(database.prisma),

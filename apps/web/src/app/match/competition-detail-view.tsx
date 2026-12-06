@@ -21,6 +21,7 @@ import { CollapsibleSection } from "../collapsible-section";
 import { ConvocationActions } from "../convocation-actions";
 import { CompetitionGames } from "./competition-games";
 import { CompetitionLineupEditor } from "./competition-lineup";
+import { sharedGet } from "../shared-get";
 
 interface Competition {
   id: string;
@@ -87,7 +88,7 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;
@@ -101,7 +102,7 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
         const [response, rosterResponse, teamResponse, teamLineupResponse] = await Promise.all([
           fetch(`${endpoint}/${competitionId}`),
           fetch("/api/roster"),
-          fetch("/api/team"),
+          sharedGet("/api/team"),
           fetch("/api/team/lineup"),
         ]);
         if (!response.ok) {

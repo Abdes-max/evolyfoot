@@ -95,9 +95,9 @@ export async function createDiagnosticGateway(): Promise<{
   gateway: DiagnosticGateway;
   disconnect: () => Promise<void>;
 }> {
-  const { createDatabaseClient, DiagnosticService, DiagnosticNotFoundError, PrismaEducatorRepository, PrismaDiagnosticRepository } =
+  const { sharedDatabaseClient, DiagnosticService, DiagnosticNotFoundError, PrismaEducatorRepository, PrismaDiagnosticRepository } =
     await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new DiagnosticService(new PrismaEducatorRepository(database.prisma), new PrismaDiagnosticRepository(database.prisma));
 
   return {

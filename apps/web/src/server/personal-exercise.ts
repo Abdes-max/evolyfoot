@@ -105,8 +105,8 @@ export function createRemovePersonalExerciseHandler(
 }
 
 export async function createPersonalExerciseGateway(): Promise<{ gateway: PersonalExerciseGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, PersonalExerciseService, PrismaEducatorRepository, PrismaPersonalExerciseRepository } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, PersonalExerciseService, PrismaEducatorRepository, PrismaPersonalExerciseRepository } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new PersonalExerciseService(new PrismaEducatorRepository(database.prisma), new PrismaPersonalExerciseRepository(database.prisma));
 
   return {

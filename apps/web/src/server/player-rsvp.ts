@@ -143,7 +143,7 @@ export function createRespondToCompetitionHandler(
 
 export async function createPlayerRsvpGateway(): Promise<{ gateway: PlayerRsvpGateway; disconnect: () => Promise<void> }> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     CompetitionConvocationService,
     PlayerRsvpService,
     PrismaEducatorRepository,
@@ -155,7 +155,7 @@ export async function createPlayerRsvpGateway(): Promise<{ gateway: PlayerRsvpGa
     PrismaTrainingConvocationRepository,
     PrismaTrainingSessionRepository,
   } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const educatorRepository = new PrismaEducatorRepository(database.prisma);
   const playerRepository = new PrismaPlayerRepository(database.prisma);
   const service = new PlayerRsvpService(

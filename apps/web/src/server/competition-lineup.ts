@@ -8,9 +8,9 @@ export interface CompetitionLineupGateway {
 }
 
 export async function createCompetitionLineupGateway(): Promise<{ gateway: CompetitionLineupGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, CompetitionLineupService, PrismaPlateauRepository, PrismaPlayerRepository, PrismaTournamentRepository } =
+  const { sharedDatabaseClient, CompetitionLineupService, PrismaPlateauRepository, PrismaPlayerRepository, PrismaTournamentRepository } =
     await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new CompetitionLineupService(
     new PrismaPlayerRepository(database.prisma),
     new PrismaTournamentRepository(database.prisma),

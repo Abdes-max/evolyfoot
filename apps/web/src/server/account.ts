@@ -74,8 +74,8 @@ export function createDeleteAccountHandler(
 }
 
 export async function createAccountGateway(): Promise<{ gateway: AccountGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, AccountService, PrismaAccountRepository } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, AccountService, PrismaAccountRepository } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new AccountService(new PrismaAccountRepository(database.prisma));
 
   return {

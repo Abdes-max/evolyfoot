@@ -118,7 +118,7 @@ export async function createSeasonProgramGateway(): Promise<{
   disconnect: () => Promise<void>;
 }> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     SeasonProgramService,
     PrismaEducatorRepository,
     PrismaSeasonProgramRepository,
@@ -126,7 +126,7 @@ export async function createSeasonProgramGateway(): Promise<{
     PrismaTrainingSessionRepository,
   } = await import("@evolyfoot/database");
   const { mondayOf } = await import("@evolyfoot/domain");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new SeasonProgramService(
     new PrismaEducatorRepository(database.prisma),
     new PrismaSeasonProgramRepository(database.prisma),

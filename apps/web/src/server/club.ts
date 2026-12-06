@@ -106,8 +106,8 @@ export function createListClubExercisesHandler(resolveAccount: ResolveAccount, c
 }
 
 export async function createClubGateway(): Promise<{ gateway: ClubGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, ClubService, PrismaClubRepository } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, ClubService, PrismaClubRepository } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new ClubService(new PrismaClubRepository(database.prisma));
 
   return {

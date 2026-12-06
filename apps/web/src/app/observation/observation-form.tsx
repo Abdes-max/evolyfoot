@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AdjustmentCard } from "./adjustment-card";
+import { sharedGet } from "../shared-get";
 
 // Diagnostic de démonstration, utilisé tant qu'aucun diagnostic réel n'est disponible, pour
 // dériver la semaine en cours de la même façon que /plan et /session.
@@ -81,7 +82,7 @@ export function ObservationForm({ initialEventType, matchId }: ObservationFormPr
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;

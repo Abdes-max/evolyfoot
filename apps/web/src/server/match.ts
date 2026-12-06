@@ -449,9 +449,15 @@ export function createSetMatchAttendanceHandler(
   });
 }
 
+const calendarSyncIntervalMs = 15 * 60 * 1000;
+// Dernière resynchronisation par éducateur (voir syncCalendarFeed), partagée par toutes les routes du processus.
+const recentCalendarSyncs: Map<string, number> = ((
+  globalThis as typeof globalThis & { __evolyfootCalendarSyncs?: Map<string, number> }
+).__evolyfootCalendarSyncs ??= new Map());
+
 export async function createMatchGateway(): Promise<{ gateway: MatchGateway; disconnect: () => Promise<void> }> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     MatchService,
     PrismaEducatorRepository,
     PrismaMatchRepository,
@@ -461,7 +467,7 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
     matchMeetingTime,
   } = await import("@evolyfoot/database");
   const { defaultFormationId } = await import("@evolyfoot/domain");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new MatchService(
     new PrismaEducatorRepository(database.prisma),
     new PrismaMatchRepository(database.prisma),
@@ -478,6 +484,14 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
       if (!team) {
         return;
       }
+      // Au plus une fois toutes les 15 minutes par éducateur et par lien de flux : l'écran Matchs n'attend plus le
+      // site de la ligue à chaque ouverture. Changer de lien (ou d'équipe) resynchronise tout de suite.
+      const syncKey = `${educatorId}|${team.profile.name}|${team.profile.calendarFeedUrl ?? ""}`;
+      const lastSync = recentCalendarSyncs.get(syncKey);
+      if (lastSync !== undefined && Date.now() - lastSync < calendarSyncIntervalMs) {
+        return;
+      }
+      recentCalendarSyncs.set(syncKey, Date.now());
       await service.repairImportedTitles(educatorId, team.profile.name);
       if (!team.profile.calendarFeedUrl) {
         return;

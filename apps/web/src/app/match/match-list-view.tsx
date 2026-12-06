@@ -12,6 +12,7 @@ import { CalendarIcon, PinIcon } from "../icons";
 import { PlaceInput } from "../place-input";
 import { CalendarImport } from "./calendar-import";
 import { CompetitionsPanel } from "./competitions-panel";
+import { sharedGet } from "../shared-get";
 
 interface MatchSummary {
   id: string;
@@ -121,7 +122,7 @@ export function MatchListView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;
@@ -134,7 +135,7 @@ export function MatchListView() {
 
         const [matchesResponse, teamResponse, profileResponse, rosterResponse] = await Promise.all([
           fetch("/api/matches"),
-          fetch("/api/team"),
+          sharedGet("/api/team"),
           fetch("/api/profile"),
           fetch("/api/roster"),
         ]);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { sharedGet } from "../shared-get";
 
 export function LoginForm() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export function LoginForm() {
       // tuteur/joueur → /joueur) plutôt que de laisser cliquer sur un lien manuel. `router.replace`
       // (pas `push`) pour qu'un retour arrière ne ramène pas sur le formulaire déjà validé.
       setSuccess(true);
-      const sessionBody = await fetch("/api/auth/session")
+      const sessionBody = await sharedGet("/api/auth/session")
         .then((sessionResponse) => sessionResponse.json())
         .catch(() => ({ role: "coach" }));
       router.replace(sessionBody.role === "player" ? "/joueur" : "/app");

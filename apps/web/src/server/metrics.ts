@@ -51,8 +51,8 @@ export async function createMetricsGateway(): Promise<{
   gateway: MetricsGateway;
   disconnect: () => Promise<void>;
 }> {
-  const { createDatabaseClient, MetricsService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, MetricsService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new MetricsService(database.prisma);
 
   return {

@@ -149,10 +149,10 @@ export async function createPlayerEvaluationGateway(): Promise<{
   gateway: PlayerEvaluationGateway;
   disconnect: () => Promise<void>;
 }> {
-  const { createDatabaseClient, PlayerEvaluationService, PrismaEducatorRepository, PrismaPlayerEvaluationRepository, PrismaPlayerRepository } =
+  const { sharedDatabaseClient, PlayerEvaluationService, PrismaEducatorRepository, PrismaPlayerEvaluationRepository, PrismaPlayerRepository } =
     await import("@evolyfoot/database");
   const { notificationServiceFor } = await import("./notifications");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new PlayerEvaluationService(
     new PrismaEducatorRepository(database.prisma),
     new PrismaPlayerRepository(database.prisma),

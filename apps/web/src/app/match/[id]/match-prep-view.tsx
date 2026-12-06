@@ -38,6 +38,7 @@ import { ConcernedPlayersPicker } from "../../concerned-players-picker";
 import { PlaceInput } from "../../place-input";
 import { MatchAnalysis } from "./match-analysis";
 import { MatchResultForm } from "./match-result-form";
+import { sharedGet } from "../../shared-get";
 
 interface MatchRecord {
   id: string;
@@ -124,7 +125,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;

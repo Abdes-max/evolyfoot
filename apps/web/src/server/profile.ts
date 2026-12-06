@@ -155,8 +155,8 @@ export function createChangePasswordHandler(
 }
 
 export async function createProfileGateway(): Promise<{ gateway: ProfileGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, EducatorProfileService, PrismaEducatorRepository, PrismaSessionRepository } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, EducatorProfileService, PrismaEducatorRepository, PrismaSessionRepository } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new EducatorProfileService(new PrismaEducatorRepository(database.prisma), new PrismaSessionRepository(database.prisma));
 
   function toSummary(profile: Awaited<ReturnType<typeof service.get>>): ProfileSummary {

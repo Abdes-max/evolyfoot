@@ -196,8 +196,8 @@ export function createRemovePlayerHandler(
 }
 
 export async function createRosterGateway(): Promise<{ gateway: RosterGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, RosterService, PrismaEducatorRepository, PrismaPlayerRepository } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, RosterService, PrismaEducatorRepository, PrismaPlayerRepository } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new RosterService(new PrismaEducatorRepository(database.prisma), new PrismaPlayerRepository(database.prisma));
 
   const toRosterPlayer = (player: Awaited<ReturnType<typeof service.add>>): RosterPlayer => ({

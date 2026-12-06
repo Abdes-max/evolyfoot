@@ -43,7 +43,7 @@ export async function createPlayerDashboardGateway(): Promise<{
   disconnect: () => Promise<void>;
 }> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     PlayerDashboardService,
     PrismaEducatorRepository,
     PrismaMatchRepository,
@@ -55,7 +55,7 @@ export async function createPlayerDashboardGateway(): Promise<{
     PrismaTrainingSessionRepository,
     PrismaTrainingConvocationRepository,
   } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new PlayerDashboardService(
     new PrismaEducatorRepository(database.prisma),
     new PrismaPlayerRepository(database.prisma),

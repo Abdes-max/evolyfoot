@@ -264,8 +264,8 @@ export function createSuperAdminHandlers(api: SuperAdminApi, log: (error: unknow
 }
 
 export async function createSuperAdminGateway(): Promise<{ api: SuperAdminApi; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, SuperAdminService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, SuperAdminService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   return { api: new SuperAdminService(database.prisma), disconnect: database.disconnect };
 }
 
