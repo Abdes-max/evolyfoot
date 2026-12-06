@@ -1603,3 +1603,30 @@ span.match-pitch-token-face {
   box-shadow: none;
   color: var(--ink);
 }
+
+/* Onglets Matchs / Tournois / Plateaux, au-dessus du filtre À venir / Passés. */
+.match-sections {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.match-sections button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.match-sections button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}

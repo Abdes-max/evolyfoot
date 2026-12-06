@@ -336,6 +336,7 @@ test("l’éducateur enregistre un tournoi et un plateau depuis Matchs & compét
   await page.goto("/match");
   await expect(page.getByRole("heading", { name: "Prépare et suis tes matchs." })).toBeVisible();
 
+  await page.getByRole("tab", { name: "Tournois" }).click();
   const tournoiForm = page.locator(".competitions-panel", { hasText: "Tournois" });
   await tournoiForm.getByRole("button", { name: "Ajouter un tournoi" }).click();
   await tournoiForm.getByPlaceholder("Nom du tournoi").fill("Tournoi de printemps");
@@ -343,6 +344,7 @@ test("l’éducateur enregistre un tournoi et un plateau depuis Matchs & compét
   await tournoiForm.getByRole("button", { name: "Ajouter" }).click();
   await expect(tournoiForm.getByText("Tournoi de printemps")).toBeVisible();
 
+  await page.getByRole("tab", { name: "Plateaux" }).click();
   const plateauForm = page.locator(".competitions-panel", { hasText: "Plateaux" });
   await plateauForm.getByRole("button", { name: "Ajouter un plateau" }).click();
   await plateauForm.getByPlaceholder("Nom du plateau").fill("Plateau de rentrée");
@@ -378,6 +380,7 @@ test("l’éducateur ouvre la fiche d’un tournoi depuis sa carte et modifie se
   });
 
   await page.goto("/match");
+  await page.getByRole("tab", { name: "Tournois" }).click();
   await page.getByRole("link", { name: "Tournoi de printemps — Voir le détail" }).click();
 
   await expect(page).toHaveURL(/\/match\/tournois\/tournament-1$/);
@@ -390,7 +393,8 @@ test("l’éducateur ouvre la fiche d’un tournoi depuis sa carte et modifie se
   await expect.poll(() => patchBody).toMatchObject({ location: "Stade Marius Requier", description: "Tournoi U12 sur herbe" });
 
   await page.getByRole("link", { name: "Retour aux matchs" }).click();
-  await expect(page).toHaveURL(/\/match$/);
+  await expect(page).toHaveURL(/\/match#tournois$/);
+  await expect(page.getByRole("tab", { name: "Tournois" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("l’éducateur envoie la convocation depuis la fiche d’un match déjà composé", async ({ page }) => {
