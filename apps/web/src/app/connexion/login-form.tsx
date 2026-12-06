@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { sharedGet } from "../shared-get";
+import { forgetSharedGets, sharedGet } from "../shared-get";
 
 export function LoginForm() {
   const router = useRouter();
@@ -18,6 +18,8 @@ export function LoginForm() {
     setError("");
     setSubmitting(true);
     try {
+      // La session va changer : la copie gardée par sharedGet ne doit pas servir.
+      forgetSharedGets();
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { forgetSharedGets } from "../shared-get";
 
 export function RegisterForm() {
   const [displayName, setDisplayName] = useState("");
@@ -16,6 +17,8 @@ export function RegisterForm() {
     setError("");
     setSubmitting(true);
     try {
+      // La session va changer : la copie gardée par sharedGet ne doit pas servir.
+      forgetSharedGets();
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "content-type": "application/json" },

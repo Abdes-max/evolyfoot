@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { sharedGet } from "../../shared-get";
+import { forgetSharedGets, sharedGet } from "../../shared-get";
 
 interface InvitePreview {
   playerName: string;
@@ -74,6 +74,8 @@ export function JoinView({ token }: { token: string }) {
     setError("");
     setSubmitting(true);
     try {
+      // La session va changer : la copie gardée par sharedGet ne doit pas servir.
+      forgetSharedGets();
       const response = await fetch("/api/auth/register-player", {
         method: "POST",
         headers: { "content-type": "application/json" },
