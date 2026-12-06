@@ -90,7 +90,10 @@ Chaque lot tient dans une seule PR, donc un seul déploiement.
   - accueil de Coach réorganisé ;
   - tirer pour actualiser les séances, matchs et observations de Coach.
     Vérifié sur les vraies pages en simulant les nouvelles règles : aucun débordement, aucun texte coupé.
-- Restent du lot B : onglets Matchs / Tournois / Plateaux, menu « ⋯ » des activités de séance.
+- Fin du lot B :
+  - onglets Matchs / Tournois / Plateaux (web et Coach) ;
+  - menu « ⋯ » des activités de séance abandonné : à 44 px, les 5 boutons tiennent sur une ligne de téléphone, et un
+    menu ajouterait un geste pour monter, descendre ou remplacer une activité.
 - Lot C : corrigé (#13 à #19 ; #20 vérifié conforme sur l'appli réelle).
   - Ajouts hors audit :
     - écusson du club sur la carte joueur de Player ;

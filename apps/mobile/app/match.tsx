@@ -37,6 +37,8 @@ export default function MatchListScreen() {
   const [matches, setMatches] = useState<MobileMatch[]>([]);
   // Filtre À venir / Passés : s'applique aux matchs, tournois et plateaux.
   const [scope, setScope] = useState<MatchScope>("upcoming");
+  // Onglets Matchs / Tournois / Plateaux, comme sur le web : tournois et plateaux n'arrivent plus après tous les matchs.
+  const [section, setSection] = useState<"matches" | "tournament" | "plateau">("matches");
   const [now] = useState(() => Date.now());
   const [creating, setCreating] = useState(false);
   const [opponent, setOpponent] = useState("");
@@ -111,7 +113,27 @@ export default function MatchListScreen() {
           de tes tournois et plateaux.
         </Text>
 
-        {!creating ? (
+        <View accessibilityRole="tablist" style={styles.sections}>
+          {(
+            [
+              ["matches", "Matchs"],
+              ["tournament", "Tournois"],
+              ["plateau", "Plateaux"],
+            ] as const
+          ).map(([value, label]) => (
+            <TouchableOpacity
+              accessibilityRole="tab"
+              accessibilityState={{ selected: section === value }}
+              key={value}
+              onPress={() => setSection(value)}
+              style={[styles.section, section === value && styles.sectionActive]}
+            >
+              <Text style={[styles.sectionText, section === value && styles.sectionTextActive]}>{label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {section !== "matches" ? null : !creating ? (
           <>
             <TouchableOpacity accessibilityRole="button" onPress={() => setCreating(true)} style={styles.newButton}>
               <Text style={styles.newButtonText}>+ Nouveau match</Text>
@@ -219,7 +241,7 @@ export default function MatchListScreen() {
           ))}
         </View>
 
-        {matches.length === 0 ? (
+        {section !== "matches" ? null : matches.length === 0 ? (
           <Text style={styles.empty}>Aucun match préparé pour l’instant.</Text>
         ) : shownMatches.length === 0 ? (
           <Text style={styles.empty}>{scope === "past" ? "Aucun match passé." : "Aucun match à venir."}</Text>
@@ -271,8 +293,8 @@ export default function MatchListScreen() {
           ))
         )}
 
-        <CompetitionsPanel kind="tournament" scope={scope} />
-        <CompetitionsPanel kind="plateau" scope={scope} />
+        {section === "tournament" ? <CompetitionsPanel kind="tournament" scope={scope} /> : null}
+        {section === "plateau" ? <CompetitionsPanel kind="plateau" scope={scope} /> : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -358,6 +380,20 @@ const styles = themedStyles(() =>
     statusTextFeed: { fontSize: 12, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
     cardFormat: { color: colors.muted, fontSize: 12, fontWeight: "700" },
     cardTitle: { fontSize: 17, fontWeight: "800", color: colors.ink, marginTop: 6 },
+    sections: {
+      flexDirection: "row",
+      gap: 4,
+      padding: 4,
+      marginTop: spacing.lg,
+      borderRadius: radii.pill,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    section: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: radii.pill },
+    sectionActive: { backgroundColor: colors.primary },
+    sectionText: { color: colors.muted, fontSize: 14, fontWeight: "800" },
+    sectionTextActive: { color: colors.primaryInk },
     filters: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
     filter: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
     filterActive: { backgroundColor: colors.primary, borderColor: colors.primary },

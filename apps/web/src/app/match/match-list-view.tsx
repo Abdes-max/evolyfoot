@@ -3,7 +3,7 @@
 import { matchesInScope, matchScopeLabels, type MatchScope, gameFormats, listFormations } from "@evolyfoot/domain";
 import type { AttendanceEntry, GameFormat, MatchStatus, MatchVenue, PlayerSelection } from "@evolyfoot/domain";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { frenchDateLabel, parseDatetimeInputValue } from "../date-format";
 import { ConcernedPlayersPicker, type ConcernedPlayer } from "../concerned-players-picker";
@@ -41,6 +41,26 @@ interface TeamSummary {
   gameFormat: number;
 }
 
+// Onglets de la page : sans eux, tournois et plateaux arrivaient tout en bas, après la liste des matchs. L'onglet ouvert
+// est dans l'adresse (#tournois, #plateaux) : le retour depuis la fiche d'un tournoi ou d'un plateau le rouvre.
+type MatchSection = "matches" | "tournaments" | "plateaux";
+const sectionHashes: Record<MatchSection, string> = { matches: "", tournaments: "#tournois", plateaux: "#plateaux" };
+const sectionLabels: Record<MatchSection, string> = { matches: "Matchs", tournaments: "Tournois", plateaux: "Plateaux" };
+
+function sectionFromHash(hash: string): MatchSection {
+  return hash === sectionHashes.tournaments ? "tournaments" : hash === sectionHashes.plateaux ? "plateaux" : "matches";
+}
+
+function subscribeToHash(onChange: () => void): () => void {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function selectSection(section: MatchSection): void {
+  window.history.replaceState(null, "", `${window.location.pathname}${sectionHashes[section]}`);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
 const statusLabel: Record<MatchStatus, string> = { scheduled: "À venir", played: "Joué" };
 const venueLabel: Record<MatchVenue, string> = { home: "Domicile", away: "Extérieur" };
 
@@ -68,6 +88,11 @@ export function MatchListView() {
   const [matches, setMatches] = useState<MatchSummary[]>([]);
   // Filtre À venir / Passés, comme dans l'app Coach : s'applique aux matchs, tournois et plateaux.
   const [scope, setScope] = useState<MatchScope>("upcoming");
+  const section = useSyncExternalStore(
+    subscribeToHash,
+    () => sectionFromHash(window.location.hash),
+    () => "matches" as const,
+  );
   const [now] = useState(() => Date.now());
   const [teamName, setTeamName] = useState("");
   const [creating, setCreating] = useState(false);
@@ -199,102 +224,118 @@ export function MatchListView() {
 
       {authenticated && (
         <section className="match-content match-list-screen">
-          {!creating ? (
-            <>
-              <button className="match-new-button" onClick={() => setCreating(true)} type="button">
-                + Nouveau match
+          <div aria-label="Type d’événement" className="match-sections" role="tablist">
+            {(["matches", "tournaments", "plateaux"] as const).map((value) => (
+              <button
+                aria-selected={section === value}
+                className={section === value ? "active" : undefined}
+                key={value}
+                onClick={() => selectSection(value)}
+                role="tab"
+                type="button"
+              >
+                {sectionLabels[value]}
               </button>
-              <CalendarImport<MatchSummary>
-                existing={matches}
-                formationId={formationId}
-                gameFormat={gameFormat}
-                onImported={(created) => setMatches((current) => [...created, ...current])}
-                teamName={teamName}
-              />
-            </>
-          ) : (
-            <form className="match-create-form" onSubmit={createMatch}>
-              <label>
-                Équipe adverse
-                <input onChange={(event) => setOpponent(event.target.value)} placeholder="Ex. US Vallée" value={opponent} />
-              </label>
-              <label>
-                Date
-                <input onChange={(event) => setDateInput(event.target.value)} required type="datetime-local" value={dateInput} />
-              </label>
-              <fieldset>
-                <legend>Lieu</legend>
-                <div className="choice-grid">
-                  {(["home", "away"] as const).map((option) => (
-                    <button
-                      aria-pressed={venue === option}
-                      className={venue === option ? "choice active" : "choice"}
-                      key={option}
-                      onClick={() => setVenue(option)}
-                      type="button"
-                    >
-                      {venueLabel[option]}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <label>
-                Adresse du terrain
-                <PlaceInput onChange={setLocation} value={location} />
-              </label>
-              <fieldset>
-                <legend>Format de jeu</legend>
-                <div className="choice-grid">
-                  {gameFormats.map((format) => (
-                    <button
-                      aria-pressed={gameFormat === format}
-                      className={gameFormat === format ? "choice active" : "choice"}
-                      key={format}
-                      onClick={() => setGameFormat(format)}
-                      type="button"
-                    >
-                      {format}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend>Formation</legend>
-                <div className="choice-grid">
-                  {availableFormations.map((formation) => (
-                    <button
-                      aria-pressed={formation.id === formationId}
-                      className={formation.id === formationId ? "choice active" : "choice"}
-                      key={formation.id}
-                      onClick={() => setSelectedFormationId(formation.id)}
-                      type="button"
-                    >
-                      {formation.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <ConcernedPlayersPicker
-                hint="Seuls les joueurs cochés voient le match, reçoivent la convocation et entrent dans la composition."
-                onChange={setSelectedPlayerIds}
-                roster={roster}
-                value={selectedPlayerIds}
-              />
-              {createError && (
-                <p className="field-error" role="alert">
-                  {createError}
-                </p>
-              )}
-              <div className="match-create-actions">
-                <button disabled={submitting || selectedPlayerIds?.length === 0} type="submit">
-                  {submitting ? "Création…" : "Créer le match"}
+            ))}
+          </div>
+
+          {section === "matches" &&
+            (!creating ? (
+              <>
+                <button className="match-new-button" onClick={() => setCreating(true)} type="button">
+                  + Nouveau match
                 </button>
-                <button onClick={() => setCreating(false)} type="button">
-                  Annuler
-                </button>
-              </div>
-            </form>
-          )}
+                <CalendarImport<MatchSummary>
+                  existing={matches}
+                  formationId={formationId}
+                  gameFormat={gameFormat}
+                  onImported={(created) => setMatches((current) => [...created, ...current])}
+                  teamName={teamName}
+                />
+              </>
+            ) : (
+              <form className="match-create-form" onSubmit={createMatch}>
+                <label>
+                  Équipe adverse
+                  <input onChange={(event) => setOpponent(event.target.value)} placeholder="Ex. US Vallée" value={opponent} />
+                </label>
+                <label>
+                  Date
+                  <input onChange={(event) => setDateInput(event.target.value)} required type="datetime-local" value={dateInput} />
+                </label>
+                <fieldset>
+                  <legend>Lieu</legend>
+                  <div className="choice-grid">
+                    {(["home", "away"] as const).map((option) => (
+                      <button
+                        aria-pressed={venue === option}
+                        className={venue === option ? "choice active" : "choice"}
+                        key={option}
+                        onClick={() => setVenue(option)}
+                        type="button"
+                      >
+                        {venueLabel[option]}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <label>
+                  Adresse du terrain
+                  <PlaceInput onChange={setLocation} value={location} />
+                </label>
+                <fieldset>
+                  <legend>Format de jeu</legend>
+                  <div className="choice-grid">
+                    {gameFormats.map((format) => (
+                      <button
+                        aria-pressed={gameFormat === format}
+                        className={gameFormat === format ? "choice active" : "choice"}
+                        key={format}
+                        onClick={() => setGameFormat(format)}
+                        type="button"
+                      >
+                        {format}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Formation</legend>
+                  <div className="choice-grid">
+                    {availableFormations.map((formation) => (
+                      <button
+                        aria-pressed={formation.id === formationId}
+                        className={formation.id === formationId ? "choice active" : "choice"}
+                        key={formation.id}
+                        onClick={() => setSelectedFormationId(formation.id)}
+                        type="button"
+                      >
+                        {formation.label}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <ConcernedPlayersPicker
+                  hint="Seuls les joueurs cochés voient le match, reçoivent la convocation et entrent dans la composition."
+                  onChange={setSelectedPlayerIds}
+                  roster={roster}
+                  value={selectedPlayerIds}
+                />
+                {createError && (
+                  <p className="field-error" role="alert">
+                    {createError}
+                  </p>
+                )}
+                <div className="match-create-actions">
+                  <button disabled={submitting || selectedPlayerIds?.length === 0} type="submit">
+                    {submitting ? "Création…" : "Créer le match"}
+                  </button>
+                  <button onClick={() => setCreating(false)} type="button">
+                    Annuler
+                  </button>
+                </div>
+              </form>
+            ))}
 
           <div aria-label="Période" className="match-scope-filters" role="group">
             {(["upcoming", "past"] as const).map((value) => (
@@ -310,7 +351,7 @@ export function MatchListView() {
             ))}
           </div>
 
-          {matches.length === 0 ? (
+          {section !== "matches" ? null : matches.length === 0 ? (
             <p className="match-empty">Aucun match préparé pour l’instant.</p>
           ) : matchesInScope(matches, scope, now).length === 0 ? (
             <p className="match-empty">{scope === "past" ? "Aucun match passé." : "Aucun match à venir."}</p>
@@ -366,24 +407,28 @@ export function MatchListView() {
             </ul>
           )}
 
-          <CompetitionsPanel
-            detailBasePath="/match/tournois"
-            endpoint="/api/tournaments"
-            itemKey="tournament"
-            listKey="tournaments"
-            scope={scope}
-            singular="tournoi"
-            title="Tournois"
-          />
-          <CompetitionsPanel
-            detailBasePath="/match/plateaux"
-            endpoint="/api/plateaux"
-            itemKey="plateau"
-            listKey="plateaux"
-            scope={scope}
-            singular="plateau"
-            title="Plateaux"
-          />
+          {section === "tournaments" && (
+            <CompetitionsPanel
+              detailBasePath="/match/tournois"
+              endpoint="/api/tournaments"
+              itemKey="tournament"
+              listKey="tournaments"
+              scope={scope}
+              singular="tournoi"
+              title="Tournois"
+            />
+          )}
+          {section === "plateaux" && (
+            <CompetitionsPanel
+              detailBasePath="/match/plateaux"
+              endpoint="/api/plateaux"
+              itemKey="plateau"
+              listKey="plateaux"
+              scope={scope}
+              singular="plateau"
+              title="Plateaux"
+            />
+          )}
         </section>
       )}
     </main>
