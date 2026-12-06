@@ -211,6 +211,7 @@ export function SaisonView() {
                         .filter((event) => sameDay(new Date(event.date), month.year, month.month, day))
                         .map((event: SeasonEvent<CalendarEvent>) => (
                           <Link
+                            prefetch={false}
                             className={`season-event ${event.type}${event.planned ? " planned" : ""}`}
                             style={event.color ? { borderLeftColor: event.color, borderLeftWidth: 3, borderLeftStyle: "solid" } : undefined}
                             href={eventHref(event)}

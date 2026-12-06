@@ -112,7 +112,7 @@ export function SeasonCycleWeeks({
                       : (slotLabels[index] ?? `Séance ${index + 1}`)}
                   </span>
                   {saved ? (
-                    <Link className="seances-slot-card generated" href={`/session/${saved.id}`} style={{ borderLeft: `4px solid ${color}` }}>
+                    <Link prefetch={false} className="seances-slot-card generated" href={`/session/${saved.id}`} style={{ borderLeft: `4px solid ${color}` }}>
                       <strong>{saved.title}</strong>
                       <span style={{ color }}>
                         {slotLabel(slot)}
@@ -123,6 +123,7 @@ export function SeasonCycleWeeks({
                     </Link>
                   ) : (
                     <Link
+                      prefetch={false}
                       className="seances-slot-card pending"
                       href={`/saison/seance/${slot.sessionNumber}?semaine=${week.seasonWeek}&creneau=${index}`}
                       style={{ borderLeft: `4px solid ${color}` }}

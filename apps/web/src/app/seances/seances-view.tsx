@@ -283,6 +283,7 @@ export function SeancesView() {
                           <span className="seances-slot-label">{label}</span>
                           {saved ? (
                             <Link
+                              prefetch={false}
                               className="seances-slot-card generated"
                               href={`/session/${saved.id}`}
                               style={{ borderLeft: `4px solid ${themeColors[saved.theme as DevelopmentTheme] ?? "var(--line)"}` }}
@@ -295,7 +296,7 @@ export function SeancesView() {
                               <span className="seances-slot-cta">Ouvrir la séance →</span>
                             </Link>
                           ) : (
-                            <Link className="seances-slot-card pending" href={`/session?week=${weekNumber}&slot=${slot}`}>
+                            <Link prefetch={false} className="seances-slot-card pending" href={`/session?week=${weekNumber}&slot=${slot}`}>
                               <strong>Séance non générée</strong>
                               <span>À partir du plan de la semaine {weekNumber}</span>
                               <span className="seances-slot-cta">Générer cette séance →</span>
