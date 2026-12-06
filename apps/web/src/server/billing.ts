@@ -504,8 +504,8 @@ function toUpdate(subscription: import("stripe").Stripe.Subscription): WebhookSu
 }
 
 export async function createBillingStore(): Promise<{ store: BillingStore; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, BillingService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, BillingService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new BillingService(database.prisma);
   return {
     store: {

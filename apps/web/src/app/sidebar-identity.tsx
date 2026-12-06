@@ -6,6 +6,7 @@ import { TeamCrest } from "./team-crest";
 import { ThemeToggle } from "./theme-toggle";
 import { BillingLink } from "./abonnement/billing-link";
 import { addTeam, listTeams, switchTeam, teamChoiceLabel, type TeamChoice } from "./team-switch";
+import { sharedGet } from "./shared-get";
 
 interface Educator {
   id: string;
@@ -52,7 +53,7 @@ export function SidebarIdentity() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;
@@ -61,7 +62,7 @@ export function SidebarIdentity() {
 
         if (sessionBody.educator) {
           const [teamResponse, rosterResponse, profileResponse, teamChoices] = await Promise.all([
-            fetch("/api/team"),
+            sharedGet("/api/team"),
             fetch("/api/roster"),
             fetch("/api/profile"),
             sessionBody.role === "coach" ? listTeams() : Promise.resolve([]),

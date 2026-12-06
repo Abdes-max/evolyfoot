@@ -3,6 +3,7 @@
 import { ageGroups, gameFormats, validateTeamProfile, type TeamProfile, type TrainingDay } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { sharedGet } from "../shared-get";
 
 const days: TrainingDay[] = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
 const initialProfile: TeamProfile = { name: "", ageGroup: "U12", gameFormat: 8, playerCount: 14, sessionsPerWeek: 2, trainingDays: [] };
@@ -21,7 +22,7 @@ export function TeamOnboardingForm() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;
@@ -30,7 +31,7 @@ export function TeamOnboardingForm() {
         setAuthenticated(isAuthenticated);
 
         if (isAuthenticated) {
-          const teamResponse = await fetch("/api/team");
+          const teamResponse = await sharedGet("/api/team");
           const teamBody = await teamResponse.json().catch(() => ({ profile: null }));
           if (!cancelled && teamBody.profile) {
             setProfile(teamBody.profile);

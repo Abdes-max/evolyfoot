@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MessagingThread } from "../messaging-thread";
+import { sharedGet } from "../shared-get";
 
 interface RosterPlayer {
   id: string;
@@ -55,7 +56,7 @@ export function MessagerieView() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [rosterResponse, notificationsResponse] = await Promise.all([fetch("/api/roster"), fetch("/api/notifications")]);
+      const [rosterResponse, notificationsResponse] = await Promise.all([fetch("/api/roster"), sharedGet("/api/notifications")]);
       const roster = rosterResponse.ok ? await rosterResponse.json().catch(() => null) : null;
       const feed = notificationsResponse.ok ? await notificationsResponse.json().catch(() => null) : null;
       if (!active) return;

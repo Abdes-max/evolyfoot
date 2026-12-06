@@ -215,9 +215,9 @@ export function createSetPlateauAttendanceHandler(
 }
 
 export async function createPlateauGateway(): Promise<{ gateway: PlateauGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, PrismaEducatorRepository, PrismaPlayerRepository, PrismaPlateauRepository, PlateauService } =
+  const { sharedDatabaseClient, PrismaEducatorRepository, PrismaPlayerRepository, PrismaPlateauRepository, PlateauService } =
     await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new PlateauService(
     new PrismaEducatorRepository(database.prisma),
     new PrismaPlateauRepository(database.prisma),

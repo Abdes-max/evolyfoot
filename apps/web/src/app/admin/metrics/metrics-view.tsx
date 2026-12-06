@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { sharedGet } from "../../shared-get";
 
 interface FunnelStep {
   label: string;
@@ -45,7 +46,7 @@ export function MetricsView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;

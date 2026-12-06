@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { currentCycleWeek } from "./session/cycle";
 import { todayWeekDayFull } from "./today";
 import { BallIcon, DotsGridIcon, TargetIcon } from "./icons";
+import { sharedGet } from "./shared-get";
 
 const weekDays: ReadonlyArray<{ short: string; full: TrainingDay | "Samedi" | "Dimanche" }> = [
   { short: "LUN.", full: "Lundi" },
@@ -71,18 +72,18 @@ export function WeeklyCalendar() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled || !sessionBody.educator) {
           return;
         }
 
         const [teamResponse, matchesResponse, sessionsResponse, programResponse, seasonSessionsResponse] = await Promise.all([
-          fetch("/api/team"),
+          sharedGet("/api/team"),
           fetch("/api/matches"),
           fetch("/api/sessions"),
-          fetch("/api/season-program"),
-          fetch("/api/sessions?scope=season"),
+          sharedGet("/api/season-program"),
+          sharedGet("/api/sessions?scope=season"),
         ]);
         const programBody = await programResponse.json().catch(() => ({ program: null }));
         const seasonSessionsBody = await seasonSessionsResponse.json().catch(() => ({ sessions: [] }));

@@ -3,6 +3,7 @@
 import { diagnosticCriteria, summarizeDiagnostic, type DiagnosticScores } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { sharedGet } from "../shared-get";
 
 const initialScores: DiagnosticScores = { availability: 2, scanning: 2, progression: 2, reactionAfterLoss: 2 };
 const levels = ["Rarement", "Par moments", "Souvent", "Naturellement"];
@@ -21,7 +22,7 @@ export function DiagnosticForm() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;

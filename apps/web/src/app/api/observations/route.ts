@@ -1,3 +1,4 @@
+import { withEtag } from "@/server/etag";
 import { createAuthGateway, readSessionToken, type PublicEducator } from "@/server/auth";
 import { createListObservationsHandler, createObservationGateway, createSaveObservationHandler } from "@/server/observation";
 
@@ -18,7 +19,7 @@ async function resolveEducator(request: Request): Promise<PublicEducator | null>
 export async function GET(request: Request): Promise<Response> {
   const { gateway, disconnect } = await createObservationGateway();
   try {
-    return await createListObservationsHandler(resolveEducator, gateway, console.error)(request);
+    return await withEtag(request, await createListObservationsHandler(resolveEducator, gateway, console.error)(request));
   } finally {
     await disconnect();
   }

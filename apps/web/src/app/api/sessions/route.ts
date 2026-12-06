@@ -1,3 +1,4 @@
+import { withEtag } from "@/server/etag";
 import { createAuthGateway, readSessionToken, type PublicEducator } from "@/server/auth";
 import { createListTrainingSessionsHandler, createSaveTrainingSessionHandler, createTrainingSessionGateway } from "@/server/training-session";
 
@@ -18,7 +19,7 @@ async function resolveEducator(request: Request): Promise<PublicEducator | null>
 export async function GET(request: Request): Promise<Response> {
   const { gateway, disconnect } = await createTrainingSessionGateway();
   try {
-    return await createListTrainingSessionsHandler(resolveEducator, gateway)(request);
+    return await withEtag(request, await createListTrainingSessionsHandler(resolveEducator, gateway)(request));
   } finally {
     await disconnect();
   }

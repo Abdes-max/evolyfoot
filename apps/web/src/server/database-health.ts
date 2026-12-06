@@ -13,8 +13,8 @@ export function createDatabaseHealthHandler(check: () => Promise<void>, log: (er
 }
 
 export async function checkDatabaseConnection(): Promise<void> {
-  const { createDatabaseClient } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
 
   try {
     await database.prisma.$queryRaw`SELECT 1`;

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AccountPrivacy } from "../account-privacy";
 import { loadClub, saveClub, type ClubInfo } from "../club-api";
 import { addTeam, listTeams, reloadAt, switchTeam, teamChoiceLabel, type TeamChoice } from "../team-switch";
+import { sharedGet } from "../shared-get";
 
 interface StaffMember {
   id: string;
@@ -334,7 +335,7 @@ export function ProfileAccountBlocks({ section }: { section: "equipe" | "options
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const response = await fetch("/api/auth/session").catch(() => null);
+      const response = await sharedGet("/api/auth/session").catch(() => null);
       const body = await response?.json().catch(() => null);
       if (!cancelled) {
         setRole(body?.role ?? null);

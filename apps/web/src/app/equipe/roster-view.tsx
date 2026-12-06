@@ -10,6 +10,7 @@ import { SidebarNav } from "../sidebar-nav";
 import { TeamCrest } from "../team-crest";
 import type { GameFormat } from "@evolyfoot/domain";
 import { TeamLineup } from "./team-lineup";
+import { sharedGet } from "../shared-get";
 
 interface RosterPlayer {
   id: string;
@@ -144,7 +145,7 @@ export function RosterView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;
@@ -155,7 +156,7 @@ export function RosterView() {
           return;
         }
 
-        const [teamResponse, rosterResponse] = await Promise.all([fetch("/api/team"), fetch("/api/roster")]);
+        const [teamResponse, rosterResponse] = await Promise.all([sharedGet("/api/team"), fetch("/api/roster")]);
         const teamBody = await teamResponse.json().catch(() => ({ profile: null }));
         const rosterBody = await rosterResponse.json().catch(() => ({ players: [] }));
         if (cancelled) {

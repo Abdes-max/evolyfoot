@@ -66,8 +66,8 @@ export function createResetPasswordHandler(
 }
 
 export async function createPasswordResetGateway(): Promise<{ gateway: PasswordResetGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, PasswordResetService, PrismaEducatorRepository, PrismaPasswordResetRepository } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, PasswordResetService, PrismaEducatorRepository, PrismaPasswordResetRepository } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new PasswordResetService(new PrismaEducatorRepository(database.prisma), new PrismaPasswordResetRepository(database.prisma));
 
   return {

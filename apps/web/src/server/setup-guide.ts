@@ -76,7 +76,7 @@ export function createDismissSetupGuideHandler(
 }
 
 export async function createSetupGuideGateway(): Promise<{ gateway: SetupGuideGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, SetupGuideService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, SetupGuideService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   return { gateway: new SetupGuideService(database.prisma), disconnect: database.disconnect };
 }

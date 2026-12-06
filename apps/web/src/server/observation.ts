@@ -220,7 +220,7 @@ export async function createObservationGateway(): Promise<{
   disconnect: () => Promise<void>;
 }> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     MatchNotFoundError,
     MatchService,
     ObservationService,
@@ -228,7 +228,7 @@ export async function createObservationGateway(): Promise<{
     PrismaMatchRepository,
     PrismaObservationRepository,
   } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const educatorRepository = new PrismaEducatorRepository(database.prisma);
   const service = new ObservationService(educatorRepository, new PrismaObservationRepository(database.prisma));
   const matchService = new MatchService(educatorRepository, new PrismaMatchRepository(database.prisma));

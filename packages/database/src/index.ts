@@ -2,7 +2,7 @@ export { AccountService } from "./account-service";
 export { ClubService, clubJoinCodeLength, generateClubJoinCode, normalizeClubJoinCode } from "./club-service";
 export { maxStaffMembers, StaffService } from "./staff-service";
 export { maxTeamsPerEducator, TeamSpaceService, type TeamChoice, type TeamOwner } from "./team-space-service";
-export { createDatabaseClient } from "./client";
+export { createDatabaseClient, sharedDatabaseClient } from "./client";
 export { normalizeEducatorEmail } from "./email";
 export {
   AccountSuspendedError,

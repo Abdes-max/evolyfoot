@@ -1,10 +1,10 @@
 import { ValidationError } from "@evolyfoot/database";
-import type { createDatabaseClient, NotificationService, PushSender } from "@evolyfoot/database";
+import type { sharedDatabaseClient, NotificationService, PushSender } from "@evolyfoot/database";
 import type { NotificationPreferences } from "@evolyfoot/domain";
 import type { PublicAccount } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
 
-type Database = ReturnType<typeof createDatabaseClient>;
+type Database = ReturnType<typeof sharedDatabaseClient>;
 
 export interface NotificationSummary {
   id: string;
@@ -78,8 +78,8 @@ export async function notificationServiceFor(database: Database): Promise<Notifi
 }
 
 export async function createNotificationGateway(): Promise<{ gateway: NotificationGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = await notificationServiceFor(database);
   return {
     gateway: {

@@ -142,9 +142,9 @@ export function createRemoveStaffHandler(resolveAccount: ResolveAccount, staff: 
 }
 
 export async function createStaffGateway(): Promise<{ gateway: StaffGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, AuthService, StaffService, PrismaEducatorRepository, PrismaSessionRepository, PrismaStaffRepository, PrismaTeamRepository } =
+  const { sharedDatabaseClient, AuthService, StaffService, PrismaEducatorRepository, PrismaSessionRepository, PrismaStaffRepository, PrismaTeamRepository } =
     await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const educators = new PrismaEducatorRepository(database.prisma);
   const service = new StaffService(
     educators,

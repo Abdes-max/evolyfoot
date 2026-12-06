@@ -32,6 +32,7 @@ import { PinIcon } from "../icons";
 import { TeamCrest } from "../team-crest";
 import { TodayDate } from "../today-date";
 import { WeeklyCalendar } from "../weekly-calendar";
+import { sharedGet } from "../shared-get";
 
 interface UpcomingMatch {
   id: string;
@@ -107,7 +108,7 @@ export function DashboardView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled || !sessionBody.educator) {
           return;
@@ -124,13 +125,13 @@ export function DashboardView() {
           tournamentsResponse,
           plateauxResponse,
         ] = await Promise.all([
-          fetch("/api/team"),
+          sharedGet("/api/team"),
           fetch("/api/diagnostic"),
           fetch("/api/sessions"),
           fetch("/api/observations"),
           fetch("/api/matches"),
-          fetch("/api/season-program"),
-          fetch("/api/sessions?scope=season"),
+          sharedGet("/api/season-program"),
+          sharedGet("/api/sessions?scope=season"),
           fetch("/api/tournaments"),
           fetch("/api/plateaux"),
         ]);

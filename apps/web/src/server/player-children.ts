@@ -91,9 +91,9 @@ export function createPlayerChildrenHandlers(
 }
 
 export async function createPlayerChildrenGateway(): Promise<{ gateway: PlayerChildrenGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, PlayerChildrenService, PrismaEducatorRepository, PrismaPlayerInviteRepository, PrismaPlayerRepository, PrismaTeamRepository } =
+  const { sharedDatabaseClient, PlayerChildrenService, PrismaEducatorRepository, PrismaPlayerInviteRepository, PrismaPlayerRepository, PrismaTeamRepository } =
     await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const educators = new PrismaEducatorRepository(database.prisma);
   const service = new PlayerChildrenService(
     educators,

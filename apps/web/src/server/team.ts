@@ -197,9 +197,9 @@ export function createTeamLineupHandlers(
 }
 
 export async function createTeamGateway(): Promise<{ gateway: TeamGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, TeamProfileService, PrismaEducatorRepository, PrismaPlayerRepository, PrismaTeamRepository, TeamNotFoundError } =
+  const { sharedDatabaseClient, TeamProfileService, PrismaEducatorRepository, PrismaPlayerRepository, PrismaTeamRepository, TeamNotFoundError } =
     await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new TeamProfileService(new PrismaEducatorRepository(database.prisma), new PrismaTeamRepository(database.prisma));
 
   return {

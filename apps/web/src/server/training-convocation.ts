@@ -68,8 +68,8 @@ export function createSaveConvocationSettingsHandler(
 }
 
 export async function createTrainingConvocationGateway(): Promise<{ gateway: TrainingConvocationGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, PrismaPlayerRepository, PrismaTrainingConvocationRepository, TrainingConvocationService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, PrismaPlayerRepository, PrismaTrainingConvocationRepository, TrainingConvocationService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   // Le réglage n'envoie rien : pas besoin du service de convocation ici.
   const service = new TrainingConvocationService(
     new PrismaTrainingConvocationRepository(database.prisma),
@@ -89,7 +89,7 @@ export async function createTrainingConvocationGateway(): Promise<{ gateway: Tra
 // échéance, par la messagerie (avec notification) puis en rappel par e-mail.
 export async function sendDueTrainingConvocations(now: Date = new Date()): Promise<number> {
   const {
-    createDatabaseClient,
+    sharedDatabaseClient,
     ConvocationService,
     NotifyingMessageRepository,
     PrismaEducatorRepository,
@@ -101,7 +101,7 @@ export async function sendDueTrainingConvocations(now: Date = new Date()): Promi
     TrainingConvocationService,
   } = await import("@evolyfoot/database");
   const { notificationServiceFor } = await import("./notifications");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   try {
     const educators = new PrismaEducatorRepository(database.prisma);
     const repository = new PrismaTrainingConvocationRepository(database.prisma);

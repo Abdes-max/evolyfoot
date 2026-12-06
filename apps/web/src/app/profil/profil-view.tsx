@@ -11,6 +11,7 @@ import { resizeImageToDataUrl } from "../image-resize";
 import { cutoutPhoto } from "../photo-cutout";
 import { PhotoChoice } from "../photo-choice";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { sharedGet } from "../shared-get";
 
 interface Profile {
   id: string;
@@ -127,7 +128,7 @@ export function ProfilView() {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { sharedGet } from "../../shared-get";
 
 interface InvitePreview {
   playerName: string;
@@ -26,7 +27,7 @@ export function JoinView({ token }: { token: string }) {
       try {
         const [response, sessionResponse] = await Promise.all([
           fetch(`/api/invites/${encodeURIComponent(token)}`),
-          fetch("/api/auth/session").catch(() => null),
+          sharedGet("/api/auth/session").catch(() => null),
         ]);
         const body = await response.json().catch(() => ({ invite: null }));
         const session = sessionResponse?.ok ? await sessionResponse.json().catch(() => null) : null;

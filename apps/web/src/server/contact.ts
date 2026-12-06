@@ -42,8 +42,8 @@ export function createSubmitContactHandler(contact: ContactGateway, log: (error:
 }
 
 export async function createContactGateway(): Promise<{ gateway: ContactGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, PrismaContactMessageRepository, ContactMessageService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, PrismaContactMessageRepository, ContactMessageService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new ContactMessageService(new PrismaContactMessageRepository(database.prisma));
 
   return {

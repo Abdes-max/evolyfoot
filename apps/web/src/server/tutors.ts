@@ -70,8 +70,8 @@ export function createTutorsHandlers(
 }
 
 export async function createTutorsGateway(): Promise<{ gateway: TutorsGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, PrismaEducatorRepository, PrismaPlayerRepository, TutorService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, PrismaEducatorRepository, PrismaPlayerRepository, TutorService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const educators = new PrismaEducatorRepository(database.prisma);
   const service = new TutorService(educators, new PrismaPlayerRepository(database.prisma), educators);
   return {

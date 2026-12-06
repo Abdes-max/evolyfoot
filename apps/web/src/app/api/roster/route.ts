@@ -1,3 +1,4 @@
+import { withEtag } from "@/server/etag";
 import { createAuthGateway, readSessionToken, type PublicEducator } from "@/server/auth";
 import { createAddPlayerHandler, createListRosterHandler, createRosterGateway } from "@/server/roster";
 
@@ -18,7 +19,7 @@ async function resolveEducator(request: Request): Promise<PublicEducator | null>
 export async function GET(request: Request): Promise<Response> {
   const { gateway, disconnect } = await createRosterGateway();
   try {
-    return await createListRosterHandler(resolveEducator, gateway, console.error)(request);
+    return await withEtag(request, await createListRosterHandler(resolveEducator, gateway, console.error)(request));
   } finally {
     await disconnect();
   }

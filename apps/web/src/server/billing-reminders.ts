@@ -113,8 +113,8 @@ export async function sendSubscriptionNotice(summary: BillingSummary, notice: Su
 
 // Passage du planificateur (voir instrumentation.ts) : envoie les rappels dus, une fois chacun.
 export async function sendBillingReminders(now: Date = new Date()): Promise<number> {
-  const { createDatabaseClient, BillingService } = await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const { sharedDatabaseClient, BillingService } = await import("@evolyfoot/database");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const baseUrl = process.env.APP_URL?.trim() || "http://localhost:3000";
   let sent = 0;
   try {

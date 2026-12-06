@@ -20,6 +20,7 @@ import { SessionBuilder } from "../session-builder";
 import { CancelledBanner } from "../../cancel-event-panel";
 import { AttendanceValidation } from "../../attendance-validation";
 import { TrainingResponses } from "../../training-responses";
+import { sharedGet } from "../../shared-get";
 
 interface RosterPlayer {
   id: string;
@@ -69,7 +70,7 @@ export function SavedSessionView({ sessionId }: { sessionId: string }) {
 
     (async () => {
       try {
-        const sessionResponse = await fetch("/api/auth/session");
+        const sessionResponse = await sharedGet("/api/auth/session");
         const sessionBody = await sessionResponse.json().catch(() => ({ educator: null }));
         if (cancelled) {
           return;

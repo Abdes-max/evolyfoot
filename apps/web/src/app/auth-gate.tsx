@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { isMarketingPath } from "@/marketing-routes";
 import { ImpersonationBanner } from "./impersonation-banner";
 import { SetupGuide } from "./setup-guide";
+import { sharedGet } from "./shared-get";
 
 // Le proxy (apps/web/src/proxy.ts) ne vérifie que la présence du cookie de session, pas sa
 // validité en base -- une vérification bon marché à chaque navigation, avant même que le JS
@@ -54,7 +55,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
     (async () => {
       try {
-        const response = await fetch("/api/auth/session");
+        const response = await sharedGet("/api/auth/session");
         const body = await response.json().catch(() => ({ educator: null, role: null }));
         if (cancelled) {
           return;

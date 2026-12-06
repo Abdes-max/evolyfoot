@@ -102,9 +102,9 @@ export function createRemoveTeamHandler(resolveAccount: ResolveAccount, teams: P
 }
 
 export async function createTeamSpaceGateway(): Promise<{ gateway: TeamSpaceGateway; disconnect: () => Promise<void> }> {
-  const { createDatabaseClient, TeamSpaceService, PrismaEducatorRepository, PrismaSessionRepository, PrismaTeamRepository, PrismaTeamSpaceRepository } =
+  const { sharedDatabaseClient, TeamSpaceService, PrismaEducatorRepository, PrismaSessionRepository, PrismaTeamRepository, PrismaTeamSpaceRepository } =
     await import("@evolyfoot/database");
-  const database = createDatabaseClient(process.env.DATABASE_URL ?? "");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new TeamSpaceService(
     new PrismaEducatorRepository(database.prisma),
     new PrismaTeamSpaceRepository(database.prisma),
