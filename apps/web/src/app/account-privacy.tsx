@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { forgetSharedGets } from "./shared-get";
 
 // Bloc « Mes données », partagé par le profil de l'éducateur et l'espace joueur.
 export function AccountPrivacy({ warning }: { warning: string }) {
@@ -14,6 +15,8 @@ export function AccountPrivacy({ warning }: { warning: string }) {
     setDeleting(true);
     setError("");
     try {
+      // La session va changer : la copie gardée par sharedGet ne doit pas servir.
+      forgetSharedGets();
       const response = await fetch("/api/account", {
         method: "DELETE",
         headers: { "content-type": "application/json" },

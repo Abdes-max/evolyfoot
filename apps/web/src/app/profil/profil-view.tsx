@@ -11,7 +11,7 @@ import { resizeImageToDataUrl } from "../image-resize";
 import { cutoutPhoto } from "../photo-cutout";
 import { PhotoChoice } from "../photo-choice";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { sharedGet } from "../shared-get";
+import { forgetSharedGets, sharedGet } from "../shared-get";
 
 interface Profile {
   id: string;
@@ -287,6 +287,8 @@ export function ProfilView() {
 
   async function logout() {
     try {
+      // La session va changer : la copie gardée par sharedGet ne doit pas servir.
+      forgetSharedGets();
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
       window.location.href = "/connexion";

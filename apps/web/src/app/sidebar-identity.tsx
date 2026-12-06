@@ -6,7 +6,7 @@ import { TeamCrest } from "./team-crest";
 import { ThemeToggle } from "./theme-toggle";
 import { BillingLink } from "./abonnement/billing-link";
 import { addTeam, listTeams, switchTeam, teamChoiceLabel, type TeamChoice } from "./team-switch";
-import { sharedGet } from "./shared-get";
+import { forgetSharedGets, sharedGet } from "./shared-get";
 
 interface Educator {
   id: string;
@@ -113,6 +113,8 @@ export function SidebarIdentity() {
 
   async function logout() {
     try {
+      // La session va changer : la copie gardée par sharedGet ne doit pas servir.
+      forgetSharedGets();
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
       window.location.href = "/connexion";

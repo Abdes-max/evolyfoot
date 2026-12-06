@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { forgetSharedGets } from "../../../shared-get";
 
 interface InvitePreview {
   coachName: string;
@@ -42,6 +43,8 @@ export function StaffJoinView({ token }: { token: string }) {
     setError("");
     setSubmitting(true);
     try {
+      // La session va changer : la copie gardée par sharedGet ne doit pas servir.
+      forgetSharedGets();
       const response = await fetch("/api/auth/register-assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
