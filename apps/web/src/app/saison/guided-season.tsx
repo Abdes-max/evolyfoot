@@ -249,13 +249,17 @@ export function GuidedSeason({ now, fallback }: { now: Date; fallback?: ReactNod
                     const done = preparedFor(shownWeek, index);
                     return (
                       <li key={`${slot.sessionNumber}-${index}`}>
-                        <Link className={slotClass(slot)} href={done ? `/session/${done.id}` : seanceHref(slot.sessionNumber, shownWeek, index)}>
+                        <Link
+                          prefetch={false}
+                          className={slotClass(slot)}
+                          href={done ? `/session/${done.id}` : seanceHref(slot.sessionNumber, shownWeek, index)}
+                        >
                           <small>Séance {index + 1}</small>
                           <strong>{slotLabel(slot)}</strong>
                           <span>{done ? `Préparée · ${preparedLabel(done)}` : "Préparer la séance"}</span>
                         </Link>
                         {done && (
-                          <Link className="guided-field-link" href={`/session/${done.id}/terrain`}>
+                          <Link prefetch={false} className="guided-field-link" href={`/session/${done.id}/terrain`}>
                             Mode terrain
                           </Link>
                         )}
@@ -313,6 +317,7 @@ export function GuidedSeason({ now, fallback }: { now: Date; fallback?: ReactNod
                     const done = preparedFor(week.week, index);
                     return (
                       <Link
+                        prefetch={false}
                         aria-label={`Semaine ${week.week}, séance ${index + 1} : ${slotLabel(slot)}${done ? " (préparée)" : ""}`}
                         className={`${slotClass(slot)}${done ? " is-prepared" : ""}`}
                         href={done ? `/session/${done.id}` : seanceHref(slot.sessionNumber, week.week, index)}
