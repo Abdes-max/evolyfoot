@@ -80,6 +80,8 @@ services:
       # bloque l'appli (sauf Abonnement et Profil) à la fin de l'essai d'un coach non abonné.
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      REVENUECAT_SECRET_KEY: ${REVENUECAT_SECRET_KEY:-}
+      REVENUECAT_WEBHOOK_AUTH: ${REVENUECAT_WEBHOOK_AUTH:-}
       BILLING_ENFORCED: ${BILLING_ENFORCED:-false}
     depends_on:
       migrate:

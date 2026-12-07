@@ -1,5 +1,6 @@
-import { EducatorNotFoundError, type BillingSummary, type SubscriptionUpdate } from "@evolyfoot/database";
+import { EducatorNotFoundError, type AppStoreSubscriptionUpdate, type BillingSummary, type SubscriptionUpdate } from "@evolyfoot/database";
 import {
+  appStoreStatus,
   billingCycles,
   billingItemOfLookupKey,
   billingLines,
@@ -17,6 +18,7 @@ export interface BillingStore {
   setCustomer(coachId: string, stripeCustomerId: string): Promise<void>;
   applySubscription(stripeCustomerId: string, update: SubscriptionUpdate): Promise<boolean>;
   coachIdOfCustomer(stripeCustomerId: string): Promise<string | null>;
+  applyAppStore(coachId: string, update: AppStoreSubscriptionUpdate): Promise<boolean>;
 }
 
 // E-mail envoyé au coach quand son abonnement change : Stripe n'envoie ni reçu pour un essai à 0 €, ni
@@ -106,6 +108,8 @@ export interface BillingView {
   cancelAt: string | null;
   extraTeams: number;
   extraCoaches: number;
+  // Où l'abonnement en cours a été pris : sur le site (Stripe) ou dans l'appli iPhone (App Store).
+  store: "stripe" | "app_store" | null;
   quotes: Record<BillingCycle, { lines: BillingLine[]; total: number }>;
 }
 
@@ -127,22 +131,24 @@ export function toBillingView(summary: BillingSummary, account: PublicAccount, e
     }),
   ) as BillingView["quotes"];
   const { access } = summary;
+  const appStore = access.state === "subscribed" && access.status === appStoreStatus;
   return {
     enabled,
     enforced: billingEnforced(),
     canManage: account.id === summary.coachId,
-    everSubscribed: summary.stripeSubscriptionId !== null,
+    everSubscribed: summary.stripeSubscriptionId !== null || summary.appStoreExpiresAt !== null,
     access:
       access.state === "subscribed"
         ? access
         : access.state === "trial"
           ? { state: "trial", trialEndsAt: access.trialEndsAt.toISOString(), daysLeft: access.daysLeft }
           : { state: "expired", trialEndsAt: access.trialEndsAt.toISOString() },
-    cycle: summary.billingCycle,
-    currentPeriodEnd: summary.currentPeriodEnd?.toISOString() ?? null,
-    cancelAt: summary.cancelAt?.toISOString() ?? null,
+    cycle: appStore ? null : summary.billingCycle,
+    currentPeriodEnd: (appStore || !summary.currentPeriodEnd ? summary.appStoreExpiresAt : summary.currentPeriodEnd)?.toISOString() ?? null,
+    cancelAt: (appStore ? (summary.appStoreWillRenew === false ? summary.appStoreExpiresAt : null) : summary.cancelAt)?.toISOString() ?? null,
     extraTeams: summary.extraTeams,
     extraCoaches: summary.extraCoaches,
+    store: access.state !== "subscribed" ? null : appStore ? "app_store" : "stripe",
     quotes,
   };
 }
@@ -187,15 +193,40 @@ async function withSummary(
 // Pour un compte non abonné déjà client Stripe (retour de paiement, réabonnement), Stripe est interrogé
 // aussi : si l'avis de création de l'abonnement tarde ou se perd, le coach qui vient de payer n'est pas
 // bloqué.
+// Relecture de l'abonnement App Store (voir app-store-billing.ts).
+export interface AppStoreRefresh {
+  subscriberState(coachId: string): Promise<AppStoreSubscriptionUpdate>;
+}
+
 export function createGetBillingHandler(
   resolveAccount: Resolve,
-  store: Pick<BillingStore, "summary" | "applySubscription" | "coachIdOfCustomer">,
+  store: Pick<BillingStore, "summary" | "applySubscription" | "coachIdOfCustomer"> & Partial<Pick<BillingStore, "applyAppStore">>,
   payments: PaymentGateway | null,
   log: Log,
   notify: Notify = async () => undefined,
+  appStore: AppStoreRefresh | null = null,
 ) {
   return (request: Request) =>
-    withSummary(request, resolveAccount, store, log, async (account, summary) => {
+    withSummary(request, resolveAccount, store, log, async (account, initial) => {
+      let summary = initial;
+      // Abonnement App Store arrivé à échéance : relu chez RevenueCat au cas où un renouvellement n'aurait pas
+      // encore été signalé par le webhook.
+      if (
+        appStore &&
+        store.applyAppStore &&
+        summary.appStoreExpiresAt &&
+        summary.appStoreExpiresAt.getTime() <= Date.now() &&
+        summary.access.state !== "subscribed"
+      ) {
+        const fresh = await appStore.subscriberState(summary.coachId).catch((error: unknown) => {
+          log(error);
+          return null;
+        });
+        if (fresh && fresh.expiresAt?.getTime() !== summary.appStoreExpiresAt.getTime()) {
+          await store.applyAppStore(summary.coachId, fresh);
+          summary = await store.summary(account.id);
+        }
+      }
       let current = summary;
       if (payments && summary.access.state === "subscribed" && summary.stripeSubscriptionId && summary.stripeCustomerId) {
         const fresh = await payments.subscriptionState(summary.stripeSubscriptionId).catch((error: unknown) => {
@@ -513,6 +544,7 @@ export async function createBillingStore(): Promise<{ store: BillingStore; disco
       setCustomer: (coachId, customerId) => service.setCustomer(coachId, customerId),
       applySubscription: (customerId, update) => service.applySubscription(customerId, update),
       coachIdOfCustomer: (customerId) => service.coachIdOfCustomer(customerId),
+      applyAppStore: (coachId, update) => service.applyAppStore(coachId, update),
     },
     disconnect: () => database.disconnect(),
   };

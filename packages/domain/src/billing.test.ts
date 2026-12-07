@@ -56,6 +56,20 @@ describe("abonnement", () => {
     expect(billingAccess({ createdAt, trialEndsAt: null, subscriptionStatus: "past_due", now: new Date("2027-01-01") }).state).toBe("subscribed");
   });
 
+  it("ouvre l'accès tant que l'abonnement pris sur l'App Store court", () => {
+    const createdAt = new Date("2026-11-01T10:00:00Z");
+    const appStoreExpiresAt = new Date("2027-01-01T00:00:00Z");
+    expect(billingAccess({ createdAt, trialEndsAt: null, subscriptionStatus: null, appStoreExpiresAt, now: new Date("2026-12-20") })).toEqual({
+      state: "subscribed",
+      status: "app_store",
+    });
+    expect(billingAccess({ createdAt, trialEndsAt: null, subscriptionStatus: null, appStoreExpiresAt, now: new Date("2027-01-02") }).state).toBe("expired");
+    // Un abonnement Stripe actif reste prioritaire.
+    expect(billingAccess({ createdAt, trialEndsAt: null, subscriptionStatus: "active", appStoreExpiresAt, now: new Date("2026-12-20") })).toMatchObject({
+      status: "active",
+    });
+  });
+
   it("rappelle la fin d'essai, l'essai terminé et les suppléments à mettre à jour, une seule fois chacun", () => {
     const now = new Date("2026-11-20T10:00:00Z");
     const base = { everSubscribed: false, extraTeams: 0, extraCoaches: 0, billedExtraTeams: null, billedExtraCoaches: null, lastReminder: null, now };

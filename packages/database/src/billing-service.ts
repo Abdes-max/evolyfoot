@@ -18,9 +18,19 @@ export interface BillingSummary {
   billedExtraTeams: number | null;
   billedExtraCoaches: number | null;
   lastReminder: string | null;
+  // Abonnement pris dans l'appli iPhone (achat intégré) : fin de la période payée et renouvellement.
+  appStoreExpiresAt: Date | null;
+  appStoreWillRenew: boolean | null;
   // Facturés en plus de la base : équipes au-delà de la première, adjoints de toutes les équipes.
   extraTeams: number;
   extraCoaches: number;
+}
+
+// État de l'abonnement App Store relu chez RevenueCat ; expiresAt null s'il n'y en a jamais eu.
+export interface AppStoreSubscriptionUpdate {
+  expiresAt: Date | null;
+  productId: string | null;
+  willRenew: boolean | null;
 }
 
 export interface SubscriptionUpdate {
@@ -61,7 +71,13 @@ export class BillingService {
       coachId,
       email: coach.email,
       displayName: coach.displayName,
-      access: billingAccess({ createdAt: coach.createdAt, trialEndsAt: coach.trialEndsAt, subscriptionStatus: coach.subscriptionStatus, now }),
+      access: billingAccess({
+        createdAt: coach.createdAt,
+        trialEndsAt: coach.trialEndsAt,
+        subscriptionStatus: coach.subscriptionStatus,
+        appStoreExpiresAt: coach.appStoreExpiresAt,
+        now,
+      }),
       stripeCustomerId: coach.stripeCustomerId,
       stripeSubscriptionId: coach.stripeSubscriptionId,
       subscriptionStatus: coach.subscriptionStatus,
@@ -71,6 +87,8 @@ export class BillingService {
       billedExtraTeams: coach.billedExtraTeams,
       billedExtraCoaches: coach.billedExtraCoaches,
       lastReminder: coach.billingReminder,
+      appStoreExpiresAt: coach.appStoreExpiresAt,
+      appStoreWillRenew: coach.appStoreWillRenew,
       extraTeams: teamSpaces.length,
       extraCoaches,
     };
@@ -108,6 +126,15 @@ export class BillingService {
         billedExtraTeams: update.billedExtraTeams ?? null,
         billedExtraCoaches: update.billedExtraCoaches ?? null,
       },
+    });
+    return result.count > 0;
+  }
+
+  // Appelé après un achat dans l'appli iPhone et par le webhook RevenueCat. false si ce compte n'est pas un coach.
+  async applyAppStore(coachId: string, update: AppStoreSubscriptionUpdate): Promise<boolean> {
+    const result = await this.prisma.educator.updateMany({
+      where: { id: coachId, role: "coach" },
+      data: { appStoreExpiresAt: update.expiresAt, appStoreProductId: update.productId, appStoreWillRenew: update.willRenew },
     });
     return result.count > 0;
   }

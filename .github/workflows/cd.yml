@@ -97,6 +97,8 @@ jobs:
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          REVENUECAT_SECRET_KEY: ${{ secrets.REVENUECAT_SECRET_KEY }}
+          REVENUECAT_WEBHOOK_AUTH: ${{ secrets.REVENUECAT_WEBHOOK_AUTH }}
           BILLING_ENFORCED: ${{ vars.BILLING_ENFORCED }}
           FETCH_TOKEN: ${{ github.token }}
           GHCR_USER: ${{ github.actor }}
@@ -112,12 +114,12 @@ jobs:
           timeout: 90s
           # Plus de build sur le serveur : téléchargement des images et redémarrage seulement.
           command_timeout: 15m
-          # Paiement Stripe : secrets GitHub facultatifs, transmis à docker compose. Absents, on garde
+          # Paiement Stripe et achat intégré (RevenueCat) : secrets GitHub facultatifs, transmis à docker compose. Absents, on garde
           # les valeurs du .env du serveur (une variable vide exportée les masquerait).
-          envs: STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,BILLING_ENFORCED,FETCH_TOKEN,GHCR_USER,WEB_TAG,MIGRATE_TAG
+          envs: STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,REVENUECAT_SECRET_KEY,REVENUECAT_WEBHOOK_AUTH,BILLING_ENFORCED,FETCH_TOKEN,GHCR_USER,WEB_TAG,MIGRATE_TAG
           script: |
             set -euo pipefail
-            for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET BILLING_ENFORCED; do
+            for name in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET REVENUECAT_SECRET_KEY REVENUECAT_WEBHOOK_AUTH BILLING_ENFORCED; do
               if [ -z "${!name:-}" ]; then unset "$name"; fi
             done
             cd "${{ secrets.DEPLOY_PATH }}"

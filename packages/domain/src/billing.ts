@@ -66,9 +66,21 @@ export function trialEndOf(createdAt: Date, trialEndsAt: Date | null): Date {
   return trialEndsAt ?? new Date(createdAt.getTime() + trialDays * 24 * 60 * 60 * 1000);
 }
 
-export function billingAccess(input: { createdAt: Date; trialEndsAt: Date | null; subscriptionStatus: string | null; now: Date }): BillingAccess {
+// Abonnement pris dans l'appli iPhone : statut "app_store" tant que la période payée court.
+export const appStoreStatus = "app_store";
+
+export function billingAccess(input: {
+  createdAt: Date;
+  trialEndsAt: Date | null;
+  subscriptionStatus: string | null;
+  appStoreExpiresAt?: Date | null;
+  now: Date;
+}): BillingAccess {
   if (input.subscriptionStatus && payingStatuses.has(input.subscriptionStatus)) {
     return { state: "subscribed", status: input.subscriptionStatus };
+  }
+  if (input.appStoreExpiresAt && input.appStoreExpiresAt.getTime() > input.now.getTime()) {
+    return { state: "subscribed", status: appStoreStatus };
   }
   const trialEndsAt = trialEndOf(input.createdAt, input.trialEndsAt);
   const remaining = trialEndsAt.getTime() - input.now.getTime();

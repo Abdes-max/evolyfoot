@@ -131,6 +131,11 @@ model Educator {
   billedExtraCoaches      Int?                     @map("billed_extra_coaches")
   // Dernier rappel d'abonnement envoyé par e-mail (voir billingReminderDue).
   billingReminder         String?                  @map("billing_reminder")
+  // Abonnement pris dans l'appli iPhone (achat intégré, suivi par RevenueCat) : fin de la période payée,
+  // produit acheté et renouvellement automatique. L'accès est ouvert tant que la date n'est pas passée.
+  appStoreExpiresAt       DateTime?                @map("app_store_expires_at")
+  appStoreProductId       String?                  @map("app_store_product_id")
+  appStoreWillRenew       Boolean?                 @map("app_store_will_renew")
   playStyle               String?                  @map("play_style")
   preferredFormation      String?                  @map("preferred_formation")
   team                    Team?

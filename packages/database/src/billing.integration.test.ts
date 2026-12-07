@@ -56,4 +56,18 @@ describe("BillingService", () => {
     expect(summary.billingCycle).toBe("season");
     expect(await service.applySubscription("cus_inconnu", { subscriptionId: "sub_2", status: "active", cycle: null, currentPeriodEnd: null })).toBe(false);
   });
+
+  it("enregistre l'abonnement pris dans l'appli iPhone, pour un coach seulement", async () => {
+    const coach = await account("iphone", { createdAt: new Date("2026-01-01T10:00:00Z") });
+    const assistant = await account("adjoint-iphone", { role: "assistant", ownerEducatorId: coach.id });
+    const expiresAt = new Date("2027-01-07T10:00:00Z");
+    expect(await service.applyAppStore(coach.id, { expiresAt, productId: "evolyfoot_coach_monthly", willRenew: false })).toBe(true);
+    expect(await service.applyAppStore(assistant.id, { expiresAt, productId: "evolyfoot_coach_monthly", willRenew: true })).toBe(false);
+
+    const active = await service.summary(assistant.id, new Date("2026-12-20T10:00:00Z"));
+    expect(active.access).toEqual({ state: "subscribed", status: "app_store" });
+    expect(active.appStoreExpiresAt).toEqual(expiresAt);
+    expect(active.appStoreWillRenew).toBe(false);
+    expect((await service.summary(coach.id, new Date("2027-01-08T10:00:00Z"))).access.state).toBe("expired");
+  });
 });

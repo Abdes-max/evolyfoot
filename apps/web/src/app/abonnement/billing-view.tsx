@@ -15,6 +15,7 @@ export interface BillingState {
   cancelAt: string | null;
   extraTeams: number;
   extraCoaches: number;
+  store: "stripe" | "app_store" | null;
   quotes: Record<BillingCycle, { lines: BillingLine[]; total: number }>;
 }
 
@@ -22,6 +23,7 @@ const statusLabels: Record<string, string> = {
   active: "Actif",
   trialing: "Actif (essai en cours, premier prélèvement à la fin de l’essai)",
   past_due: "Paiement en attente : mets à jour ton moyen de paiement",
+  app_store: "Actif, pris dans l’appli iPhone",
 };
 
 const cyclePer: Record<BillingCycle, string> = { monthly: "/mois", season: "/saison" };
@@ -110,7 +112,9 @@ export function BillingView() {
         <strong>{billingStateLabel(billing)}</strong>
         <span>
           {billing.access.state === "subscribed" && billing.cancelAt
-            ? `Plus de prélèvement : accès complet jusqu’au ${longDate(billing.cancelAt)}. Tu peux reprendre ton abonnement d’ici là depuis « Gérer mon abonnement ».`
+            ? `Plus de prélèvement : accès complet jusqu’au ${longDate(billing.cancelAt)}. Tu peux reprendre ton abonnement d’ici là depuis ${
+                billing.store === "app_store" ? "les réglages de ton iPhone" : "« Gérer mon abonnement »"
+              }.`
             : billing.access.state === "subscribed"
               ? [
                   statusLabels[billing.access.status] ?? billing.access.status,
@@ -127,88 +131,98 @@ export function BillingView() {
         </span>
       </div>
 
-      <section className="abonnement-card">
-        <h2>{subscribed ? "Ton abonnement" : "Choisis ton rythme"}</h2>
-        {!subscribed && (
-          <div aria-label="Rythme de paiement" className="abonnement-cycles" role="radiogroup">
-            {billingCycles.map((item) => (
-              <button
-                aria-checked={item === cycle}
-                className={`abonnement-cycle${item === cycle ? " is-selected" : ""}`}
-                key={item}
-                onClick={() => setCycle(item)}
-                role="radio"
-                type="button"
-              >
-                <strong>{billingCycleLabels[item]}</strong>
-                <span>
-                  {euros(billing.quotes[item].total)}
-                  {cyclePer[item]}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        <ul className="abonnement-lines">
-          {quote.lines.map((line) => (
-            <li key={line.item}>
-              <span>
-                {billingItemLabels[line.item]}
-                {line.quantity > 1 ? ` × ${line.quantity}` : ""}
-              </span>
-              <span>{euros(line.quantity * line.unitPrice)}</span>
-            </li>
-          ))}
-          <li className="abonnement-total">
-            <span>Total</span>
-            <span>
-              {euros(quote.total)}
-              {cyclePer[subscribed && billing.cycle ? billing.cycle : cycle]}
-            </span>
-          </li>
-        </ul>
-        {billing.extraTeams + billing.extraCoaches > 0 ? (
+      {billing.store === "app_store" ? (
+        <section className="abonnement-card">
+          <h2>Ton abonnement</h2>
           <p className="profil-note">
-            {billing.extraTeams} équipe{billing.extraTeams > 1 ? "s" : ""} et {billing.extraCoaches} coach{billing.extraCoaches > 1 ? "s" : ""} en plus de ta
-            première équipe. Le total suit tes équipes et tes adjoints.
+            Abonnement pris dans l’appli EvolyFoot Coach sur iPhone : il est facturé et géré par Apple. Pour le modifier ou le résilier, ouvre les Réglages de
+            ton iPhone, touche ton nom, puis Abonnements.
           </p>
-        ) : (
-          <p className="profil-note">Une équipe ou un adjoint en plus ? Le total suit tes équipes et tes adjoints.</p>
-        )}
+        </section>
+      ) : (
+        <section className="abonnement-card">
+          <h2>{subscribed ? "Ton abonnement" : "Choisis ton rythme"}</h2>
+          {!subscribed && (
+            <div aria-label="Rythme de paiement" className="abonnement-cycles" role="radiogroup">
+              {billingCycles.map((item) => (
+                <button
+                  aria-checked={item === cycle}
+                  className={`abonnement-cycle${item === cycle ? " is-selected" : ""}`}
+                  key={item}
+                  onClick={() => setCycle(item)}
+                  role="radio"
+                  type="button"
+                >
+                  <strong>{billingCycleLabels[item]}</strong>
+                  <span>
+                    {euros(billing.quotes[item].total)}
+                    {cyclePer[item]}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
-        {!billing.canManage ? (
-          <p className="profil-note">Seul le coach titulaire de l’équipe gère l’abonnement.</p>
-        ) : !billing.enabled ? (
-          <p className="profil-note">Le paiement en ligne arrive bientôt : profite de l’accès complet en attendant.</p>
-        ) : subscribed ? (
-          <div className="abonnement-actions">
-            <button className="primary" disabled={busy} onClick={() => go("/api/billing/portal")} type="button">
-              Gérer mon abonnement
-            </button>
-            <button className="secondary" disabled={busy || synced} onClick={() => go("/api/billing/sync")} type="button">
-              {synced ? "Abonnement mis à jour" : "Mettre à jour selon mes équipes et adjoints"}
-            </button>
-            {!billing.cancelAt && (
-              <button className="secondary abonnement-cancel" disabled={busy} onClick={() => go("/api/billing/portal", { action: "cancel" })} type="button">
-                Résilier mon abonnement
+          <ul className="abonnement-lines">
+            {quote.lines.map((line) => (
+              <li key={line.item}>
+                <span>
+                  {billingItemLabels[line.item]}
+                  {line.quantity > 1 ? ` × ${line.quantity}` : ""}
+                </span>
+                <span>{euros(line.quantity * line.unitPrice)}</span>
+              </li>
+            ))}
+            <li className="abonnement-total">
+              <span>Total</span>
+              <span>
+                {euros(quote.total)}
+                {cyclePer[subscribed && billing.cycle ? billing.cycle : cycle]}
+              </span>
+            </li>
+          </ul>
+          {billing.extraTeams + billing.extraCoaches > 0 ? (
+            <p className="profil-note">
+              {billing.extraTeams} équipe{billing.extraTeams > 1 ? "s" : ""} et {billing.extraCoaches} coach{billing.extraCoaches > 1 ? "s" : ""} en plus de ta
+              première équipe. Le total suit tes équipes et tes adjoints.
+            </p>
+          ) : (
+            <p className="profil-note">Une équipe ou un adjoint en plus ? Le total suit tes équipes et tes adjoints.</p>
+          )}
+
+          {!billing.canManage ? (
+            <p className="profil-note">Seul le coach titulaire de l’équipe gère l’abonnement.</p>
+          ) : !billing.enabled ? (
+            <p className="profil-note">Le paiement en ligne arrive bientôt : profite de l’accès complet en attendant.</p>
+          ) : subscribed ? (
+            <div className="abonnement-actions">
+              <button className="primary" disabled={busy} onClick={() => go("/api/billing/portal")} type="button">
+                Gérer mon abonnement
               </button>
-            )}
-          </div>
-        ) : (
-          <div className="abonnement-actions">
-            <button className="primary" disabled={busy} onClick={() => go("/api/billing/checkout", { cycle })} type="button">
-              {busy ? "Redirection…" : `S’abonner : ${euros(quote.total)}${cyclePer[cycle]}`}
-            </button>
-            <span className="profil-note">Paiement sécurisé par Stripe. Résiliable à tout moment.</span>
-          </div>
-        )}
-        {error && (
-          <p className="abonnement-error" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
+              <button className="secondary" disabled={busy || synced} onClick={() => go("/api/billing/sync")} type="button">
+                {synced ? "Abonnement mis à jour" : "Mettre à jour selon mes équipes et adjoints"}
+              </button>
+              {!billing.cancelAt && (
+                <button className="secondary abonnement-cancel" disabled={busy} onClick={() => go("/api/billing/portal", { action: "cancel" })} type="button">
+                  Résilier mon abonnement
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="abonnement-actions">
+              <button className="primary" disabled={busy} onClick={() => go("/api/billing/checkout", { cycle })} type="button">
+                {busy ? "Redirection…" : `S’abonner : ${euros(quote.total)}${cyclePer[cycle]}`}
+              </button>
+              <span className="profil-note">Paiement sécurisé par Stripe. Résiliable à tout moment.</span>
+            </div>
+          )}
+          {error && (
+            <p className="abonnement-error" role="alert">
+              {error}
+            </p>
+          )}
+        </section>
+      )}
     </>
   );
 }
