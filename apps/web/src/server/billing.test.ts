@@ -28,6 +28,8 @@ function summary(overrides: Partial<BillingSummary> = {}): BillingSummary {
     cancelAt: null,
     billedExtraTeams: null,
     billedExtraCoaches: null,
+    appStoreExpiresAt: null,
+    appStoreWillRenew: null,
     lastReminder: null,
     extraTeams: 1,
     extraCoaches: 2,
@@ -147,6 +149,7 @@ describe("abonnement : API", () => {
     const store = {
       summary: async () => summary(),
       setCustomer: vi.fn(async () => undefined),
+      applyAppStore: vi.fn(async () => true),
       applySubscription: vi.fn(async () => true),
       coachIdOfCustomer: vi.fn(),
     };
@@ -171,6 +174,7 @@ describe("abonnement : API", () => {
     const store = {
       summary: async () => summary({ stripeCustomerId: "cus_test_mode" }),
       setCustomer: vi.fn(async () => undefined),
+      applyAppStore: vi.fn(async () => true),
       applySubscription: vi.fn(async () => true),
       coachIdOfCustomer: vi.fn(),
     };
@@ -186,7 +190,7 @@ describe("abonnement : API", () => {
   });
 
   it("refuse le paiement à un adjoint, sans rythme, ou sans Stripe configuré", async () => {
-    const store = { summary: async () => summary(), setCustomer: vi.fn(), applySubscription: vi.fn(), coachIdOfCustomer: vi.fn() };
+    const store = { summary: async () => summary(), setCustomer: vi.fn(), applySubscription: vi.fn(), coachIdOfCustomer: vi.fn(), applyAppStore: vi.fn() };
     expect(
       (
         await createCheckoutHandler(

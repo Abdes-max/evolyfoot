@@ -16,6 +16,8 @@ function summary(overrides: Partial<BillingSummary> = {}): BillingSummary {
     cancelAt: null,
     billedExtraTeams: null,
     billedExtraCoaches: null,
+    appStoreExpiresAt: null,
+    appStoreWillRenew: null,
     lastReminder: null,
     extraTeams: 1,
     extraCoaches: 2,

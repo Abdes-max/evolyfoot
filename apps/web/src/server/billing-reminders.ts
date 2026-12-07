@@ -121,7 +121,7 @@ export async function sendBillingReminders(now: Date = new Date()): Promise<numb
     const service = new BillingService(database.prisma);
     for (const coachId of await service.coachIds()) {
       const summary = await service.summary(coachId, now);
-      const reminder = billingReminderDue({ ...summary, everSubscribed: summary.stripeSubscriptionId !== null, now });
+      const reminder = billingReminderDue({ ...summary, everSubscribed: summary.stripeSubscriptionId !== null || summary.appStoreExpiresAt !== null, now });
       if (!reminder) continue;
       await service.markReminder(coachId, reminder.key);
       await sendMail({ to: summary.email, ...billingReminderEmail(summary, reminder, baseUrl) });

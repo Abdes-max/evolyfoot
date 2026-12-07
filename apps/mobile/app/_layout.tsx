@@ -3,12 +3,13 @@ import { router, Stack, usePathname } from "expo-router";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState, type ReactNode } from "react";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CoachTabBar } from "../components/coach-tab-bar";
 import { SetupGuide } from "../components/setup-guide";
 import { NotificationBell } from "../components/notification-bell";
 import { AuthProvider, useAuth } from "../lib/auth-context";
-import { fetchBilling, type BillingState } from "../lib/billing";
+import { fetchBilling, onBillingChanged, type BillingState } from "../lib/billing";
+import { inAppPurchaseAvailable } from "../lib/purchases";
 import { usePushNotifications } from "../lib/push";
 import { ThemeProvider, useTheme } from "../lib/theme";
 
@@ -33,14 +34,20 @@ function billingPopupMessage(billing: BillingState): string {
     billing.everSubscribed && billing.currentPeriodEnd
       ? `Ton abonnement a pris fin le ${longDate(billing.currentPeriodEnd)}.`
       : "Ton essai de 14 jours est terminé.";
-  return `${ended} Abonne-toi pour retrouver un accès complet à EvolyFoot.`;
+  return subscribeInApp() ? `${ended} Abonne-toi pour retrouver un accès complet à EvolyFoot.` : ended;
+}
+
+// Sur iPhone, l'abonnement ne se propose que par l'achat intégré (règle 3.1.1 de l'App Store).
+function subscribeInApp(): boolean {
+  return Platform.OS !== "ios" || inAppPurchaseAvailable();
 }
 
 const PUBLIC_ROUTES = ["/connexion", "/inscription"];
 
-// Seul le profil reste ouvert quand l'essai est terminé et que l'accès est bloqué (BILLING_ENFORCED) :
-// l'abonnement se prend sur le site (règle 3.1.1 de l'App Store), le profil y renvoie déjà.
-const BILLING_OPEN_ROUTES = ["/profil", ...PUBLIC_ROUTES];
+// Seuls le profil et l'abonnement restent ouverts quand l'essai est terminé et que l'accès est bloqué
+// (BILLING_ENFORCED) : sur iPhone l'abonnement se prend dans l'appli (achat intégré Apple, règle 3.1.1 de
+// l'App Store), sur Android le profil renvoie vers le site.
+const BILLING_OPEN_ROUTES = ["/profil", "/abonnement", ...PUBLIC_ROUTES];
 
 // Sans en-tête : l'accueil (point de départ), la connexion/inscription et le mode terrain (qui a
 // son propre bouton « Quitter »). Partout ailleurs, un bouton Retour en haut à gauche.
@@ -81,8 +88,11 @@ function AuthGate({ children }: { children: ReactNode }) {
     fetchBilling(apiRequest).then((result) => {
       if (!cancelled) setBilling(result);
     });
+    // Abonnement pris dans l'appli : le blocage se lève tout de suite.
+    const unsubscribe = onBillingChanged((updated) => setBilling(updated));
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, [educator, apiRequest]);
 
@@ -99,8 +109,14 @@ function AuthGate({ children }: { children: ReactNode }) {
         <View style={styles.billingPopupOverlay}>
           <View style={styles.billingPopupCard}>
             <Text style={styles.billingPopupText}>{billing ? billingPopupMessage(billing) : ""}</Text>
-            <TouchableOpacity onPress={() => setBillingPopupDismissed(true)} style={styles.billingPopupButton}>
-              <Text style={styles.billingPopupButtonText}>S’abonner</Text>
+            <TouchableOpacity
+              onPress={() => {
+                setBillingPopupDismissed(true);
+                if (Platform.OS === "ios" && inAppPurchaseAvailable()) router.push("/abonnement");
+              }}
+              style={styles.billingPopupButton}
+            >
+              <Text style={styles.billingPopupButtonText}>{subscribeInApp() ? "S’abonner" : "OK"}</Text>
             </TouchableOpacity>
           </View>
         </View>

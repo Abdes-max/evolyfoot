@@ -141,6 +141,9 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       EXPO_PUBLIC_API_URL: https://evolyfoot.com
+      # Clé publique du SDK RevenueCat pour iOS (appl_...), variable GitHub (pas un secret) : achat intégré de
+      # l'appli Coach. Absente, l'appli n'affiche aucun bouton d'abonnement sur iPhone.
+      EXPO_PUBLIC_REVENUECAT_IOS_KEY: ${{ vars.REVENUECAT_IOS_KEY }}
       BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
     steps:
       - name: Vérifier la présence des secrets Apple
