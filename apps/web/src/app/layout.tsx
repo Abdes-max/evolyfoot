@@ -24,7 +24,6 @@ import "./page-backgrounds.css";
 import "./exercise-sheet.css";
 import "./design-impact.css";
 import { AuthGate } from "./auth-gate";
-import { GoogleAnalytics } from "./google-analytics";
 import { InstallAppBanner } from "./install-app-banner";
 import { themeInitScript } from "./theme";
 
@@ -48,7 +47,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <InstallAppBanner />
         <AuthGate>{children}</AuthGate>
-        <GoogleAnalytics />
       </body>
     </html>
   );

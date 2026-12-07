@@ -69,9 +69,7 @@ export default function ConfidentialitePage() {
         },
         {
           title: "Cookies",
-          paragraphs: [
-            "EvolyFoot utilise un cookie de session strictement nécessaire à la connexion, exempté de consentement. Google Analytics mesure l’audience du site (pages vues, appareil, provenance) pour nous aider à l’améliorer. Aucun cookie publicitaire n’est déposé.",
-          ],
+          paragraphs: ["EvolyFoot utilise un cookie de session strictement nécessaire à la connexion. Aucun cookie publicitaire n’est déposé."],
         },
       ]}
     />
