@@ -71,3 +71,21 @@ export async function manageSubscriptions(coachId: string): Promise<void> {
   const Purchases = await purchases(coachId);
   await Purchases.showManageSubscriptions();
 }
+
+// Code promo (code d'offre Apple) : la fenêtre d'Apple s'ouvre par-dessus l'appli. Le code validé arrive plus
+// tard, en transaction StoreKit ; `onStoreSubscription` prévient alors l'écran pour qu'il resynchronise.
+export async function redeemOfferCode(coachId: string): Promise<void> {
+  const Purchases = await purchases(coachId);
+  await Purchases.presentCodeRedemptionSheet();
+}
+
+export async function onStoreSubscription(coachId: string, listener: () => void): Promise<() => void> {
+  const Purchases = await purchases(coachId);
+  const handler = (info: { entitlements: { active: Record<string, unknown> } }) => {
+    if (Object.keys(info.entitlements.active).length > 0) listener();
+  };
+  Purchases.addCustomerInfoUpdateListener(handler);
+  return () => {
+    Purchases.removeCustomerInfoUpdateListener(handler);
+  };
+}

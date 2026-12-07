@@ -4,7 +4,16 @@ import { ActivityIndicator, Linking, SafeAreaView, ScrollView, StyleSheet, Text,
 import { apiBaseUrl } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { fetchBilling, syncAppStoreBilling, type BillingState } from "../lib/billing";
-import { buyPlan, coachPlans, inAppPurchaseAvailable, manageSubscriptions, restorePurchases, type CoachPlan } from "../lib/purchases";
+import {
+  buyPlan,
+  coachPlans,
+  inAppPurchaseAvailable,
+  manageSubscriptions,
+  onStoreSubscription,
+  redeemOfferCode,
+  restorePurchases,
+  type CoachPlan,
+} from "../lib/purchases";
 import { themedStyles } from "../lib/themed-styles";
 
 const periodLabels: Record<CoachPlan["period"], { title: string; per: string; detail: string }> = {
@@ -56,6 +65,29 @@ export default function SubscriptionScreen() {
     };
   }, [canBuy, coachId]);
 
+  // Code promo validé dans la fenêtre d'Apple : la transaction arrive après coup, on resynchronise alors.
+  useEffect(() => {
+    if (!canBuy || !coachId) return;
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    onStoreSubscription(coachId, () => {
+      syncAppStoreBilling(apiRequest).then((updated) => {
+        if (!updated || cancelled) return;
+        setBilling(updated);
+        if (updated.access.state === "subscribed") setMessage("Code promo appliqué : ton abonnement est actif.");
+      });
+    })
+      .then((unsubscribe) => {
+        if (cancelled) unsubscribe();
+        else stop = unsubscribe;
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [canBuy, coachId, apiRequest]);
+
   async function refreshFromStore(): Promise<BillingState | null> {
     const updated = await syncAppStoreBilling(apiRequest);
     if (updated) setBilling(updated);
@@ -93,6 +125,16 @@ export default function SubscriptionScreen() {
       setMessage("Impossible de restaurer les achats pour le moment.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function redeem() {
+    if (!coachId) return;
+    setMessage("");
+    try {
+      await redeemOfferCode(coachId);
+    } catch {
+      setMessage("Impossible d’ouvrir la saisie du code pour le moment.");
     }
   }
 
@@ -176,6 +218,12 @@ export default function SubscriptionScreen() {
         {billing?.canManage && inAppPurchaseAvailable() && !subscribed ? (
           <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={restore} style={styles.link}>
             <Text style={styles.linkText}>Restaurer mes achats</Text>
+          </TouchableOpacity>
+        ) : null}
+
+        {canBuy ? (
+          <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={redeem} style={styles.link}>
+            <Text style={styles.linkText}>J’ai un code promo</Text>
           </TouchableOpacity>
         ) : null}
 
