@@ -413,7 +413,9 @@ async function main() {
     // in review, or live -- attaching a different build or re-submitting
     // would either fail outright or silently do nothing useful. Fail
     // loudly instead of guessing what the caller meant.
-    const editableStates = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED"];
+    // READY_FOR_REVIEW : version rattachée à une soumission pas encore envoyée (run précédent
+    // interrompu, par exemple par « Version is not ready to be submitted yet ») -- on la reprend.
+    const editableStates = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "READY_FOR_REVIEW"];
     if (!editableStates.includes(state)) {
       throw new Error(
         `App Store version "${VERSION_STRING}" already exists in state "${state}" -- ` +
@@ -545,16 +547,31 @@ async function main() {
         appStoreVersion: { data: { type: "appStoreVersions", id: version.id } },
       },
     },
+  }).catch((error) => {
+    // Soumission reprise : la version y est déjà rattachée.
+    if (!String(error?.message ?? error).includes("409")) throw error;
+    console.log("  → version already in this submission.");
   });
 
   console.log("Submitting for review...");
-  await api(jwt, "PATCH", `/reviewSubmissions/${reviewSubmissionId}`, {
-    data: {
-      type: "reviewSubmissions",
-      id: reviewSubmissionId,
-      attributes: { submitted: true },
-    },
-  });
+  // Juste après l'envoi des captures, Apple peut répondre « Version is not ready to be submitted
+  // yet » le temps de finir leur traitement : on réessaie quelques minutes.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await api(jwt, "PATCH", `/reviewSubmissions/${reviewSubmissionId}`, {
+        data: {
+          type: "reviewSubmissions",
+          id: reviewSubmissionId,
+          attributes: { submitted: true },
+        },
+      });
+      break;
+    } catch (error) {
+      if (attempt >= 10 || !String(error?.message ?? error).includes("not ready to be submitted")) throw error;
+      console.log(`  → not ready yet, retrying in 30 s (${attempt}/10)...`);
+      await new Promise((resolve) => setTimeout(resolve, 30000));
+    }
+  }
 
   console.log(
     `✓ Version ${VERSION_STRING} (build ${build.attributes.version}) submitted for review. ` +
