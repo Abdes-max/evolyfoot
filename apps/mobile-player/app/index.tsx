@@ -1,4 +1,5 @@
 import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { attendanceStatusLabels } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -10,7 +11,7 @@ import { ThemeToggle } from "../components/theme-toggle";
 import { Screen } from "../components/screen";
 import { WaitingApproval } from "../components/waiting-approval";
 import { useAuth } from "../lib/auth-context";
-import { buildAgenda, endOfCurrentWeek, useDashboard } from "../lib/dashboard";
+import { buildAgenda, endOfCurrentWeek, useDashboard, type AgendaEvent } from "../lib/dashboard";
 import { apiFetch } from "../lib/api";
 import { pickPhoto } from "../lib/photo";
 import { markEvaluationsRead } from "../lib/push";
@@ -80,6 +81,7 @@ export default function MyCardScreen() {
           </TouchableOpacity>
         </View>
       }
+      onRefresh={reload}
       title="Ma carte"
     >
       {status === "loading" && !dashboard ? <Text style={styles.note}>Chargement…</Text> : null}
@@ -91,7 +93,8 @@ export default function MyCardScreen() {
           {dashboard.team ? (
             <View style={styles.teamRow}>
               <Text style={styles.team}>
-                {dashboard.team.name} · {dashboard.team.ageGroup}
+                {/* « U11 - FC Horizon » contient déjà la catégorie : pas de « · U11 » en double. */}
+                {dashboard.team.name.includes(dashboard.team.ageGroup) ? dashboard.team.name : `${dashboard.team.name} · ${dashboard.team.ageGroup}`}
               </Text>
             </View>
           ) : null}
@@ -124,7 +127,9 @@ export default function MyCardScreen() {
           {agenda.length === 0 ? <Text style={styles.note}>Rien de prévu cette semaine.</Text> : null}
           {/* Mêmes cartes que le calendrier, sans la réponse présent / absent (à donner dans l'onglet Calendrier). */}
           {agenda.map((event) => (
-            <EventCard event={event} key={event.key} />
+            <EventCard event={event} key={event.key}>
+              {event.canRespond ? <ResponseStatus event={event} /> : null}
+            </EventCard>
           ))}
         </>
       ) : null}
@@ -132,9 +137,40 @@ export default function MyCardScreen() {
   );
 }
 
+// Réponse du joueur sur la carte de l'accueil : « À répondre » mène au Calendrier, où se donne la réponse.
+function ResponseStatus({ event }: { event: AgendaEvent }) {
+  if (!event.myStatus) {
+    return (
+      <TouchableOpacity accessibilityRole="link" onPress={() => router.push("/calendrier")} style={styles.respond}>
+        <Text style={styles.respondText}>À répondre au coach →</Text>
+      </TouchableOpacity>
+    );
+  }
+  const present = event.myStatus === "present";
+  return (
+    <Text style={[styles.answer, present ? styles.answerPresent : styles.answerAbsent]}>
+      {present ? (event.byDefault ? "Présent par défaut" : "Présent ✓") : attendanceStatusLabels[event.myStatus]}
+    </Text>
+  );
+}
+
 const styles = themedStyles(() =>
   StyleSheet.create({
+    respond: {
+      minHeight: 44,
+      justifyContent: "center",
+      marginTop: spacing.sm,
+      paddingHorizontal: spacing.sm,
+      borderRadius: radii.sm,
+      backgroundColor: colors.primary,
+    },
+    respondText: { color: colors.primaryInk, fontSize: 14, fontWeight: "800" },
+    answer: { marginTop: spacing.sm, fontSize: 13, fontWeight: "800" },
+    answerPresent: { color: colors.lime },
+    answerAbsent: { color: colors.danger },
     photoButton: {
+      minHeight: 44,
+      justifyContent: "center",
       alignSelf: "center",
       marginTop: spacing.sm,
       paddingVertical: 8,

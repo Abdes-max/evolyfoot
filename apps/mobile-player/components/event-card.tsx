@@ -25,11 +25,13 @@ export function EventCard({ event, children }: { event: AgendaEvent; children?: 
           {event.cancelled ? <Text style={styles.cancelled}>ANNULÉ</Text> : null}
           <Text style={[styles.title, event.cancelled && styles.titleCancelled]}>{event.title}</Text>
           {event.cancelled && event.cancellationNote ? <Text style={styles.cancelNote}>{event.cancellationNote}</Text> : null}
-          <Text style={styles.meta}>{[event.dateLabel, event.time].filter(Boolean).join(" · ")}</Text>
+          <Text style={styles.meta}>{event.dateLabel}</Text>
+          {/* Rendez-vous et horaires sur leur ligne, plus lisibles qu'à la suite de la date. */}
+          {event.time && !event.cancelled ? <Text style={styles.time}>{event.time}</Text> : null}
           {event.location ? (
             <TouchableOpacity accessibilityRole="link" onPress={() => void openInMaps(event.location!)} style={styles.place}>
               <Text style={styles.placeText}>{event.location}</Text>
-              <Text style={styles.placeLink}>Y aller (Plans, Google Maps, Waze…) →</Text>
+              <Text style={styles.placeLink}>Itinéraire →</Text>
             </TouchableOpacity>
           ) : null}
           {children}
@@ -59,6 +61,7 @@ const styles = themedStyles(() =>
     cancelled: { color: colors.danger, fontSize: 12, fontWeight: "900" },
     cancelNote: { color: colors.ink, fontSize: 13, lineHeight: 18, marginTop: 3 },
     meta: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 3 },
+    time: { color: colors.ink, fontSize: 14, fontWeight: "800", lineHeight: 20, marginTop: 2 },
     place: { minHeight: 44, marginTop: spacing.sm, padding: spacing.sm, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.primaryDark },
     placeText: { color: colors.ink, fontSize: 13, fontWeight: "700" },
     placeLink: { color: colors.primary, fontSize: 12, fontWeight: "800", marginTop: 2 },
