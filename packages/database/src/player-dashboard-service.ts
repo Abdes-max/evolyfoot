@@ -40,6 +40,8 @@ export interface PlayerDashboardMatch {
   // Heure du coup d'envoi (dérivée de `date`, voir matchKickoffTime côté base) -- distincte de
   // `meetingTime`, le rendez-vous avant le match.
   kickoffTime: string | null;
+  // Heure de fin ("17:30"), `null` pour un match plus ancien.
+  endTime: string | null;
   meetingTime: string | null;
   location: string | null;
   description: string | null;
@@ -90,6 +92,9 @@ export interface PlayerDashboardCompetition {
   name: string;
   dateLabel: string;
   date: Date | null;
+  // Heures de début et de fin ("09:00", "17:30"), `null` pour une fiche plus ancienne.
+  startTime: string | null;
+  endTime: string | null;
   location: string | null;
   description: string | null;
   convoked: boolean;
@@ -198,6 +203,8 @@ export class PlayerDashboardService {
         name: competition.name,
         dateLabel: competition.dateLabel,
         date: competition.date,
+        startTime: competition.startTime,
+        endTime: competition.endTime,
         location: competition.location,
         description: competition.description,
         convoked: competition.convokedAt !== null,
@@ -223,6 +230,7 @@ export class PlayerDashboardService {
         dateLabel: match.dateLabel,
         date: match.date,
         kickoffTime: matchKickoffTime(match.date),
+        endTime: match.endTime,
         meetingTime: matchMeetingTime(match.date, match.meetingOffsetMinutes, match.meetingTime),
         location: match.location,
         description: match.description,

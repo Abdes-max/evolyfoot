@@ -1,4 +1,4 @@
-import { concernedPlayers, createAttendanceEntry, isConcerned, playersWithoutResponse } from "@evolyfoot/domain";
+import { concernedPlayers, createAttendanceEntry, eventTimeRangeLabel, isConcerned, playersWithoutResponse } from "@evolyfoot/domain";
 import type { AttendanceStatus } from "@evolyfoot/domain";
 import {
   cancellationNoteMaxLength,
@@ -22,6 +22,12 @@ import type {
 export type CompetitionKind = "tournament" | "plateau";
 
 const kindLabels: Record<CompetitionKind, string> = { tournament: "tournoi", plateau: "plateau" };
+
+// « Samedi 12 septembre · 09:00 – 17:30 », ou le jour seul pour une fiche sans heures.
+function competitionWhen(competition: { dateLabel: string; startTime: string | null; endTime: string | null }): string {
+  const times = eventTimeRangeLabel(competition.startTime, competition.endTime);
+  return times ? `${competition.dateLabel} · ${times}` : competition.dateLabel;
+}
 
 // Convocation d'un tournoi ou d'un plateau et réponses des joueurs concernés : même principe que
 // les séances (ConvocationService.sendForTrainingSession, PlayerRsvpService), sans présence par
@@ -52,7 +58,7 @@ export class CompetitionConvocationService {
     if (convoked.length === 0) {
       throw new ValidationError(everyoneAnsweredMessage);
     }
-    const when = competition.dateLabel;
+    const when = competitionWhen(competition);
     const where = competition.location ? ` — ${competition.location}` : "";
     const reminder = options.onlyPending ? "Rappel — " : "";
     const text = `${reminder}Convocation : ${kindLabels[kind]} « ${competition.name} », ${when}${where}. Merci de répondre présent ou absent dans l'appli.`;
@@ -83,7 +89,7 @@ export class CompetitionConvocationService {
       throw new ValidationError(`La raison est trop longue (${cancellationNoteMaxLength} caractères au plus).`);
     }
     const where = competition.location ? ` — ${competition.location}` : "";
-    const text = `Annulation : le ${kindLabels[kind]} « ${competition.name} » (${competition.dateLabel}${where}) est annulé.${reason ? ` ${reason}` : ""}`;
+    const text = `Annulation : le ${kindLabels[kind]} « ${competition.name} » (${competitionWhen(competition)}${where}) est annulé.${reason ? ` ${reason}` : ""}`;
     const roster = competition.convokedAt ? concernedPlayers(await this.playerRepository.listByEducator(educatorId), competition.selectedPlayerIds) : [];
     await Promise.all(
       roster.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),

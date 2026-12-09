@@ -338,7 +338,7 @@ describe("PostgreSQL match persistence", () => {
 
   it("synchronise un flux de calendrier abonné : crée au premier passage, met à jour sans dupliquer ensuite", async () => {
     const educator = await createEducator("feed-sync");
-    const event = { title: "FC Horizon - US Vallée", date: new Date("2026-12-06T14:00:00.000Z"), location: "Stade X", uid: "uid-1" };
+    const event = { title: "FC Horizon - US Vallée", date: new Date("2026-12-06T14:00:00.000Z"), location: "Stade X", uid: "uid-1", endDate: null };
 
     await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [event]);
     const [created] = await service.list(educator.id);
@@ -369,10 +369,50 @@ describe("PostgreSQL match persistence", () => {
     await expect(service.repairImportedTitles(educator.id, "U11 - ES Milloise")).resolves.toBe(0);
   });
 
+  it("reprend l'heure de fin d'un événement de flux (DTEND), en heure du club", async () => {
+    const educator = await createEducator("feed-end");
+    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [
+      {
+        title: "FC Horizon - US Vallée",
+        date: new Date("2026-12-06T14:00:00.000Z"),
+        endDate: new Date("2026-12-06T15:30:00.000Z"),
+        location: null,
+        uid: "uid-end",
+      },
+    ]);
+
+    const [match] = await service.list(educator.id);
+    expect(match!.endTime).toBe("16:30");
+  });
+
+  it("enregistre l'heure de fin d'un match, qui doit suivre le coup d'envoi", async () => {
+    const educator = await createEducator("end-time");
+    // 14:00 UTC le 6 décembre = 15:00 à Paris.
+    const date = new Date("2026-12-06T14:00:00.000Z");
+    const match = await service.create(educator.id, {
+      opponent: "US Vallée",
+      dateLabel: "Dimanche 6 décembre",
+      date,
+      venue: "home",
+      gameFormat: 8,
+      endTime: "16:30",
+    });
+
+    expect(match.endTime).toBe("16:30");
+    await expect(
+      service.create(educator.id, { opponent: "US Vallée", dateLabel: "Dimanche 6 décembre", date, venue: "home", gameFormat: 8, endTime: "14:30" }),
+    ).rejects.toThrow(/suivre le coup d’envoi/);
+    await expect(service.updateDetails(educator.id, match.id, { endTime: "17:00" })).resolves.toMatchObject({ endTime: "17:00" });
+    // Coup d'envoi déplacé après la fin enregistrée : refusé.
+    await expect(service.updateDetails(educator.id, match.id, { date: new Date("2026-12-06T17:00:00.000Z") })).rejects.toThrow(/suivre le coup d’envoi/);
+  });
+
   it("ignore un événement de flux sans UID", async () => {
     const educator = await createEducator("feed-no-uid");
 
-    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [{ title: "FC Horizon - US Vallée", date: null, location: null, uid: null }]);
+    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [
+      { title: "FC Horizon - US Vallée", date: null, endDate: null, location: null, uid: null },
+    ]);
 
     await expect(service.list(educator.id)).resolves.toHaveLength(0);
   });
@@ -380,7 +420,7 @@ describe("PostgreSQL match persistence", () => {
   it("verrouille la date et le lieu d'un match issu d'un flux, mais pas ses autres champs", async () => {
     const educator = await createEducator("feed-lock");
     await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [
-      { title: "FC Horizon - US Vallée", date: new Date("2026-12-06T14:00:00.000Z"), location: "Stade X", uid: "uid-lock" },
+      { title: "FC Horizon - US Vallée", date: new Date("2026-12-06T14:00:00.000Z"), location: "Stade X", uid: "uid-lock", endDate: null },
     ]);
     const [match] = await service.list(educator.id);
 

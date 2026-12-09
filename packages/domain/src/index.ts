@@ -161,6 +161,8 @@ export type { PlayerFoot, PlayerPosition } from "./player-profile";
 export { validateTournament } from "./tournament";
 export type { TournamentErrors, TournamentInput } from "./tournament";
 export { validatePlateau } from "./plateau";
+export { eventTimeRangeLabel, normalizeTimeOfDay, validateEventTimes } from "./event-time";
+export type { EventTimeErrors } from "./event-time";
 export type { PlateauErrors, PlateauInput } from "./plateau";
 export {
   attendanceStatuses,

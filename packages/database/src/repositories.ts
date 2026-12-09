@@ -510,6 +510,9 @@ export interface PersistedMatch {
   // le coach ne l'a pas renseigné. `meetingTime` (texte libre) reste le repli pour un rendez-vous
   // saisi avant `meetingOffsetMinutes`, voir matchMeetingTime.
   meetingTime: string | null;
+  // Heure de fin ("17:30", heure du club), le début étant le coup d'envoi porté par `date` --
+  // `null` pour un match plus ancien (voir le commentaire dans schema.prisma).
+  endTime: string | null;
   location: string | null;
   description: string | null;
   venue: MatchVenue;
@@ -558,6 +561,7 @@ export interface MatchRepository {
       date?: Date | null;
       meetingOffsetMinutes?: number | null;
       meetingTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       selectedPlayerIds?: PlayerSelection;
@@ -577,6 +581,7 @@ export interface MatchRepository {
       gameFormat: GameFormat;
       formationId: string;
       location: string | null;
+      endTime: string | null;
     },
   ): Promise<PersistedMatch>;
   update(
@@ -600,6 +605,7 @@ export interface MatchRepository {
       playerStats?: readonly MatchPlayerStat[];
       meetingOffsetMinutes?: number | null;
       meetingTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       selectedPlayerIds?: PlayerSelection;
@@ -616,6 +622,8 @@ export interface CompetitionCreate {
   name: string;
   dateLabel: string;
   date?: Date | null;
+  startTime?: string | null;
+  endTime?: string | null;
   location?: string;
   result?: string;
   selectedPlayerIds?: PlayerSelection;
@@ -623,6 +631,8 @@ export interface CompetitionCreate {
 
 export interface CompetitionUpdate {
   date?: Date | null;
+  startTime?: string | null;
+  endTime?: string | null;
   location?: string | null;
   description?: string | null;
   result?: string | null;
@@ -645,6 +655,9 @@ export interface PersistedTournament {
   // Vraie date calendaire (voir le commentaire dans schema.prisma) -- `null` pour une fiche créée
   // avant l'introduction de ce champ, seul `dateLabel` reste fiable pour elle.
   date: Date | null;
+  // Heures de début et de fin ("09:00", heure du club) -- `null` pour une fiche plus ancienne.
+  startTime: string | null;
+  endTime: string | null;
   location: string | null;
   description: string | null;
   result: string | null;
@@ -682,6 +695,9 @@ export interface PersistedPlateau {
   name: string;
   dateLabel: string;
   date: Date | null;
+  // Heures de début et de fin ("09:00", heure du club) -- `null` pour une fiche plus ancienne.
+  startTime: string | null;
+  endTime: string | null;
   location: string | null;
   description: string | null;
   result: string | null;

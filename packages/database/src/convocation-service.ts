@@ -60,7 +60,7 @@ function matchConvocationText(match: PersistedMatch): string {
   // voir matchMeetingTime -- son repli sur le texte libre historique couvre le match créé avant
   // l'introduction de `date`/`meetingOffsetMinutes`.
   const time = matchMeetingTime(match.date, match.meetingOffsetMinutes, match.meetingTime);
-  const when = time ? `${match.dateLabel} · ${time}` : match.dateLabel;
+  const when = `${time ? `${match.dateLabel} · ${time}` : match.dateLabel}${match.endTime ? `, fin vers ${match.endTime}` : ""}`;
   const where = match.location ? ` — ${match.location}` : "";
   return `Convocation : match contre ${match.opponent}, ${when}${where}. Merci de répondre présent ou absent dans l'appli.`;
 }

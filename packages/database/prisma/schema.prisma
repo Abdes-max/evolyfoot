@@ -580,6 +580,10 @@ model MatchRecord {
   // pas cette règle (jour différent, par exemple).
   meetingOffsetMinutes Int?                @map("meeting_offset_minutes")
   meetingTime          String?             @map("meeting_time")
+  // Heure de fin ("17:30", heure du club, voir event-time.ts côté domaine) -- le début est le coup
+  // d'envoi porté par `date`. Nullable : exigée à la création depuis les applis et le site, mais
+  // absente des matchs plus anciens ou créés par une version d'appli antérieure.
+  endTime              String?             @map("end_time")
   location             String?
   description          String?
   venue                MatchVenue
@@ -618,8 +622,8 @@ model MatchRecord {
   createdAt            DateTime            @default(now()) @map("created_at")
   updatedAt            DateTime            @updatedAt @map("updated_at")
 
-  @@index([educatorId])
   @@unique([educatorId, feedUid])
+  @@index([educatorId])
   @@map("matches")
 }
 
@@ -638,6 +642,10 @@ model TournamentRecord {
   name              String
   dateLabel         String    @map("date_label")
   date              DateTime?
+  // Heures de début et de fin ("09:00", "17:30", heure du club, voir event-time.ts côté domaine),
+  // le jour restant porté par `date`. Nullables : même principe que MatchRecord.endTime.
+  startTime         String?   @map("start_time")
+  endTime           String?   @map("end_time")
   location          String?
   description       String?
   result            String?
@@ -670,6 +678,10 @@ model PlateauRecord {
   name              String
   dateLabel         String    @map("date_label")
   date              DateTime?
+  // Heures de début et de fin ("09:00", "17:30", heure du club, voir event-time.ts côté domaine),
+  // le jour restant porté par `date`. Nullables : même principe que MatchRecord.endTime.
+  startTime         String?   @map("start_time")
+  endTime           String?   @map("end_time")
   location          String?
   description       String?
   result            String?
