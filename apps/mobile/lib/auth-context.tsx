@@ -51,6 +51,8 @@ export interface MobileMatch {
   // Coup d'envoi et fin ("14:30", "16:00"), absents pour un match plus ancien.
   kickoffTime?: string | null;
   endTime?: string | null;
+  // Rendez-vous des joueurs, en minutes avant le coup d'envoi (`null` = aucun).
+  meetingOffsetMinutes?: number | null;
   location?: string | null;
   // Joueurs concernés : `null` = tout l'effectif.
   selectedPlayerIds?: readonly string[] | null;
@@ -169,6 +171,7 @@ export interface AuthContextValue {
     formationId?: string;
     date?: string | null;
     endTime?: string;
+    meetingOffsetMinutes?: number;
     location?: string;
     selectedPlayerIds?: readonly string[] | null;
   }): Promise<MatchResult>;
@@ -658,6 +661,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       formationId?: string;
       date?: string | null;
       endTime?: string;
+      meetingOffsetMinutes?: number;
       location?: string;
       selectedPlayerIds?: readonly string[] | null;
     }): Promise<MatchResult> => {

@@ -54,6 +54,7 @@ export class PlateauService {
       date: input.date ?? null,
       startTime: times.startTime ?? null,
       endTime: times.endTime ?? null,
+      meetingOffsetMinutes: times.meetingOffsetMinutes ?? null,
       ...(location ? { location } : {}),
       ...(result ? { result } : {}),
       ...(selectedPlayerIds !== undefined ? { selectedPlayerIds } : {}),

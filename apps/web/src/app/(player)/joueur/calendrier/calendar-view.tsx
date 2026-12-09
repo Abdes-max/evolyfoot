@@ -183,7 +183,12 @@ export function PlayerCalendarView() {
           id: competition.id,
           date: competition.date ? new Date(competition.date) : null,
           title: competition.name,
-          dateLabel: withTimes(competition.dateLabel, competition.startTime, competition.endTime),
+          dateLabel: [
+            withTimes(competition.dateLabel, competition.startTime, competition.endTime),
+            competition.meetingTime ? `RDV ${competition.meetingTime}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · "),
           type: competition.type,
           location: competition.location ?? null,
           convoked: competition.convoked === true,

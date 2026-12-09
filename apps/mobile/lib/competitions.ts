@@ -13,6 +13,8 @@ export interface Competition {
   // Heures de début et de fin ("09:00"), absentes pour une fiche plus ancienne.
   startTime?: string | null;
   endTime?: string | null;
+  // Rendez-vous des joueurs, en minutes avant le début (`null` = aucun).
+  meetingOffsetMinutes?: number | null;
   location: string | null;
   description: string | null;
   result: string | null;

@@ -58,6 +58,8 @@ export interface Competition {
   // Heures de début et de fin ("09:00"), absentes pour une fiche plus ancienne.
   startTime?: string | null;
   endTime?: string | null;
+  // Heure du rendez-vous des joueurs ("08:00"), `null` sans rendez-vous.
+  meetingTime?: string | null;
   location?: string | null;
   // Convocation envoyée : avant, l'événement est seulement « programmé », sans réponse possible.
   convoked?: boolean;

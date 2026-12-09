@@ -30,15 +30,61 @@ function unescapeText(value: string): string {
     .trim();
 }
 
-function parseDate(value: string): Date | null {
+// Décalage (en ms) entre l'heure murale du fuseau `timeZone` et UTC à l'instant `timestamp`.
+function timeZoneOffset(timestamp: number, timeZone: string): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(new Date(timestamp))
+      .map((part) => [part.type, Number(part.value)]),
+  );
+  return Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!, parts.second!) - timestamp;
+}
+
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// `timeZone` : fuseau d'une heure « flottante » (sans Z), celui du paramètre TZID de la ligne ou, à
+// défaut, celui passé à parseCalendarFile -- sinon l'heure locale de l'appareil qui lit le fichier.
+function parseDate(value: string, timeZone: string | null): Date | null {
   const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(value.trim());
   if (!match) {
     return null;
   }
   const [, year, month, day, hour, minute, second, utc] = match;
   const parts = [Number(year), Number(month) - 1, Number(day), Number(hour ?? defaultHour), Number(minute ?? 0), Number(second ?? 0)] as const;
-  const date = utc ? new Date(Date.UTC(...parts)) : new Date(...parts);
+  let date: Date;
+  if (utc) {
+    date = new Date(Date.UTC(...parts));
+  } else if (timeZone) {
+    // Heure murale du fuseau convertie en instant, en recalculant le décalage une fois au cas où
+    // l'heure tombe près d'un changement d'heure.
+    const wallClock = Date.UTC(...parts);
+    const first = wallClock - timeZoneOffset(wallClock, timeZone);
+    date = new Date(wallClock - timeZoneOffset(first, timeZone));
+  } else {
+    date = new Date(...parts);
+  }
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export interface ParseCalendarOptions {
+  // Fuseau des heures sans fuseau explicite (ex. "Europe/Paris" côté serveur, qui tourne en UTC).
+  readonly timeZone?: string;
 }
 
 // Heure de fin ("16:30", heure locale de l'appareil) d'un événement importé depuis un fichier :
@@ -52,7 +98,7 @@ export function calendarEventEndTime(event: Pick<CalendarEvent, "date" | "endDat
   return `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`;
 }
 
-export function parseCalendarFile(content: string): CalendarEvent[] {
+export function parseCalendarFile(content: string, options: ParseCalendarOptions = {}): CalendarEvent[] {
   // Une ligne longue se poursuit sur la suivante, qui commence par une espace ou une tabulation.
   const lines = content
     .replace(/\r\n?/g, "\n")
@@ -74,15 +120,21 @@ export function parseCalendarFile(content: string): CalendarEvent[] {
       if (separator < 0) {
         continue;
       }
-      const name = line.slice(0, separator).split(";")[0]!.toUpperCase();
+      const [rawName, ...params] = line.slice(0, separator).split(";");
+      const name = rawName!.toUpperCase();
       const value = line.slice(separator + 1);
+      const tzid = params
+        .find((param) => param.toUpperCase().startsWith("TZID="))
+        ?.slice(5)
+        .replace(/^"|"$/g, "");
+      const timeZone = tzid && isTimeZone(tzid) ? tzid : (options.timeZone ?? null);
       if (name === "SUMMARY") {
         current.title = unescapeText(value);
       } else if (name === "DTSTART") {
-        current.date = parseDate(value);
+        current.date = parseDate(value, timeZone);
       } else if (name === "DTEND") {
         // Sans heure (journée entière), la fin n'apporte rien : pas d'heure de fin à en déduire.
-        current.endDate = value.includes("T") ? parseDate(value) : null;
+        current.endDate = value.includes("T") ? parseDate(value, timeZone) : null;
       } else if (name === "LOCATION") {
         current.location = unescapeText(value) || null;
       } else if (name === "UID") {

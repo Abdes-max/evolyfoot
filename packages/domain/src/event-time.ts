@@ -44,3 +44,26 @@ export function eventTimeRangeLabel(startTime: string | null, endTime: string | 
   if (endTime) return `jusqu’à ${endTime}`;
   return null;
 }
+
+// Rendez-vous avant le début (match, tournoi ou plateau) : choix proposés aux coachs, en minutes.
+export const meetingOffsetChoices = [15, 30, 45, 60, 90, 120] as const;
+export const meetingOffsetMaxMinutes = 240;
+
+// 15 → "15 min", 60 → "1 h", 90 → "1 h 30".
+export function meetingOffsetLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, "0")}`;
+}
+
+// Heure du rendez-vous : `minutes` avant `time` ("09:00", 60 → "08:00") ; `null` sans heure de
+// début, sans rendez-vous, ou si le rendez-vous tomberait la veille.
+export function timeBefore(time: string | null, minutes: number | null): string | null {
+  const normalized = time ? normalizeTimeOfDay(time) : null;
+  if (!normalized || minutes === null || minutes <= 0) return null;
+  const [hours, mins] = normalized.split(":").map(Number) as [number, number];
+  const total = hours * 60 + mins - minutes;
+  if (total < 0) return null;
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}

@@ -163,20 +163,29 @@ describe("joueurs concernés", () => {
       dateLabel: "20 décembre",
       startTime: "09:00",
       endTime: "17:30",
+      meetingOffsetMinutes: 60,
       selectedPlayerIds: [nael.player.id],
     });
     await expect(tournamentService.create(coach.id, { name: "X", dateLabel: "Y", selectedPlayerIds: ["inconnu"] })).rejects.toBeInstanceOf(ValidationError);
 
     const before = (await dashboard.get(nael.account.id)).competitions;
     expect(before).toEqual([
-      expect.objectContaining({ id: tournament.id, type: "tournoi", startTime: "09:00", endTime: "17:30", convoked: false, myStatus: null }),
+      expect.objectContaining({
+        id: tournament.id,
+        type: "tournoi",
+        startTime: "09:00",
+        endTime: "17:30",
+        meetingTime: "08:00",
+        convoked: false,
+        myStatus: null,
+      }),
     ]);
     expect((await dashboard.get(kylian.account.id)).competitions).toEqual([]);
     await expect(competitions.respond(nael.account.id, "tournament", tournament.id, "present")).rejects.toBeInstanceOf(ValidationError);
 
     const result = await competitions.send(coach.id, "tournament", tournament.id);
     expect(result).toMatchObject({ sentCount: 1, subject: "Convocation : tournoi « Tournoi de Noël »" });
-    expect(result.text).toContain("20 décembre · 09:00 – 17:30");
+    expect(result.text).toContain("20 décembre · rendez-vous 08:00 · 09:00 – 17:30");
     expect(await messageRepository.listByPlayer(coach.id, kylian.player.id)).toHaveLength(0);
 
     await competitions.respond(nael.account.id, "tournament", tournament.id, "absent", "Vacances");

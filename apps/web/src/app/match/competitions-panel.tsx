@@ -9,6 +9,7 @@ import { ConcernedPlayersPicker, type ConcernedPlayer } from "../concerned-playe
 import { ConvocationSummary } from "../convocation-summary";
 import { CalendarIcon, PinIcon } from "../icons";
 import { PlaceInput } from "../place-input";
+import { MeetingOffsetSelect } from "../meeting-offset-select";
 
 interface Competition {
   id: string;
@@ -63,6 +64,8 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
   // Heures de début et de fin ("HH:MM", valeur brute d'un <input type="time">), exigées à la création.
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
+  // Rendez-vous des joueurs, en minutes avant le début (`null` = aucun).
+  const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
   const [result, setResult] = useState("");
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
@@ -113,6 +116,7 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
           date: date ? date.toISOString() : null,
           startTime,
           endTime,
+          meetingOffsetMinutes,
           location: location.trim() || undefined,
           result: result || undefined,
           selectedPlayerIds,
@@ -128,6 +132,7 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
       setDateInput("");
       setStartTime("");
       setEndTime("");
+      setMeetingOffsetMinutes(null);
       setResult("");
       setLocation("");
       setSelectedPlayerIds(null);
@@ -169,6 +174,10 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
             <label>
               Fin
               <input onChange={(event) => setEndTime(event.target.value)} required type="time" value={endTime} />
+            </label>
+            <label>
+              Rendez-vous des joueurs
+              <MeetingOffsetSelect onChange={setMeetingOffsetMinutes} value={meetingOffsetMinutes} />
             </label>
           </div>
           <input onChange={(event) => setResult(event.target.value)} placeholder="Bilan (optionnel)" value={result} />

@@ -51,7 +51,9 @@ describe("PostgreSQL plateau persistence", () => {
     const educator = await createEducator("times");
     const plateau = await service.create(educator.id, { name: "Plateau", dateLabel: "14 septembre 2026", startTime: "9:00", endTime: "12:30" });
 
-    expect(plateau).toMatchObject({ startTime: "09:00", endTime: "12:30" });
+    expect(plateau).toMatchObject({ startTime: "09:00", endTime: "12:30", meetingOffsetMinutes: null });
+    await expect(service.updateDetails(educator.id, plateau.id, { meetingOffsetMinutes: 45 })).resolves.toMatchObject({ meetingOffsetMinutes: 45 });
+    await expect(service.updateDetails(educator.id, plateau.id, { meetingOffsetMinutes: -5 })).rejects.toThrow(/Rendez-vous invalide/);
 
     const updated = await service.updateDetails(educator.id, plateau.id, { endTime: "13:00" });
     expect(updated).toMatchObject({ startTime: "09:00", endTime: "13:00" });

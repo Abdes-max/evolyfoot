@@ -18,6 +18,7 @@ import { ConvocationSummary } from "./convocation-summary";
 import { CalendarIcon, PinIcon } from "./icons";
 import { DateTimeField, TimeField } from "./date-time-field";
 import { PlaceInput } from "./place-input";
+import { MeetingOffsetPicker } from "./meeting-offset-picker";
 import { themedStyles } from "../lib/themed-styles";
 
 async function readError(response: Response | null): Promise<string> {
@@ -38,6 +39,8 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
   // Heures de début et de fin ("HH:MM"), exigées à la création.
   const [startTime, setStartTime] = useState<string | null>(null);
   const [endTime, setEndTime] = useState<string | null>(null);
+  // Rendez-vous des joueurs, en minutes avant le début (`null` = aucun).
+  const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
   const [result, setResult] = useState("");
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
@@ -96,6 +99,7 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
         date: iso,
         startTime,
         endTime,
+        meetingOffsetMinutes,
         location: location.trim() || undefined,
         result: result.trim() || undefined,
         selectedPlayerIds,
@@ -112,6 +116,7 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
     setDateValue(null);
     setStartTime(null);
     setEndTime(null);
+    setMeetingOffsetMinutes(null);
     setResult("");
     setLocation("");
     setSelectedPlayerIds(null);
@@ -143,6 +148,8 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
               <TimeField label="Heure de fin" onChange={setEndTime} value={endTime} />
             </View>
           </View>
+          <Text style={styles.timeLabel}>Rendez-vous des joueurs</Text>
+          <MeetingOffsetPicker onChange={setMeetingOffsetMinutes} value={meetingOffsetMinutes} />
           <PlaceInput onChange={setLocation} value={location} />
           <TextInput accessibilityLabel="Bilan" onChangeText={setResult} placeholder="Bilan (optionnel)" style={styles.input} value={result} />
           <ConcernedPlayersPicker

@@ -1,4 +1,4 @@
-import { concernedPlayers, createAttendanceEntry, eventTimeRangeLabel, isConcerned, playersWithoutResponse } from "@evolyfoot/domain";
+import { concernedPlayers, createAttendanceEntry, eventTimeRangeLabel, isConcerned, timeBefore, playersWithoutResponse } from "@evolyfoot/domain";
 import type { AttendanceStatus } from "@evolyfoot/domain";
 import {
   cancellationNoteMaxLength,
@@ -23,10 +23,11 @@ export type CompetitionKind = "tournament" | "plateau";
 
 const kindLabels: Record<CompetitionKind, string> = { tournament: "tournoi", plateau: "plateau" };
 
-// « Samedi 12 septembre · 09:00 – 17:30 », ou le jour seul pour une fiche sans heures.
-function competitionWhen(competition: { dateLabel: string; startTime: string | null; endTime: string | null }): string {
+// « Samedi 12 septembre · rendez-vous 08:00 · 09:00 – 17:30 », ou le jour seul pour une fiche sans heures.
+function competitionWhen(competition: { dateLabel: string; startTime: string | null; endTime: string | null; meetingOffsetMinutes: number | null }): string {
+  const meeting = timeBefore(competition.startTime, competition.meetingOffsetMinutes);
   const times = eventTimeRangeLabel(competition.startTime, competition.endTime);
-  return times ? `${competition.dateLabel} · ${times}` : competition.dateLabel;
+  return [competition.dateLabel, meeting ? `rendez-vous ${meeting}` : null, times].filter(Boolean).join(" · ");
 }
 
 // Convocation d'un tournoi ou d'un plateau et réponses des joueurs concernés : même principe que

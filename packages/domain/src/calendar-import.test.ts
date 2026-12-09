@@ -59,6 +59,17 @@ describe("lecture d'un calendrier .ics", () => {
     expect(calendarEventEndTime({ date, endDate: null })).toBeNull();
   });
 
+  it("lit une heure sans fuseau à l'heure du club, ou du TZID de la ligne", () => {
+    const floating = "BEGIN:VEVENT\nSUMMARY:Match\nDTSTART:20261121T150000\nDTEND:20261121T163000\nEND:VEVENT";
+    const [event] = parseCalendarFile(floating, { timeZone: "Europe/Paris" });
+    // 15:00 à Paris en novembre = 14:00 UTC.
+    expect(event?.date?.toISOString()).toBe("2026-11-21T14:00:00.000Z");
+    expect(event?.endDate?.toISOString()).toBe("2026-11-21T15:30:00.000Z");
+
+    const summer = "BEGIN:VEVENT\nSUMMARY:Match\nDTSTART;TZID=Europe/Paris:20260613T100000\nEND:VEVENT";
+    expect(parseCalendarFile(summer)[0]?.date?.toISOString()).toBe("2026-06-13T08:00:00.000Z");
+  });
+
   it("ne lit rien dans un fichier sans événement", () => {
     expect(parseCalendarFile("pas un calendrier")).toEqual([]);
   });

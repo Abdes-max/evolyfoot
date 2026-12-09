@@ -56,6 +56,8 @@ export interface Competition {
   // Heures de début et de fin ("09:00"), absentes pour une fiche plus ancienne.
   startTime?: string | null;
   endTime?: string | null;
+  // Heure du rendez-vous des joueurs ("08:00"), `null` sans rendez-vous.
+  meetingTime?: string | null;
   location?: string | null;
   convoked?: boolean;
   // Annulé par le coach, et la raison donnée.
@@ -108,9 +110,12 @@ export interface AgendaEvent {
 
 // « RDV 14:30 · 15:00 – 16:30 » : rendez-vous, puis coup d'envoi et fin du match.
 function matchTime(match: UpcomingMatch): string | null {
-  const range = eventTimeRangeLabel(match.kickoffTime, match.endTime ?? null);
-  if (match.meetingTime && range) return `RDV ${match.meetingTime} · ${range}`;
-  return match.meetingTime ?? range;
+  return withMeeting(match.meetingTime, eventTimeRangeLabel(match.kickoffTime, match.endTime ?? null));
+}
+
+function withMeeting(meetingTime: string | null, range: string | null): string | null {
+  if (meetingTime && range) return `RDV ${meetingTime} · ${range}`;
+  return meetingTime ? `RDV ${meetingTime}` : range;
 }
 
 // Matchs et séances à venir, du plus proche au plus lointain. Un événement sans date réelle ferme
@@ -153,7 +158,7 @@ export function buildAgenda(dashboard: Dashboard, now: number, scope: "upcoming"
       id: competition.id,
       title: competition.name,
       dateLabel: competition.dateLabel,
-      time: eventTimeRangeLabel(competition.startTime ?? null, competition.endTime ?? null),
+      time: withMeeting(competition.meetingTime ?? null, eventTimeRangeLabel(competition.startTime ?? null, competition.endTime ?? null)),
       location: competition.location ?? null,
       date: competition.date,
       myStatus: competition.myStatus ?? null,

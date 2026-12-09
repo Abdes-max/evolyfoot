@@ -636,34 +636,37 @@ model MatchRecord {
 // depuis la fiche détail (voir MatchService.updateDetails) -- affiche tournois/plateaux sous la
 // même forme qu'un match (fiche cliquable, lieu, description).
 model TournamentRecord {
-  id                String    @id @default(uuid()) @db.Uuid
-  educatorId        String    @map("educator_id") @db.Uuid
-  educator          Educator  @relation(fields: [educatorId], references: [id], onDelete: Cascade)
-  name              String
-  dateLabel         String    @map("date_label")
-  date              DateTime?
+  id                   String    @id @default(uuid()) @db.Uuid
+  educatorId           String    @map("educator_id") @db.Uuid
+  educator             Educator  @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  name                 String
+  dateLabel            String    @map("date_label")
+  date                 DateTime?
   // Heures de début et de fin ("09:00", "17:30", heure du club, voir event-time.ts côté domaine),
   // le jour restant porté par `date`. Nullables : même principe que MatchRecord.endTime.
-  startTime         String?   @map("start_time")
-  endTime           String?   @map("end_time")
-  location          String?
-  description       String?
-  result            String?
+  startTime            String?   @map("start_time")
+  endTime              String?   @map("end_time")
+  // Rendez-vous des joueurs, en minutes avant `startTime` (même principe que
+  // MatchRecord.meetingOffsetMinutes). Nullable : pas de rendez-vous.
+  meetingOffsetMinutes Int?      @map("meeting_offset_minutes")
+  location             String?
+  description          String?
+  result               String?
   // Joueurs concernés (tableau d'ids, null = tout l'effectif), convocation et réponses : même
   // principe que TrainingSessionRecord.
-  selectedPlayerIds Json?     @map("selected_player_ids")
-  convokedAt        DateTime? @map("convoked_at")
-  attendance        Json?
+  selectedPlayerIds    Json?     @map("selected_player_ids")
+  convokedAt           DateTime? @map("convoked_at")
+  attendance           Json?
   // Rencontres du tournoi (équipe rencontrée, score, buteurs et passeurs) : voir competition-games.ts côté domaine.
-  games             Json?
+  games                Json?
   // Composition de la journée : voir competition-lineup.ts côté domaine.
-  lineup            Json?
+  lineup               Json?
   // Renseigné quand le coach marque le tournoi comme terminé ; null tant qu'il est en cours.
-  finishedAt        DateTime? @map("finished_at")
+  finishedAt           DateTime? @map("finished_at")
   // Annulé par le coach (joueurs prévenus par message) et, facultatif, la raison.
-  cancelledAt       DateTime? @map("cancelled_at")
-  cancellationNote  String?   @map("cancellation_note")
-  createdAt         DateTime  @default(now()) @map("created_at")
+  cancelledAt          DateTime? @map("cancelled_at")
+  cancellationNote     String?   @map("cancellation_note")
+  createdAt            DateTime  @default(now()) @map("created_at")
 
   @@index([educatorId])
   @@map("tournaments")
@@ -672,30 +675,33 @@ model TournamentRecord {
 // Fiche simple d'un plateau (rassemblement U6–U11) -- même forme que TournamentRecord, comptée à
 // part dans /statistiques.
 model PlateauRecord {
-  id                String    @id @default(uuid()) @db.Uuid
-  educatorId        String    @map("educator_id") @db.Uuid
-  educator          Educator  @relation(fields: [educatorId], references: [id], onDelete: Cascade)
-  name              String
-  dateLabel         String    @map("date_label")
-  date              DateTime?
+  id                   String    @id @default(uuid()) @db.Uuid
+  educatorId           String    @map("educator_id") @db.Uuid
+  educator             Educator  @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  name                 String
+  dateLabel            String    @map("date_label")
+  date                 DateTime?
   // Heures de début et de fin ("09:00", "17:30", heure du club, voir event-time.ts côté domaine),
   // le jour restant porté par `date`. Nullables : même principe que MatchRecord.endTime.
-  startTime         String?   @map("start_time")
-  endTime           String?   @map("end_time")
-  location          String?
-  description       String?
-  result            String?
+  startTime            String?   @map("start_time")
+  endTime              String?   @map("end_time")
+  // Rendez-vous des joueurs, en minutes avant `startTime` (même principe que
+  // MatchRecord.meetingOffsetMinutes). Nullable : pas de rendez-vous.
+  meetingOffsetMinutes Int?      @map("meeting_offset_minutes")
+  location             String?
+  description          String?
+  result               String?
   // Même principe que TournamentRecord.
-  selectedPlayerIds Json?     @map("selected_player_ids")
-  convokedAt        DateTime? @map("convoked_at")
-  attendance        Json?
+  selectedPlayerIds    Json?     @map("selected_player_ids")
+  convokedAt           DateTime? @map("convoked_at")
+  attendance           Json?
   // Rencontres du plateau : même forme que TournamentRecord.games.
-  games             Json?
-  lineup            Json?
-  finishedAt        DateTime? @map("finished_at")
-  cancelledAt       DateTime? @map("cancelled_at")
-  cancellationNote  String?   @map("cancellation_note")
-  createdAt         DateTime  @default(now()) @map("created_at")
+  games                Json?
+  lineup               Json?
+  finishedAt           DateTime? @map("finished_at")
+  cancelledAt          DateTime? @map("cancelled_at")
+  cancellationNote     String?   @map("cancellation_note")
+  createdAt            DateTime  @default(now()) @map("created_at")
 
   @@index([educatorId])
   @@map("plateaux")

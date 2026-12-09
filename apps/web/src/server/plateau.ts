@@ -12,6 +12,8 @@ export interface PlateauSummary {
   // Heures de début et de fin ("09:00", heure du club), `null` pour une fiche plus ancienne.
   startTime: string | null;
   endTime: string | null;
+  // Rendez-vous des joueurs, en minutes avant le début (`null` = aucun).
+  meetingOffsetMinutes: number | null;
   location: string | null;
   description: string | null;
   result: string | null;
@@ -42,6 +44,7 @@ export interface PlateauGateway {
       date?: string | null;
       startTime?: string;
       endTime?: string;
+      meetingOffsetMinutes?: number | null;
       location?: string;
       result?: string;
       selectedPlayerIds?: unknown;
@@ -54,6 +57,7 @@ export interface PlateauGateway {
       date?: string | null;
       startTime?: string | null;
       endTime?: string | null;
+      meetingOffsetMinutes?: number | null;
       location?: string | null;
       description?: string | null;
       result?: string | null;
@@ -146,6 +150,7 @@ export function createCreatePlateauHandler(
     const location = typeof body?.location === "string" ? body.location : undefined;
     const startTime = typeof body?.startTime === "string" ? body.startTime : undefined;
     const endTime = typeof body?.endTime === "string" ? body.endTime : undefined;
+    const meetingOffsetMinutes = typeof body?.meetingOffsetMinutes === "number" ? body.meetingOffsetMinutes : undefined;
     if (name === null || dateLabel === null) {
       return Response.json({ error: "Nom et date sont requis." }, { status: 400 });
     }
@@ -157,6 +162,7 @@ export function createCreatePlateauHandler(
         date,
         startTime,
         endTime,
+        meetingOffsetMinutes,
         location,
         result,
         selectedPlayerIds: body?.selectedPlayerIds,
@@ -188,6 +194,8 @@ export function createUpdatePlateauDetailsHandler(
     const date = body?.date === undefined ? undefined : isNullableString(body.date) ? body.date : null;
     const startTime = body?.startTime === undefined ? undefined : isNullableString(body.startTime) ? body.startTime : null;
     const endTime = body?.endTime === undefined ? undefined : isNullableString(body.endTime) ? body.endTime : null;
+    const meetingOffsetMinutes =
+      body?.meetingOffsetMinutes === undefined ? undefined : typeof body.meetingOffsetMinutes === "number" ? body.meetingOffsetMinutes : null;
     const location = body?.location === undefined ? undefined : isNullableString(body.location) ? body.location : null;
     const description = body?.description === undefined ? undefined : isNullableString(body.description) ? body.description : null;
     const result = body?.result === undefined ? undefined : isNullableString(body.result) ? body.result : null;
@@ -197,6 +205,7 @@ export function createUpdatePlateauDetailsHandler(
           date,
           startTime,
           endTime,
+          meetingOffsetMinutes,
           location,
           description,
           result,
@@ -261,6 +270,7 @@ export async function createPlateauGateway(): Promise<{ gateway: PlateauGateway;
       date: plateau.date ? plateau.date.toISOString() : null,
       startTime: plateau.startTime,
       endTime: plateau.endTime,
+      meetingOffsetMinutes: plateau.meetingOffsetMinutes,
       location: plateau.location,
       description: plateau.description,
       result: plateau.result,

@@ -10,6 +10,7 @@ import { ConcernedPlayersPicker, type ConcernedPlayer } from "../concerned-playe
 import { ConvocationSummary } from "../convocation-summary";
 import { CalendarIcon, PinIcon } from "../icons";
 import { PlaceInput } from "../place-input";
+import { MeetingOffsetSelect } from "../meeting-offset-select";
 import { CalendarImport } from "./calendar-import";
 import { CompetitionsPanel } from "./competitions-panel";
 import { sharedGet } from "../shared-get";
@@ -107,6 +108,8 @@ export function MatchListView() {
   const [dateInput, setDateInput] = useState("");
   // Heure de fin ("HH:MM", valeur brute d'un <input type="time">), exigée à la création.
   const [endTime, setEndTime] = useState("");
+  // Rendez-vous des joueurs, en minutes avant le coup d'envoi (`null` = aucun).
+  const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
   const [venue, setVenue] = useState<MatchVenue>("home");
   const [location, setLocation] = useState("");
   const [gameFormat, setGameFormat] = useState<GameFormat>(8);
@@ -193,6 +196,7 @@ export function MatchListView() {
           dateLabel: date ? frenchDateLabel(date) : dateInput,
           date: date ? date.toISOString() : null,
           endTime,
+          ...(meetingOffsetMinutes ? { meetingOffsetMinutes } : {}),
           venue,
           ...(location.trim() ? { location: location.trim() } : {}),
           gameFormat,
@@ -281,6 +285,10 @@ export function MatchListView() {
                 <label>
                   Heure de fin
                   <input onChange={(event) => setEndTime(event.target.value)} required type="time" value={endTime} />
+                </label>
+                <label>
+                  Rendez-vous des joueurs
+                  <MeetingOffsetSelect onChange={setMeetingOffsetMinutes} value={meetingOffsetMinutes} />
                 </label>
                 <fieldset>
                   <legend>Lieu</legend>

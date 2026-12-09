@@ -14,6 +14,7 @@ import { CalendarIcon, PinIcon } from "../components/icons";
 import { DateTimeField, TimeField, timeOfDayFromDate } from "../components/date-time-field";
 import { withTimes } from "../lib/competitions";
 import { PlaceInput } from "../components/place-input";
+import { MeetingOffsetPicker } from "../components/meeting-offset-picker";
 import { useAuth, type MobileMatch } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
 
@@ -46,6 +47,8 @@ export default function MatchListScreen() {
   const [date, setDate] = useState<Date | null>(null);
   // Heure de fin ("HH:MM"), exigée à la création ; le début est le coup d'envoi porté par `date`.
   const [endTime, setEndTime] = useState<string | null>(null);
+  // Rendez-vous des joueurs, en minutes avant le coup d'envoi (`null` = aucun).
+  const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
   const [venue, setVenue] = useState<MatchVenue>("home");
   const [location, setLocation] = useState("");
   // `null` tant que le coach n'a pas explicitement choisi un format : dérivé du format de
@@ -102,6 +105,7 @@ export default function MatchListScreen() {
       dateLabel: date ? date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "",
       date: date ? date.toISOString() : null,
       ...(endTime ? { endTime } : {}),
+      ...(meetingOffsetMinutes ? { meetingOffsetMinutes } : {}),
       venue,
       gameFormat,
       formationId,
@@ -167,6 +171,8 @@ export default function MatchListScreen() {
             <DateTimeField label="Date et heure du match" onChange={setDate} value={date} />
             <Text style={styles.label}>Heure de fin</Text>
             <TimeField label="Heure de fin du match" onChange={setEndTime} value={endTime} />
+            <Text style={styles.label}>Rendez-vous des joueurs</Text>
+            <MeetingOffsetPicker onChange={setMeetingOffsetMinutes} value={meetingOffsetMinutes} />
 
             <Text style={styles.label}>Lieu</Text>
             <View style={styles.choiceRow}>

@@ -20,6 +20,7 @@ const summary: PlateauSummary = {
   date: null,
   startTime: null,
   endTime: null,
+  meetingOffsetMinutes: null,
   location: null,
   description: null,
   result: null,
@@ -136,8 +137,8 @@ describe("createUpdatePlateauDetailsHandler", () => {
       },
       () => undefined,
     );
-    await create(request("POST", { name: "Nom", dateLabel: "12 avril", startTime: "09:00", endTime: "17:30" }));
-    expect(created).toEqual([expect.objectContaining({ startTime: "09:00", endTime: "17:30" })]);
+    await create(request("POST", { name: "Nom", dateLabel: "12 avril", startTime: "09:00", endTime: "17:30", meetingOffsetMinutes: 60 }));
+    expect(created).toEqual([expect.objectContaining({ startTime: "09:00", endTime: "17:30", meetingOffsetMinutes: 60 })]);
 
     const updated: unknown[] = [];
     const update = createUpdatePlateauDetailsHandler(

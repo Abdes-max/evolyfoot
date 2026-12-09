@@ -1,4 +1,12 @@
-import { attendanceStatusOf, isConcerned, playerCompetitionGames, playerMatchGames, playerSeasonTotals, summarizeAttendance } from "@evolyfoot/domain";
+import {
+  attendanceStatusOf,
+  isConcerned,
+  playerCompetitionGames,
+  playerMatchGames,
+  playerSeasonTotals,
+  summarizeAttendance,
+  timeBefore,
+} from "@evolyfoot/domain";
 import type {
   AttendanceEntry,
   AttendanceStatus,
@@ -95,6 +103,8 @@ export interface PlayerDashboardCompetition {
   // Heures de début et de fin ("09:00", "17:30"), `null` pour une fiche plus ancienne.
   startTime: string | null;
   endTime: string | null;
+  // Heure du rendez-vous ("08:00"), calculée avant le début ; `null` sans rendez-vous.
+  meetingTime: string | null;
   location: string | null;
   description: string | null;
   convoked: boolean;
@@ -205,6 +215,7 @@ export class PlayerDashboardService {
         date: competition.date,
         startTime: competition.startTime,
         endTime: competition.endTime,
+        meetingTime: timeBefore(competition.startTime, competition.meetingOffsetMinutes),
         location: competition.location,
         description: competition.description,
         convoked: competition.convokedAt !== null,

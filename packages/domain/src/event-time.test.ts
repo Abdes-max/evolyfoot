@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventTimeRangeLabel, normalizeTimeOfDay, validateEventTimes } from "./event-time";
+import { eventTimeRangeLabel, meetingOffsetLabel, normalizeTimeOfDay, timeBefore, validateEventTimes } from "./event-time";
 
 describe("normalizeTimeOfDay", () => {
   it("accepte une heure valide, complétée à deux chiffres", () => {
@@ -42,5 +42,21 @@ describe("eventTimeRangeLabel", () => {
     expect(eventTimeRangeLabel("14:00", null)).toBe("dès 14:00");
     expect(eventTimeRangeLabel(null, "17:30")).toBe("jusqu’à 17:30");
     expect(eventTimeRangeLabel(null, null)).toBeNull();
+  });
+});
+
+describe("rendez-vous avant le début", () => {
+  it("calcule l'heure du rendez-vous", () => {
+    expect(timeBefore("09:00", 60)).toBe("08:00");
+    expect(timeBefore("14:15", 45)).toBe("13:30");
+    expect(timeBefore("00:30", 60)).toBeNull();
+    expect(timeBefore(null, 30)).toBeNull();
+    expect(timeBefore("09:00", null)).toBeNull();
+  });
+
+  it("libelle la durée", () => {
+    expect(meetingOffsetLabel(15)).toBe("15 min");
+    expect(meetingOffsetLabel(60)).toBe("1 h");
+    expect(meetingOffsetLabel(90)).toBe("1 h 30");
   });
 });

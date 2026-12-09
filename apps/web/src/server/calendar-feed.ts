@@ -101,7 +101,8 @@ export async function fetchCalendarFeed(educatorId: string, feedUrl: string): Pr
         content += chunk.slice(0, maxFeedChars - content.length);
         if (content.length >= maxFeedChars) break;
       }
-      return parseCalendarFile(content);
+      // Heures sans fuseau : celles du club, pas celles du serveur (en UTC).
+      return parseCalendarFile(content, { timeZone: "Europe/Paris" });
     }
   } catch {
     // Un flux indisponible ne doit pas empêcher l'affichage des matchs.

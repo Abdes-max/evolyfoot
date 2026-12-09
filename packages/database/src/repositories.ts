@@ -624,6 +624,7 @@ export interface CompetitionCreate {
   date?: Date | null;
   startTime?: string | null;
   endTime?: string | null;
+  meetingOffsetMinutes?: number | null;
   location?: string;
   result?: string;
   selectedPlayerIds?: PlayerSelection;
@@ -633,6 +634,7 @@ export interface CompetitionUpdate {
   date?: Date | null;
   startTime?: string | null;
   endTime?: string | null;
+  meetingOffsetMinutes?: number | null;
   location?: string | null;
   description?: string | null;
   result?: string | null;
@@ -658,6 +660,8 @@ export interface PersistedTournament {
   // Heures de début et de fin ("09:00", heure du club) -- `null` pour une fiche plus ancienne.
   startTime: string | null;
   endTime: string | null;
+  // Rendez-vous des joueurs, en minutes avant `startTime` -- `null` sans rendez-vous.
+  meetingOffsetMinutes: number | null;
   location: string | null;
   description: string | null;
   result: string | null;
@@ -698,6 +702,8 @@ export interface PersistedPlateau {
   // Heures de début et de fin ("09:00", heure du club) -- `null` pour une fiche plus ancienne.
   startTime: string | null;
   endTime: string | null;
+  // Rendez-vous des joueurs, en minutes avant `startTime` -- `null` sans rendez-vous.
+  meetingOffsetMinutes: number | null;
   location: string | null;
   description: string | null;
   result: string | null;
