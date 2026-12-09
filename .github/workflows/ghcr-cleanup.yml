@@ -1,0 +1,47 @@
+name: Nettoyage GHCR
+
+# Chaque déploiement publie sur GHCR une image web et une image migrate étiquetées par commit
+# (voir cd.yml), et le registre ne les supprime jamais. Après chaque déploiement réussi, ce workflow
+# ne garde que les 10 dernières versions de chacune (plus `latest`), de quoi revenir en arrière sur
+# les derniers déploiements. Le disque du VPS est nettoyé à part, par cd.yml lui-même.
+#
+# Workflow séparé de cd.yml : le modifier ne redéploie pas la prod, et un échec du nettoyage ne
+# marque pas le déploiement en échec. Lancement manuel possible, à blanc par défaut (dry_run).
+on:
+  workflow_run:
+    workflows: [CD]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "À blanc : lister ce qui serait supprimé sans rien supprimer"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ghcr-cleanup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Garder les 10 dernières versions
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    permissions:
+      packages: write
+    steps:
+      # Supprime aussi les manifestes sans étiquette laissés par buildx (attestations, images
+      # remplacées), sans casser ceux qui appartiennent à une version gardée.
+      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          token: ${{ github.token }}
+          owner: ${{ github.repository_owner }}
+          packages: evolyfoot-web,evolyfoot-migrate
+          keep-n-tagged: 10
+          exclude-tags: latest
+          delete-untagged: true
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
