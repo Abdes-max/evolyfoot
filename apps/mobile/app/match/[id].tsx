@@ -28,6 +28,7 @@ import { PlayerPicker } from "../../components/player-picker";
 import { PlaceInput } from "../../components/place-input";
 import { TimeField } from "../../components/date-time-field";
 import { MeetingOffsetPicker } from "../../components/meeting-offset-picker";
+import { MatchConvocationPlanning } from "../../components/match-convocation-planning";
 import { withTimes } from "../../lib/competitions";
 import { useAuth, type MobileMatch } from "../../lib/auth-context";
 import { selectionSummary } from "../../lib/selection-summary";
@@ -85,7 +86,17 @@ export default function MatchDetailScreen() {
   // Relit le match après l'envoi d'une convocation : date d'envoi et réponses.
   async function refreshMatch() {
     const result = await getMatch(id);
-    if (result.ok) setMatch((current) => (current ? { ...current, convokedAt: result.match.convokedAt, attendance: result.match.attendance } : result.match));
+    if (result.ok)
+      setMatch((current) =>
+        current
+          ? {
+              ...current,
+              convokedAt: result.match.convokedAt,
+              convocationScheduledAt: result.match.convocationScheduledAt,
+              attendance: result.match.attendance,
+            }
+          : result.match,
+      );
   }
 
   // Même route que la fiche match du web (lieu seul : les autres détails restent inchangés).
@@ -369,11 +380,22 @@ export default function MatchDetailScreen() {
               }}
               onSent={refreshMatch}
               roster={roster}
-              scheduledText="Les joueurs concernés voient le match sans pouvoir répondre tant que la convocation n’est pas envoyée."
+              scheduledText={
+                match.visibleBeforeConvocation
+                  ? "Les joueurs concernés voient le match sans pouvoir répondre tant que la convocation n’est pas envoyée."
+                  : "Les joueurs ne voient pas encore le match : il apparaîtra à l’envoi de la convocation."
+              }
               selectedPlayerIds={match.selectedPlayerIds}
               validateUrl={readOnly ? `/api/matches/${encodeURIComponent(match.id)}/attendance` : undefined}
             />
           )}
+          {!cancelled && !locked && !match.convokedAt ? (
+            <MatchConvocationPlanning
+              matchId={match.id}
+              onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
+              value={{ visibleBeforeConvocation: match.visibleBeforeConvocation === true, convocationScheduledAt: match.convocationScheduledAt ?? null }}
+            />
+          ) : null}
           {!readOnly ? (
             <CancelEventPanel
               cancellationNote={match.cancellationNote}

@@ -40,6 +40,9 @@ export class PlayerRsvpService {
     if (match.status !== "scheduled") {
       throw new ValidationError("Ce match a déjà eu lieu, la convocation n’est plus modifiable.");
     }
+    if (match.convokedAt === null) {
+      throw new ValidationError("La convocation de ce match n’est pas encore envoyée.");
+    }
 
     // Le motif détaillé n'a de sens que pour une absence -- un commentaire laissé puis un
     // changement d'avis vers "Présent" ne doit pas laisser une justification obsolète affichée.

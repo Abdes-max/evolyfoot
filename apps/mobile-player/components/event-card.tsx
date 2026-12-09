@@ -21,7 +21,18 @@ export function EventCard({ event, children }: { event: AgendaEvent; children?: 
         </View>
         <View style={{ flex: 1 }}>
           {/* Le titre d'un entraînement est déjà « Entraînement » : pas de surtitre en double. */}
-          {event.kind === "training" ? null : <Text style={styles.kind}>{kindLabels[event.kind]}</Text>}
+          {event.kind === "training" ? null : (
+            <View style={styles.kindRow}>
+              <Text style={styles.kind}>{kindLabels[event.kind]}</Text>
+              {event.venue ? (
+                <View style={[styles.venue, event.venue === "home" ? styles.venueHome : styles.venueAway]}>
+                  <Text style={[styles.venueText, event.venue === "home" ? styles.venueTextHome : styles.venueTextAway]}>
+                    {event.venue === "home" ? "Domicile" : "Extérieur"}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          )}
           {event.cancelled ? <Text style={styles.cancelled}>ANNULÉ</Text> : null}
           <Text style={[styles.title, event.cancelled && styles.titleCancelled]}>{event.title}</Text>
           {event.cancelled && event.cancellationNote ? <Text style={styles.cancelNote}>{event.cancellationNote}</Text> : null}
@@ -55,7 +66,14 @@ const styles = themedStyles(() =>
     dateBlock: { width: 52, alignItems: "center", paddingTop: 2 },
     dateMonth: { color: colors.muted, fontSize: 12, fontWeight: "800", letterSpacing: 0.5 },
     dateDay: { color: colors.ink, fontSize: 28, fontWeight: "900", lineHeight: 32 },
+    kindRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
     kind: { color: colors.lime, fontSize: 12, fontWeight: "900" },
+    venue: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radii.pill, borderWidth: 1 },
+    venueHome: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+    venueAway: { borderColor: colors.orange, backgroundColor: "transparent" },
+    venueText: { fontSize: 12, fontWeight: "800" },
+    venueTextHome: { color: colors.primary },
+    venueTextAway: { color: colors.orange },
     title: { color: colors.ink, fontSize: 17, fontWeight: "800", marginTop: 3 },
     titleCancelled: { textDecorationLine: "line-through", color: colors.muted },
     cancelled: { color: colors.danger, fontSize: 12, fontWeight: "900" },

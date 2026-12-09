@@ -80,6 +80,8 @@ type CalendarItem =
       location: string | null;
       venue: "home" | "away";
       myStatus: AttendanceStatus | null;
+      // Rendu visible par le coach avant la convocation : pas encore de réponse possible.
+      scheduled: boolean;
       cancelled: boolean;
       cancellationNote: string | null;
     }
@@ -160,24 +162,23 @@ export function PlayerCalendarView() {
           cancelled: session.cancelled === true,
           cancellationNote: session.cancellationNote ?? null,
         })),
-        // Ne pas être convoqué à un match à venir n'est pas une "convocation" -- ces matchs n'ont
-        // rien à faire dans cette liste (voir demande utilisateur).
-        ...dashboard.upcomingMatches
-          .filter((match) => match.convoked)
-          .map((match): CalendarItem => ({
-            kind: "match",
-            id: match.id,
-            date: match.date ? new Date(match.date) : null,
-            title: match.opponent,
-            // Jour, coup d'envoi et fin ; le rendez-vous est affiché à part.
-            dateLabel: withTimes(match.dateLabel, match.kickoffTime, match.endTime),
-            meetingTime: match.meetingTime,
-            location: match.location,
-            venue: match.venue,
-            myStatus: match.myStatus,
-            cancelled: match.cancelled === true,
-            cancellationNote: match.cancellationNote ?? null,
-          })),
+        // Le serveur ne renvoie un match pas encore convoqué que si le coach l'a rendu visible : il
+        // s'affiche alors « Programmé », sans réponse possible.
+        ...dashboard.upcomingMatches.map((match): CalendarItem => ({
+          kind: "match",
+          id: match.id,
+          date: match.date ? new Date(match.date) : null,
+          title: match.opponent,
+          // Jour, coup d'envoi et fin ; le rendez-vous est affiché à part.
+          dateLabel: withTimes(match.dateLabel, match.kickoffTime, match.endTime),
+          meetingTime: match.meetingTime,
+          location: match.location,
+          venue: match.venue,
+          myStatus: match.myStatus,
+          scheduled: !match.convoked,
+          cancelled: match.cancelled === true,
+          cancellationNote: match.cancellationNote ?? null,
+        })),
         ...dashboard.competitions.map((competition): CalendarItem => ({
           kind: "competition",
           id: competition.id,
@@ -266,7 +267,7 @@ export function PlayerCalendarView() {
                                 <ResponseBadge
                                   byDefault={item.kind === "seance" && item.byDefault}
                                   cancelled={item.cancelled}
-                                  scheduled={item.kind === "seance" && item.scheduled}
+                                  scheduled={(item.kind === "seance" || item.kind === "match") && item.scheduled}
                                   status={item.myStatus}
                                 />
                                 {item.cancelled && item.cancellationNote ? <span>{item.cancellationNote}</span> : null}

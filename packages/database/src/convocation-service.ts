@@ -145,13 +145,32 @@ export class ConvocationService {
     await Promise.all(
       convoked.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),
     );
-    await this.matchRepository.update(matchId, educatorId, { convokedAt: this.now() });
+    // Partie (à la main ou par le planificateur) : plus de planification en attente.
+    await this.matchRepository.update(matchId, educatorId, { convokedAt: this.now(), convocationScheduledAt: null });
     return {
       sentCount: convoked.length,
       subject: `Convocation : match contre ${match.opponent}`,
       text,
       recipients: await convocationRecipients(this.educatorRepository, convoked),
     };
+  }
+
+  // Convocations de match planifiées arrivées à échéance (voir MatchService.updateDetails). Un envoi
+  // impossible (plus de joueur concerné, par exemple) retire la planification plutôt que d'être
+  // retenté à chaque passage.
+  async sendDueMatchConvocations(
+    log: (error: unknown) => void = () => undefined,
+  ): Promise<Array<{ educatorId: string; matchId: string; outcome: ConvocationResult }>> {
+    const sent: Array<{ educatorId: string; matchId: string; outcome: ConvocationResult }> = [];
+    for (const due of await this.matchRepository.listDueConvocations(this.now())) {
+      try {
+        sent.push({ educatorId: due.educatorId, matchId: due.id, outcome: await this.sendForMatch(due.educatorId, due.id) });
+      } catch (error) {
+        log(error);
+        await this.matchRepository.update(due.id, due.educatorId, { convocationScheduledAt: null }).catch(log);
+      }
+    }
+    return sent;
   }
 
   async sendForTrainingSession(educatorId: string, sessionId: string): Promise<ConvocationResult> {

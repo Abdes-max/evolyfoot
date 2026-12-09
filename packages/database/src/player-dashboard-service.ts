@@ -246,13 +246,16 @@ export class PlayerDashboardService {
         location: match.location,
         description: match.description,
         venue: match.venue,
-        convoked: true,
+        convoked: match.convokedAt !== null,
         cancelled: Boolean(match.cancelledAt),
         cancellationNote: match.cancellationNote ?? null,
         myStatus: myEntry ? attendanceStatusOf(myEntry) : null,
       };
     };
-    const upcomingMatches = matches.filter((match) => match.status === "scheduled").map(toDashboardMatch);
+    // Avant la convocation, un match à venir n'apparaît que si le coach l'a rendu visible.
+    const upcomingMatches = matches
+      .filter((match) => match.status === "scheduled" && (match.convokedAt !== null || match.visibleBeforeConvocation))
+      .map(toDashboardMatch);
     const pastMatches = matches.filter((match) => match.status === "played").map(toDashboardMatch);
 
     return {

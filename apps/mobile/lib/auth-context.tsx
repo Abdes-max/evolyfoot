@@ -58,6 +58,9 @@ export interface MobileMatch {
   selectedPlayerIds?: readonly string[] | null;
   // Dernier envoi de la convocation (ISO), null tant qu'elle n'est pas partie.
   convokedAt?: string | null;
+  // Visible des joueurs avant la convocation, et envoi planifié de la convocation (ISO).
+  visibleBeforeConvocation?: boolean;
+  convocationScheduledAt?: string | null;
   // Annulé par le coach (ISO) et la raison communiquée aux joueurs.
   cancelledAt?: string | null;
   cancellationNote?: string | null;

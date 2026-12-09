@@ -114,9 +114,13 @@ describe("joueurs concernés", () => {
     });
     expect(match.selectedPlayerIds).toEqual([kylian.player.id]);
 
-    expect((await dashboard.get(kylian.account.id)).upcomingMatches.map((item) => item.id)).toEqual([match.id]);
+    // Pas encore convoqué : masqué par défaut, visible « programmé » si le coach le choisit.
+    expect((await dashboard.get(kylian.account.id)).upcomingMatches).toEqual([]);
+    await matchService.updateDetails(coach.id, match.id, { visibleBeforeConvocation: true });
+    expect((await dashboard.get(kylian.account.id)).upcomingMatches).toMatchObject([{ id: match.id, convoked: false }]);
     expect((await dashboard.get(nael.account.id)).upcomingMatches).toEqual([]);
     expect((await convocationService.sendForMatch(coach.id, match.id)).sentCount).toBe(1);
+    expect((await dashboard.get(kylian.account.id)).upcomingMatches).toMatchObject([{ id: match.id, convoked: true }]);
     await expect(rsvp.respondToMatch(nael.account.id, match.id, "present")).rejects.toBeInstanceOf(EducatorNotFoundError);
     await rsvp.respondToMatch(kylian.account.id, match.id, "present");
 
@@ -124,6 +128,37 @@ describe("joueurs concernés", () => {
     const updated = await matchService.updateDetails(coach.id, match.id, { selectedPlayerIds: [kylian.player.id, nael.player.id] });
     expect(updated.selectedPlayerIds).toBeNull();
     await expect(matchService.updateDetails(coach.id, match.id, { selectedPlayerIds: [] })).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("envoie à l'heure prévue une convocation de match planifiée", async () => {
+    const { coach } = await setup("planifie");
+    const inTwoDays = new Date(Date.now() + 2 * 24 * 3600 * 1000);
+    const match = await matchService.create(coach.id, { opponent: "FC Rivière", dateLabel: "Samedi", date: inTwoDays, venue: "home", gameFormat: 8 });
+
+    await expect(matchService.updateDetails(coach.id, match.id, { convocationScheduledAt: new Date(Date.now() - 60_000) })).rejects.toThrow(/à venir/);
+    await expect(matchService.updateDetails(coach.id, match.id, { convocationScheduledAt: new Date(inTwoDays.getTime() + 60_000) })).rejects.toThrow(
+      /avant le match/,
+    );
+    const planned = new Date(Date.now() + 3600 * 1000);
+    expect((await matchService.updateDetails(coach.id, match.id, { convocationScheduledAt: planned })).convocationScheduledAt).toEqual(planned);
+
+    // Pas encore l'heure : rien ne part.
+    expect((await convocationService.sendDueMatchConvocations()).filter((item) => item.matchId === match.id)).toEqual([]);
+    const later = new ConvocationService(
+      educatorRepository,
+      playerRepository,
+      matchRepository,
+      trainingSessionRepository,
+      messageRepository,
+      convocationRepository,
+      () => new Date(planned.getTime() + 60_000),
+    );
+    const sent = (await later.sendDueMatchConvocations()).filter((item) => item.matchId === match.id);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.outcome.sentCount).toBe(2);
+    const reloaded = await matchRepository.findById(match.id, coach.id);
+    expect(reloaded).toMatchObject({ convocationScheduledAt: null });
+    expect(reloaded!.convokedAt).toBeInstanceOf(Date);
   });
 
   it("limite les entraînements aux joueurs choisis dans le réglage de l'équipe", async () => {

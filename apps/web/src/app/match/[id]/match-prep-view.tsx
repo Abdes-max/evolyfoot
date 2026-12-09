@@ -30,6 +30,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CancelEventPanel, CancelledBanner } from "../../cancel-event-panel";
 import { CollapsibleSection } from "../../collapsible-section";
 import { ConvocationActions } from "../../convocation-actions";
+import { MatchConvocationPlanning } from "./match-convocation-planning";
 import { selectionSummary } from "../../selection-summary";
 import { parseDatetimeInputValue, toDatetimeInputValue, withTimes } from "../../date-format";
 import { initials, MatchPitch } from "../match-pitch";
@@ -70,6 +71,9 @@ interface MatchRecord {
   goalsAgainst?: number | null;
   playerStats?: MatchPlayerStat[];
   convokedAt?: string | null;
+  // Visible des joueurs avant la convocation, et envoi planifié (ISO).
+  visibleBeforeConvocation?: boolean;
+  convocationScheduledAt?: string | null;
   // Annulé par le coach (ISO) et la raison communiquée aux joueurs.
   cancelledAt?: string | null;
   cancellationNote?: string | null;
@@ -374,7 +378,12 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
   async function refreshMatch() {
     const response = await fetch(`/api/matches/${matchId}`).catch(() => null);
     const body = response?.ok ? await response.json().catch(() => null) : null;
-    if (body?.match) setMatch((current) => (current ? { ...current, convokedAt: body.match.convokedAt, attendance: body.match.attendance } : body.match));
+    if (body?.match)
+      setMatch((current) =>
+        current
+          ? { ...current, convokedAt: body.match.convokedAt, convocationScheduledAt: body.match.convocationScheduledAt, attendance: body.match.attendance }
+          : body.match,
+      );
   }
 
   // Lieu seul, comme dans l'app Coach : les autres détails restent inchangés.
@@ -626,9 +635,20 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
               }}
               onSent={refreshMatch}
               roster={roster}
-              scheduledText="Les joueurs concernés voient le match sans pouvoir répondre tant que la convocation n’est pas envoyée."
+              scheduledText={
+                match.visibleBeforeConvocation
+                  ? "Les joueurs concernés voient le match sans pouvoir répondre tant que la convocation n’est pas envoyée."
+                  : "Les joueurs ne voient pas encore le match : il apparaîtra à l’envoi de la convocation."
+              }
               selectedPlayerIds={match.selectedPlayerIds}
               validateUrl={readOnly ? `/api/matches/${matchId}/attendance` : undefined}
+            />
+          )}
+          {!cancelled && !locked && !match.convokedAt && (
+            <MatchConvocationPlanning
+              matchId={matchId}
+              onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
+              value={{ visibleBeforeConvocation: match.visibleBeforeConvocation === true, convocationScheduledAt: match.convocationScheduledAt ?? null }}
             />
           )}
           {!readOnly && (

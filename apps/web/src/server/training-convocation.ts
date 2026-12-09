@@ -125,3 +125,41 @@ export async function sendDueTrainingConvocations(now: Date = new Date()): Promi
     await database.disconnect();
   }
 }
+
+// Passage du planificateur : convocations de match planifiées par le coach et arrivées à échéance
+// (voir MatchService.updateDetails), envoyées comme un envoi manuel, messagerie puis e-mail.
+export async function sendDueMatchConvocations(): Promise<number> {
+  const {
+    sharedDatabaseClient,
+    ConvocationService,
+    NotifyingMessageRepository,
+    PrismaEducatorRepository,
+    PrismaMatchRepository,
+    PrismaMessageRepository,
+    PrismaPlayerRepository,
+    PrismaTrainingConvocationRepository,
+    PrismaTrainingSessionRepository,
+  } = await import("@evolyfoot/database");
+  const { notificationServiceFor } = await import("./notifications");
+  const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
+  try {
+    const educators = new PrismaEducatorRepository(database.prisma);
+    const convocation = new ConvocationService(
+      educators,
+      new PrismaPlayerRepository(database.prisma),
+      new PrismaMatchRepository(database.prisma),
+      new PrismaTrainingSessionRepository(database.prisma),
+      new NotifyingMessageRepository(new PrismaMessageRepository(database.prisma), await notificationServiceFor(database), console.error),
+      new PrismaTrainingConvocationRepository(database.prisma),
+    );
+    const sent = await convocation.sendDueMatchConvocations(console.error);
+    const request = new Request(process.env.APP_URL?.trim() || "http://localhost:3000");
+    for (const item of sent) {
+      const coach = await educators.findById(item.educatorId);
+      await notifyByEmail(item.outcome as ConvocationOutcome, coach?.displayName ?? "Ton éducateur", request, convocationMailer).catch(console.error);
+    }
+    return sent.length;
+  } finally {
+    await database.disconnect();
+  }
+}
