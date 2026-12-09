@@ -375,9 +375,13 @@ async function main() {
     });
     for (let attempt = 0; attempt < 24; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 5000));
-      const current = await api(jwt, "GET", `/reviewSubmissions/${pending.id}?fields[reviewSubmissions]=state`);
-      console.log(`  → submission state: ${current.data.attributes.state}`);
-      if (current.data.attributes.state === "COMPLETE") {
+      // Une soumission annulée peut disparaître tout de suite (404) : le retrait est alors fait.
+      const current = await api(jwt, "GET", `/reviewSubmissions/${pending.id}?fields[reviewSubmissions]=state`).catch((error) => {
+        if (String(error?.message ?? error).includes("404")) return null;
+        throw error;
+      });
+      console.log(`  → submission state: ${current?.data.attributes.state ?? "supprimée"}`);
+      if (!current || current.data.attributes.state === "COMPLETE") {
         console.log("✓ Withdrawn from review: rerun with submit enabled to attach a new build.");
         return;
       }
