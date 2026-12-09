@@ -5,6 +5,7 @@ import {
   gameFormats,
   listFormations,
   maxSubstitutes,
+  normalizeTimeOfDay,
   transferLineup,
   validateMatchPlan,
   validateMatchResult,
@@ -13,6 +14,7 @@ import type { AttendanceEntry, CalendarEvent, GameFormat, MatchLineupAssignment,
 import { EducatorNotFoundError, MatchNotFoundError, ValidationError } from "./errors";
 import { readPlayerSelection } from "./player-selection";
 import { correctAttendance } from "./attendance-correction";
+import { matchKickoffTime } from "./match-time";
 import type { EducatorRepository, MatchRepository, PersistedMatch, PlayerRepository } from "./repositories";
 
 // Même format que frenchDateLabel (apps/web/src/app/date-format.ts), dupliqué ici plutôt que
@@ -47,6 +49,24 @@ function normalizeOptionalText(value: string | null | undefined): string | null 
 // entier positif ou nul, sinon `null` (non renseigné).
 function normalizeMeetingOffset(value: number | null | undefined): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+// Heure de fin ("17:30", heure du club, voir event-time.ts côté domaine) : facultative côté serveur
+// (une version d'appli antérieure ne l'envoie pas), exigée par les formulaires de création. Doit
+// suivre le coup d'envoi quand le match en a un.
+function normalizeEndTime(endTime: string | null | undefined, date: Date | null): string | null {
+  if (endTime === null || endTime === undefined || !endTime.trim()) {
+    return null;
+  }
+  const normalized = normalizeTimeOfDay(endTime);
+  if (normalized === null) {
+    throw new ValidationError("Heure de fin invalide.");
+  }
+  const kickoff = matchKickoffTime(date);
+  if (kickoff !== null && normalized <= kickoff) {
+    throw new ValidationError("L’heure de fin doit suivre le coup d’envoi.");
+  }
+  return normalized;
 }
 
 function normalizeDateLabel(dateLabel: string): string {
@@ -127,6 +147,20 @@ function validateLineupAgainstFormation(gameFormat: GameFormat, formationId: str
   }
 }
 
+// Heure de fin d'un match issu d'un flux abonné : celle de l'événement (DTEND), si elle suit le
+// coup d'envoi le même jour -- sinon aucune, plutôt qu'une heure incohérente.
+function feedEndTime(event: CalendarEvent): string | null {
+  if (!event.date || !event.endDate || event.endDate.getTime() <= event.date.getTime()) {
+    return null;
+  }
+  if (event.endDate.getTime() - event.date.getTime() >= 24 * 60 * 60 * 1000) {
+    return null;
+  }
+  const endTime = matchKickoffTime(event.endDate);
+  const kickoff = matchKickoffTime(event.date);
+  return endTime && kickoff && endTime > kickoff ? endTime : null;
+}
+
 export class MatchService {
   constructor(
     private readonly educatorRepository: EducatorRepository,
@@ -161,12 +195,14 @@ export class MatchService {
       formationId?: string;
       meetingOffsetMinutes?: number | null;
       meetingTime?: string;
+      endTime?: string | null;
       location?: string;
       description?: string;
       selectedPlayerIds?: unknown;
     },
   ): Promise<PersistedMatch> {
     const opponent = normalizeOpponent(input.opponent);
+    const endTime = normalizeEndTime(input.endTime, input.date ?? null);
     const dateLabel = normalizeDateLabel(input.dateLabel);
     const gameFormat = normalizeGameFormat(input.gameFormat);
     const formationId = normalizeFormationId(gameFormat, input.formationId);
@@ -183,6 +219,7 @@ export class MatchService {
       gameFormat,
       formationId,
       meetingTime: normalizeOptionalText(input.meetingTime),
+      endTime,
       location: normalizeOptionalText(input.location),
       description: normalizeOptionalText(input.description),
       ...(selectedPlayerIds !== undefined ? { selectedPlayerIds } : {}),
@@ -232,6 +269,7 @@ export class MatchService {
           gameFormat,
           formationId,
           location: event.location,
+          endTime: feedEndTime(event),
         });
       } catch {
         // Best-effort : un événement en échec ne doit pas bloquer la resynchronisation des autres.
@@ -250,6 +288,7 @@ export class MatchService {
       date?: Date | null;
       meetingOffsetMinutes?: number | null;
       meetingTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       opponentFormationId?: string | null;
@@ -263,9 +302,16 @@ export class MatchService {
     if (match.fromFeed) {
       const dateChanged = input.date !== undefined && (input.date?.getTime() ?? null) !== (match.date?.getTime() ?? null);
       const locationChanged = input.location !== undefined && normalizeOptionalText(input.location) !== match.location;
-      if (dateChanged || locationChanged) {
-        throw new ValidationError("Cet événement provient du calendrier abonné : la date et le lieu ne sont pas modifiables.");
+      const endTimeChanged = input.endTime !== undefined && normalizeEndTime(input.endTime, match.date) !== match.endTime;
+      if (dateChanged || locationChanged || endTimeChanged) {
+        throw new ValidationError("Cet événement provient du calendrier abonné : les horaires et le lieu ne sont pas modifiables.");
       }
+    }
+    // Contrôlée contre le coup d'envoi après modification (nouvelle date ou date actuelle).
+    const nextDate = input.date !== undefined ? input.date : match.date;
+    const endTime = input.endTime !== undefined ? normalizeEndTime(input.endTime, nextDate) : undefined;
+    if (input.endTime === undefined && input.date !== undefined && match.endTime !== null) {
+      normalizeEndTime(match.endTime, nextDate);
     }
     if (input.opponentFormationId && !listFormations(match.gameFormat).some((formation) => formation.id === input.opponentFormationId)) {
       throw new ValidationError("Ce système n’existe pas pour ce format de jeu.");
@@ -277,6 +323,7 @@ export class MatchService {
       ...(input.date !== undefined ? { date: input.date } : {}),
       ...(input.meetingOffsetMinutes !== undefined ? { meetingOffsetMinutes: normalizeMeetingOffset(input.meetingOffsetMinutes) } : {}),
       ...(input.meetingTime !== undefined ? { meetingTime: normalizeOptionalText(input.meetingTime) } : {}),
+      ...(endTime !== undefined ? { endTime } : {}),
       ...(input.location !== undefined ? { location: normalizeOptionalText(input.location) } : {}),
       ...(input.description !== undefined ? { description: normalizeOptionalText(input.description) } : {}),
     });

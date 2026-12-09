@@ -13,7 +13,9 @@ import { CompetitionLineupEditor } from "../../components/competition-lineup";
 import { ConvocationActions } from "../../components/convocation-actions";
 import { useAuth } from "../../lib/auth-context";
 import { selectionSummary } from "../../lib/selection-summary";
-import { competitionKinds, isCompetitionKind, isPastCompetition, type Competition } from "../../lib/competitions";
+import { competitionKinds, isCompetitionKind, isPastCompetition, withTimes, type Competition } from "../../lib/competitions";
+import { TimeField } from "../../components/date-time-field";
+import { MeetingOffsetPicker } from "../../components/meeting-offset-picker";
 import { birthDateFromIso, birthDateToIso } from "../../lib/player-photo";
 import { themedStyles } from "../../lib/themed-styles";
 
@@ -32,6 +34,9 @@ export default function CompetitionDetailScreen() {
   const [item, setItem] = useState<Competition | null>(null);
   const [loadError, setLoadError] = useState("");
   const [dateInput, setDateInput] = useState("");
+  const [startTime, setStartTime] = useState<string | null>(null);
+  const [endTime, setEndTime] = useState<string | null>(null);
+  const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [result, setResult] = useState("");
@@ -71,6 +76,9 @@ export default function CompetitionDetailScreen() {
       setItem(loaded);
       setSelection(loaded.selectedPlayerIds ?? null);
       setDateInput(birthDateFromIso(loaded.date ? loaded.date.slice(0, 10) : null));
+      setStartTime(loaded.startTime ?? null);
+      setEndTime(loaded.endTime ?? null);
+      setMeetingOffsetMinutes(loaded.meetingOffsetMinutes ?? null);
       setLocation(loaded.location ?? "");
       setDescription(loaded.description ?? "");
       setResult(loaded.result ?? "");
@@ -91,7 +99,7 @@ export default function CompetitionDetailScreen() {
     setFeedback("");
     const response = await apiRequest(`${endpoint}/${id}/details`, {
       method: "PATCH",
-      body: JSON.stringify({ date: date ? `${date}T00:00:00.000Z` : null, location, description, result }),
+      body: JSON.stringify({ date: date ? `${date}T00:00:00.000Z` : null, startTime, endTime, meetingOffsetMinutes, location, description, result }),
     });
     setSaving(false);
     if (!response?.ok) {
@@ -189,7 +197,7 @@ export default function CompetitionDetailScreen() {
           style={styles.step}
         >{`${singular.toUpperCase()}${item.cancelledAt ? "" : item.finishedAt ? " TERMINÉ" : isPastCompetition(item) ? " PASSÉ" : " À VENIR"}`}</Text>
         <Text style={styles.title}>{item.name}</Text>
-        <Text style={styles.body}>{item.dateLabel}</Text>
+        <Text style={styles.body}>{withTimes(item.dateLabel, item.startTime, item.endTime)}</Text>
 
         {item.cancelledAt ? <CancelledBanner note={item.cancellationNote} /> : null}
 
@@ -217,6 +225,12 @@ export default function CompetitionDetailScreen() {
               style={styles.input}
               value={dateInput}
             />
+            <Text style={styles.label}>Début</Text>
+            <TimeField label="Heure de début" onChange={setStartTime} value={startTime} />
+            <Text style={styles.label}>Fin</Text>
+            <TimeField label="Heure de fin" onChange={setEndTime} value={endTime} />
+            <Text style={styles.label}>Rendez-vous des joueurs</Text>
+            <MeetingOffsetPicker onChange={setMeetingOffsetMinutes} value={meetingOffsetMinutes} />
             <Text style={styles.label}>Lieu</Text>
             <PlaceInput onChange={setLocation} value={location} />
             <Text style={styles.label}>Description</Text>

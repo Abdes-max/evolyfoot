@@ -3,6 +3,8 @@ import type { TournamentInput } from "@evolyfoot/domain";
 import { correctAttendance } from "./attendance-correction";
 import { EducatorNotFoundError, TournamentNotFoundError, ValidationError } from "./errors";
 import { readPlayerSelection } from "./player-selection";
+import { readCompetitionTimes } from "./competition-times";
+import type { CompetitionTimesInput } from "./competition-times";
 import type { EducatorRepository, PersistedTournament, PlayerRepository, TournamentRepository } from "./repositories";
 
 // Champ libre facultatif (lieu, description) : même principe que
@@ -33,7 +35,7 @@ export class TournamentService {
 
   async create(
     educatorId: string,
-    input: TournamentInput & { date?: Date | null; location?: string; selectedPlayerIds?: unknown },
+    input: TournamentInput & CompetitionTimesInput & { date?: Date | null; location?: string; selectedPlayerIds?: unknown },
   ): Promise<PersistedTournament> {
     const errors = validateTournament(input);
     if (Object.keys(errors).length > 0) {
@@ -42,6 +44,7 @@ export class TournamentService {
     if (!(await this.educatorRepository.existsById(educatorId))) {
       throw new EducatorNotFoundError();
     }
+    const times = readCompetitionTimes(input);
     const result = input.result?.trim();
     const location = input.location?.trim();
     const selectedPlayerIds = await readPlayerSelection(this.playerRepository, educatorId, input.selectedPlayerIds);
@@ -49,6 +52,9 @@ export class TournamentService {
       name: input.name.trim(),
       dateLabel: input.dateLabel.trim(),
       date: input.date ?? null,
+      startTime: times.startTime ?? null,
+      endTime: times.endTime ?? null,
+      meetingOffsetMinutes: times.meetingOffsetMinutes ?? null,
       ...(location ? { location } : {}),
       ...(result ? { result } : {}),
       ...(selectedPlayerIds !== undefined ? { selectedPlayerIds } : {}),
@@ -60,7 +66,7 @@ export class TournamentService {
   async updateDetails(
     educatorId: string,
     tournamentId: string,
-    input: {
+    input: CompetitionTimesInput & {
       date?: Date | null;
       location?: string | null;
       description?: string | null;
@@ -76,9 +82,11 @@ export class TournamentService {
     if (existing.cancelledAt) {
       throw new ValidationError("Ce tournoi est annulé : rétablis-le d’abord.");
     }
+    const times = readCompetitionTimes(input, existing);
     const selectedPlayerIds = await readPlayerSelection(this.playerRepository, educatorId, input.selectedPlayerIds);
     return this.tournamentRepository.update(tournamentId, educatorId, {
       ...(input.date !== undefined ? { date: input.date } : {}),
+      ...times,
       ...(input.location !== undefined ? { location: normalizeOptionalText(input.location) } : {}),
       ...(input.description !== undefined ? { description: normalizeOptionalText(input.description) } : {}),
       ...(input.result !== undefined ? { result: normalizeOptionalText(input.result) } : {}),

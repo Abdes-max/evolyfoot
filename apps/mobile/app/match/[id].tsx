@@ -26,6 +26,9 @@ import { initials, MatchPitch, pitchStyles } from "../../components/match-pitch"
 import { MatchResultForm } from "../../components/match-result-form";
 import { PlayerPicker } from "../../components/player-picker";
 import { PlaceInput } from "../../components/place-input";
+import { TimeField } from "../../components/date-time-field";
+import { MeetingOffsetPicker } from "../../components/meeting-offset-picker";
+import { withTimes } from "../../lib/competitions";
 import { useAuth, type MobileMatch } from "../../lib/auth-context";
 import { selectionSummary } from "../../lib/selection-summary";
 import { themedStyles } from "../../lib/themed-styles";
@@ -58,6 +61,9 @@ export default function MatchDetailScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const [location, setLocation] = useState("");
   const [locationFeedback, setLocationFeedback] = useState("");
+  const [endTime, setEndTime] = useState<string | null>(null);
+  const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
+  const [endTimeFeedback, setEndTimeFeedback] = useState("");
   const [selection, setSelection] = useState<PlayerSelection>(null);
   const [selectionFeedback, setSelectionFeedback] = useState("");
 
@@ -70,6 +76,8 @@ export default function MatchDetailScreen() {
       }
       setMatch(result.match);
       setLocation(result.match.location ?? "");
+      setEndTime(result.match.endTime ?? null);
+      setMeetingOffsetMinutes(result.match.meetingOffsetMinutes ?? null);
       setSelection(result.match.selectedPlayerIds ?? null);
     })();
   }, [id, getMatch]);
@@ -88,6 +96,25 @@ export default function MatchDetailScreen() {
       body: JSON.stringify({ location: location.trim() || null }),
     });
     setLocationFeedback(response?.ok ? "Lieu enregistré." : "Le lieu n’a pas été enregistré, réessaie.");
+  }
+
+  // Heure de fin et rendez-vous : même route que la fiche match du web (fin contrôlée contre le
+  // coup d'envoi côté serveur). Un match du flux garde son heure de fin.
+  async function saveEndTime() {
+    setEndTimeFeedback("");
+    const response = await apiRequest(`/api/matches/${encodeURIComponent(id)}/details`, {
+      method: "PATCH",
+      body: JSON.stringify(match?.fromFeed ? { meetingOffsetMinutes } : { endTime, meetingOffsetMinutes }),
+    });
+    const body = response?.ok ? await response.json().catch(() => null) : await response?.json().catch(() => null);
+    if (!response?.ok || !body?.match) {
+      setEndTimeFeedback(typeof body?.error === "string" ? body.error : "L’heure de fin n’a pas été enregistrée, réessaie.");
+      return;
+    }
+    setMatch((current) =>
+      current ? { ...current, endTime: body.match.endTime ?? null, meetingOffsetMinutes: body.match.meetingOffsetMinutes ?? null } : current,
+    );
+    setEndTimeFeedback("Horaires enregistrés.");
   }
 
   // Joueurs concernés : même route que la fiche match du web ; seuls eux entrent dans la composition.
@@ -245,7 +272,7 @@ export default function MatchDetailScreen() {
           ) : null}
         </View>
         <Text style={styles.body}>
-          {match.dateLabel} · {venueLabel[match.venue]} · Foot à {match.gameFormat}
+          {withTimes(match.dateLabel, match.kickoffTime, match.endTime)} · {venueLabel[match.venue]} · Foot à {match.gameFormat}
         </Text>
 
         {cancelled ? <CancelledBanner note={match.cancellationNote} /> : null}
@@ -273,6 +300,38 @@ export default function MatchDetailScreen() {
           )}
           {locationFeedback ? <Text style={styles.body}>{locationFeedback}</Text> : null}
         </View>
+
+        {!cancelled && match.status !== "played" ? (
+          <View style={styles.locationBlock}>
+            {match.fromFeed ? null : (
+              <>
+                <Text style={styles.locationLabel}>Heure de fin</Text>
+                <TimeField
+                  label="Heure de fin du match"
+                  onChange={(value) => {
+                    setEndTime(value);
+                    setEndTimeFeedback("");
+                  }}
+                  value={endTime}
+                />
+              </>
+            )}
+            <Text style={styles.locationLabel}>Rendez-vous des joueurs</Text>
+            <MeetingOffsetPicker
+              onChange={(value) => {
+                setMeetingOffsetMinutes(value);
+                setEndTimeFeedback("");
+              }}
+              value={meetingOffsetMinutes}
+            />
+            {endTime !== (match.endTime ?? null) || meetingOffsetMinutes !== (match.meetingOffsetMinutes ?? null) ? (
+              <TouchableOpacity accessibilityRole="button" onPress={saveEndTime} style={styles.locationSave}>
+                <Text style={styles.locationSaveText}>Enregistrer les horaires</Text>
+              </TouchableOpacity>
+            ) : null}
+            {endTimeFeedback ? <Text style={styles.body}>{endTimeFeedback}</Text> : null}
+          </View>
+        ) : null}
 
         {!locked && (
           <View style={styles.concerned}>

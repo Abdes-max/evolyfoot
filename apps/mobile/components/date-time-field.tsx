@@ -5,9 +5,10 @@ import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react
 import { CalendarIcon, ClockIcon } from "./icons";
 import { themedStyles } from "../lib/themed-styles";
 
-type Mode = "date" | "datetime";
+type Mode = "date" | "datetime" | "time";
 
 export function formatDateTime(value: Date, mode: Mode): string {
+  if (mode === "time") return value.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const date = value.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   if (mode === "date") return date;
   return `${date} · ${value.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
@@ -19,8 +20,27 @@ function pad(value: number): string {
 
 // Valeur d’un <input> web (date ou datetime-local) à l’heure locale.
 function webValue(value: Date, mode: Mode): string {
+  if (mode === "time") return `${pad(value.getHours())}:${pad(value.getMinutes())}`;
   const day = `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
   return mode === "date" ? day : `${day}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
+}
+
+// "14:30" ↔ Date (jour du jour, heure locale) : les heures de début et de fin d'un match, tournoi ou
+// plateau sont échangées en "HH:MM" avec le serveur (voir event-time.ts côté domaine).
+export function dateFromTimeOfDay(value: string): Date {
+  const [hours, minutes] = value.split(":").map(Number);
+  const date = new Date();
+  date.setHours(hours ?? 0, minutes ?? 0, 0, 0);
+  return date;
+}
+
+export function timeOfDayFromDate(value: Date): string {
+  return `${pad(value.getHours())}:${pad(value.getMinutes())}`;
+}
+
+// Champ heure seule ("14:30" ou `null`), même pastille que DateTimeField.
+export function TimeField({ value, onChange, label }: { value: string | null; onChange: (value: string) => void; label: string }) {
+  return <DateTimeField label={label} mode="time" onChange={(picked) => onChange(timeOfDayFromDate(picked))} value={value ? dateFromTimeOfDay(value) : null} />;
 }
 
 // Champ date (et heure) : une pastille lisible avec son icône, qui ouvre le sélecteur natif du
@@ -44,7 +64,8 @@ export function DateTimeField({
     return createElement("input", {
       "aria-label": label,
       onChange: (event: { target: { value: string } }) => {
-        const parsed = new Date(mode === "date" ? `${event.target.value}T00:00:00` : event.target.value);
+        const raw = event.target.value;
+        const parsed = mode === "time" ? (raw ? dateFromTimeOfDay(raw) : new Date(Number.NaN)) : new Date(mode === "date" ? `${raw}T00:00:00` : raw);
         if (!Number.isNaN(parsed.getTime())) onChange(parsed);
       },
       style: {
@@ -56,13 +77,24 @@ export function DateTimeField({
         fontSize: 15,
         colorScheme: getTheme(),
       },
-      type: mode === "date" ? "date" : "datetime-local",
+      type: mode === "date" ? "date" : mode === "time" ? "time" : "datetime-local",
       value: value ? webValue(value, mode) : "",
     });
   }
 
   function openPicker() {
     const start = value ?? new Date();
+    if (Platform.OS === "android" && mode === "time") {
+      DateTimePickerAndroid.open({
+        mode: "time",
+        is24Hour: true,
+        value: start,
+        onChange: (event, time) => {
+          if (event.type === "set" && time) onChange(time);
+        },
+      });
+      return;
+    }
     if (Platform.OS === "android") {
       DateTimePickerAndroid.open({
         mode: "date",
@@ -97,8 +129,10 @@ export function DateTimeField({
         onPress={openPicker}
         style={styles.field}
       >
-        <CalendarIcon color={colors.primary} />
-        <Text style={[styles.value, !value && styles.placeholder]}>{value ? formatDateTime(value, mode) : "Choisir une date"}</Text>
+        {mode === "time" ? <ClockIcon color={colors.primary} /> : <CalendarIcon color={colors.primary} />}
+        <Text style={[styles.value, !value && styles.placeholder]}>
+          {value ? formatDateTime(value, mode) : mode === "time" ? "Choisir une heure" : "Choisir une date"}
+        </Text>
         {mode === "datetime" ? <ClockIcon color={colors.muted} size={18} /> : null}
       </TouchableOpacity>
 
@@ -108,7 +142,7 @@ export function DateTimeField({
             <Text style={styles.title}>{label}</Text>
             <DateTimePicker
               accentColor={colors.primary}
-              display="inline"
+              display={mode === "time" ? "spinner" : "inline"}
               locale="fr-FR"
               mode={mode}
               onChange={(_, picked) => picked && setDraft(picked)}

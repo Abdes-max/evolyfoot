@@ -1,9 +1,18 @@
+import { eventTimeRangeLabel } from "@evolyfoot/domain";
+
 // "Samedi 12 septembre" -- formatage français partagé par les formulaires de création qui
 // dérivent un `dateLabel` lisible à partir d'un vrai `<input type="date">` (match-list-view.tsx,
 // competitions-panel.tsx). Même format que trainingSessionDateLabel côté base
 // (player-dashboard-service.ts), dupliqué ici plutôt que partagé entre client et serveur.
 export function frenchDateLabel(date: Date): string {
   return new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(date).replace(/^\p{L}/u, (letter) => letter.toUpperCase());
+}
+
+// « Samedi 12 septembre · 09:00 – 17:30 » : jour suivi des heures de début et de fin d'un match,
+// tournoi ou plateau ; le jour seul pour une fiche sans heures.
+export function withTimes(dateLabel: string, startTime?: string | null, endTime?: string | null): string {
+  const times = eventTimeRangeLabel(startTime ?? null, endTime ?? null);
+  return times ? `${dateLabel} · ${times}` : dateLabel;
 }
 
 // `<input type="date">` renvoie "YYYY-MM-DD" (heure locale implicite = minuit) -- converti en

@@ -133,7 +133,7 @@ export type {
   ExerciseScenario,
   TargetGeometry,
 } from "./diagram-animation";
-export { fixtureFromTitle, parseCalendarFile } from "./calendar-import";
+export { fixtureFromTitle, calendarEventEndTime, parseCalendarFile } from "./calendar-import";
 export type { CalendarEvent, ImportedFixture } from "./calendar-import";
 export { analyzeMatchup } from "./tactical-analysis";
 export type { LineBalance, MatchupAnalysis, MatchupLine } from "./tactical-analysis";
@@ -161,6 +161,16 @@ export type { PlayerFoot, PlayerPosition } from "./player-profile";
 export { validateTournament } from "./tournament";
 export type { TournamentErrors, TournamentInput } from "./tournament";
 export { validatePlateau } from "./plateau";
+export {
+  eventTimeRangeLabel,
+  meetingOffsetChoices,
+  meetingOffsetLabel,
+  meetingOffsetMaxMinutes,
+  normalizeTimeOfDay,
+  timeBefore,
+  validateEventTimes,
+} from "./event-time";
+export type { EventTimeErrors } from "./event-time";
 export type { PlateauErrors, PlateauInput } from "./plateau";
 export {
   attendanceStatuses,

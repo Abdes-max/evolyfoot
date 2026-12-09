@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixtureFromTitle, parseCalendarFile } from "./calendar-import";
+import { calendarEventEndTime, fixtureFromTitle, parseCalendarFile } from "./calendar-import";
 
 const file = [
   "BEGIN:VCALENDAR",
@@ -7,10 +7,12 @@ const file = [
   "UID:1625_FA_6-20261107",
   "SUMMARY:FC Horizon - US Vallée",
   "DTSTART:20261107T140000Z",
+  "DTEND:20261107T153000Z",
   "LOCATION:Stade Marius Requier\\, Aix-en-Provence",
   "END:VEVENT",
   "BEGIN:VEVENT",
   "DTSTART;VALUE=DATE:20261114",
+  "DTEND;VALUE=DATE:20261115",
   "SUMMARY:AS Plaine contre FC Ho",
   " rizon",
   "END:VEVENT",
@@ -21,13 +23,14 @@ const file = [
 ].join("\r\n");
 
 describe("lecture d'un calendrier .ics", () => {
-  it("lit le titre, la date, le lieu et l'UID, et ignore un événement sans titre", () => {
+  it("lit le titre, le début, la fin, le lieu et l'UID, et ignore un événement sans titre", () => {
     const events = parseCalendarFile(file);
 
     expect(events).toHaveLength(2);
     expect(events[0]).toEqual({
       title: "FC Horizon - US Vallée",
       date: new Date("2026-11-07T14:00:00.000Z"),
+      endDate: new Date("2026-11-07T15:30:00.000Z"),
       location: "Stade Marius Requier, Aix-en-Provence",
       uid: "1625_FA_6-20261107",
     });
@@ -39,12 +42,32 @@ describe("lecture d'un calendrier .ics", () => {
     expect(second?.title).toBe("AS Plaine contre FC Horizon");
     expect(second?.date?.getDate()).toBe(14);
     expect(second?.location).toBeNull();
+    // Journée entière : pas d'heure de fin.
+    expect(second?.endDate).toBeNull();
   });
 
   it("garde l'événement si sa date est illisible", () => {
     const [event] = parseCalendarFile("BEGIN:VEVENT\nSUMMARY:Match\nDTSTART:demain\nEND:VEVENT");
 
-    expect(event).toEqual({ title: "Match", date: null, location: null, uid: null });
+    expect(event).toEqual({ title: "Match", date: null, endDate: null, location: null, uid: null });
+  });
+
+  it("déduit l'heure de fin locale d'un événement, seulement si elle suit le début le même jour", () => {
+    const date = new Date(2026, 10, 7, 14, 0);
+    expect(calendarEventEndTime({ date, endDate: new Date(2026, 10, 7, 15, 30) })).toBe("15:30");
+    expect(calendarEventEndTime({ date, endDate: new Date(2026, 10, 8, 10, 0) })).toBeNull();
+    expect(calendarEventEndTime({ date, endDate: null })).toBeNull();
+  });
+
+  it("lit une heure sans fuseau à l'heure du club, ou du TZID de la ligne", () => {
+    const floating = "BEGIN:VEVENT\nSUMMARY:Match\nDTSTART:20261121T150000\nDTEND:20261121T163000\nEND:VEVENT";
+    const [event] = parseCalendarFile(floating, { timeZone: "Europe/Paris" });
+    // 15:00 à Paris en novembre = 14:00 UTC.
+    expect(event?.date?.toISOString()).toBe("2026-11-21T14:00:00.000Z");
+    expect(event?.endDate?.toISOString()).toBe("2026-11-21T15:30:00.000Z");
+
+    const summer = "BEGIN:VEVENT\nSUMMARY:Match\nDTSTART;TZID=Europe/Paris:20260613T100000\nEND:VEVENT";
+    expect(parseCalendarFile(summer)[0]?.date?.toISOString()).toBe("2026-06-13T08:00:00.000Z");
   });
 
   it("ne lit rien dans un fichier sans événement", () => {

@@ -1051,6 +1051,7 @@ export class PrismaMatchRepository implements MatchRepository {
       date?: Date | null;
       meetingOffsetMinutes?: number | null;
       meetingTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       selectedPlayerIds?: PlayerSelection;
@@ -1068,6 +1069,7 @@ export class PrismaMatchRepository implements MatchRepository {
           gameFormat: input.gameFormat,
           formationId: input.formationId,
           meetingTime: input.meetingTime,
+          endTime: input.endTime ?? null,
           location: input.location,
           description: input.description,
           ...(input.selectedPlayerIds ? { selectedPlayerIds: toSelectionJson(input.selectedPlayerIds) } : {}),
@@ -1090,6 +1092,7 @@ export class PrismaMatchRepository implements MatchRepository {
       gameFormat: GameFormat;
       formationId: string;
       location: string | null;
+      endTime: string | null;
     },
   ): Promise<PersistedMatch> {
     const match = await this.prisma.matchRecord.upsert({
@@ -1105,6 +1108,7 @@ export class PrismaMatchRepository implements MatchRepository {
         gameFormat: input.gameFormat,
         formationId: input.formationId,
         location: input.location,
+        endTime: input.endTime,
       },
       // Seuls les champs issus du flux sont retouchés -- jamais lineup/attendance/résultat/etc.
       // d'un match déjà préparé depuis la dernière synchro.
@@ -1114,6 +1118,7 @@ export class PrismaMatchRepository implements MatchRepository {
         date: input.date,
         venue: toPrismaMatchVenue(input.venue),
         location: input.location,
+        endTime: input.endTime,
       },
     });
     return toPersistedMatch(match);
@@ -1143,6 +1148,7 @@ export class PrismaMatchRepository implements MatchRepository {
       playerStats?: readonly MatchPlayerStat[];
       meetingOffsetMinutes?: number | null;
       meetingTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       selectedPlayerIds?: PlayerSelection;
@@ -1157,6 +1163,7 @@ export class PrismaMatchRepository implements MatchRepository {
         ...(input.opponent !== undefined ? { opponent: input.opponent } : {}),
         ...(input.meetingOffsetMinutes !== undefined ? { meetingOffsetMinutes: input.meetingOffsetMinutes } : {}),
         ...(input.meetingTime !== undefined ? { meetingTime: input.meetingTime } : {}),
+        ...(input.endTime !== undefined ? { endTime: input.endTime } : {}),
         ...(input.location !== undefined ? { location: input.location } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.dateLabel !== undefined ? { dateLabel: input.dateLabel } : {}),
@@ -1219,6 +1226,9 @@ export class PrismaTournamentRepository implements TournamentRepository {
         name: input.name,
         dateLabel: input.dateLabel,
         date: input.date ?? null,
+        startTime: input.startTime ?? null,
+        endTime: input.endTime ?? null,
+        meetingOffsetMinutes: input.meetingOffsetMinutes ?? null,
         location: input.location ?? null,
         result: input.result ?? null,
         ...(input.selectedPlayerIds ? { selectedPlayerIds: toSelectionJson(input.selectedPlayerIds) } : {}),
@@ -1234,6 +1244,9 @@ export class PrismaTournamentRepository implements TournamentRepository {
       where: { id, educatorId },
       data: {
         ...(input.date !== undefined ? { date: input.date } : {}),
+        ...(input.startTime !== undefined ? { startTime: input.startTime } : {}),
+        ...(input.endTime !== undefined ? { endTime: input.endTime } : {}),
+        ...(input.meetingOffsetMinutes !== undefined ? { meetingOffsetMinutes: input.meetingOffsetMinutes } : {}),
         ...(input.location !== undefined ? { location: input.location } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.result !== undefined ? { result: input.result } : {}),
@@ -1283,6 +1296,9 @@ export class PrismaPlateauRepository implements PlateauRepository {
         name: input.name,
         dateLabel: input.dateLabel,
         date: input.date ?? null,
+        startTime: input.startTime ?? null,
+        endTime: input.endTime ?? null,
+        meetingOffsetMinutes: input.meetingOffsetMinutes ?? null,
         location: input.location ?? null,
         result: input.result ?? null,
         ...(input.selectedPlayerIds ? { selectedPlayerIds: toSelectionJson(input.selectedPlayerIds) } : {}),
@@ -1296,6 +1312,9 @@ export class PrismaPlateauRepository implements PlateauRepository {
       where: { id, educatorId },
       data: {
         ...(input.date !== undefined ? { date: input.date } : {}),
+        ...(input.startTime !== undefined ? { startTime: input.startTime } : {}),
+        ...(input.endTime !== undefined ? { endTime: input.endTime } : {}),
+        ...(input.meetingOffsetMinutes !== undefined ? { meetingOffsetMinutes: input.meetingOffsetMinutes } : {}),
         ...(input.location !== undefined ? { location: input.location } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.result !== undefined ? { result: input.result } : {}),

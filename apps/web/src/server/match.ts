@@ -19,6 +19,8 @@ export interface MatchSummary {
   // repli) ; celle-ci est la valeur BRUTE, éditable dans le formulaire "Détails" du coach.
   meetingOffsetMinutes: number | null;
   meetingTime: string | null;
+  // Heure de fin ("17:30", heure du club), `null` pour un match plus ancien.
+  endTime: string | null;
   location: string | null;
   description: string | null;
   venue: MatchVenue;
@@ -60,6 +62,7 @@ export interface MatchGateway {
       formationId?: string;
       meetingOffsetMinutes?: number | null;
       meetingTime?: string;
+      endTime?: string;
       location?: string;
       description?: string;
       selectedPlayerIds?: unknown;
@@ -81,6 +84,7 @@ export interface MatchGateway {
       date?: string | null;
       meetingOffsetMinutes?: number | null;
       meetingTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       opponentFormationId?: string | null;
@@ -177,6 +181,7 @@ export function createCreateMatchHandler(
     const formationId = typeof body?.formationId === "string" ? body.formationId : undefined;
     const meetingOffsetMinutes = typeof body?.meetingOffsetMinutes === "number" ? body.meetingOffsetMinutes : undefined;
     const meetingTime = typeof body?.meetingTime === "string" ? body.meetingTime : undefined;
+    const endTime = typeof body?.endTime === "string" ? body.endTime : undefined;
     const location = typeof body?.location === "string" ? body.location : undefined;
     const description = typeof body?.description === "string" ? body.description : undefined;
     if (opponent === null || dateLabel === null || venue === null || gameFormat === null) {
@@ -193,6 +198,7 @@ export function createCreateMatchHandler(
         formationId,
         meetingOffsetMinutes,
         meetingTime,
+        endTime,
         location,
         description,
         selectedPlayerIds: body?.selectedPlayerIds,
@@ -284,6 +290,7 @@ export function createUpdateMatchDetailsHandler(
     const meetingOffsetMinutes =
       body?.meetingOffsetMinutes === undefined ? undefined : isNullableNumber(body.meetingOffsetMinutes) ? body.meetingOffsetMinutes : null;
     const meetingTime = body?.meetingTime === undefined ? undefined : isNullableString(body.meetingTime) ? body.meetingTime : null;
+    const endTime = body?.endTime === undefined ? undefined : isNullableString(body.endTime) ? body.endTime : null;
     const location = body?.location === undefined ? undefined : isNullableString(body.location) ? body.location : null;
     const description = body?.description === undefined ? undefined : isNullableString(body.description) ? body.description : null;
     const opponentFormationId =
@@ -294,6 +301,7 @@ export function createUpdateMatchDetailsHandler(
           date,
           meetingOffsetMinutes,
           meetingTime,
+          endTime,
           location,
           description,
           opponentFormationId,
@@ -514,6 +522,7 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
       kickoffTime: matchKickoffTime(match.date),
       meetingOffsetMinutes: match.meetingOffsetMinutes,
       meetingTime: matchMeetingTime(match.date, match.meetingOffsetMinutes, match.meetingTime),
+      endTime: match.endTime,
       location: match.location,
       description: match.description,
       venue: match.venue,

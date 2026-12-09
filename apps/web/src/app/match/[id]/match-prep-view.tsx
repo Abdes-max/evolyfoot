@@ -31,7 +31,7 @@ import { CancelEventPanel, CancelledBanner } from "../../cancel-event-panel";
 import { CollapsibleSection } from "../../collapsible-section";
 import { ConvocationActions } from "../../convocation-actions";
 import { selectionSummary } from "../../selection-summary";
-import { parseDatetimeInputValue, toDatetimeInputValue } from "../../date-format";
+import { parseDatetimeInputValue, toDatetimeInputValue, withTimes } from "../../date-format";
 import { initials, MatchPitch } from "../match-pitch";
 import { PlayerPicker } from "../player-picker";
 import { ConcernedPlayersPicker } from "../../concerned-players-picker";
@@ -46,6 +46,8 @@ interface MatchRecord {
   dateLabel: string;
   date: string | null;
   kickoffTime: string | null;
+  // Heure de fin ("16:00"), `null` pour un match plus ancien.
+  endTime?: string | null;
   meetingOffsetMinutes: number | null;
   meetingTime: string | null;
   location: string | null;
@@ -109,6 +111,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
   // même principe que `meetingAt` sur les séances : un match mal daté à la création doit pouvoir
   // être corrigé sans passer par la suppression/recréation.
   const [date, setDate] = useState("");
+  const [endTime, setEndTime] = useState("");
   // Rendez-vous exprimé en minutes avant le coup d'envoi (voir matchMeetingTime côté base) --
   // chaîne vide tant que non renseigné, plutôt qu'un `meetingTime` en texte libre.
   const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState("");
@@ -149,6 +152,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
         setMatch(matchBody.match);
         setRoster(rosterBody.players ?? []);
         setDate(toDatetimeInputValue(matchBody.match?.date ?? null));
+        setEndTime(matchBody.match?.endTime ?? "");
         setMeetingOffsetMinutes(typeof matchBody.match?.meetingOffsetMinutes === "number" ? String(matchBody.match.meetingOffsetMinutes) : "");
         setLocation(matchBody.match?.location ?? "");
         setDescription(matchBody.match?.description ?? "");
@@ -312,6 +316,8 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           date: parsedDate ? parsedDate.toISOString() : null,
+          // Match issu du flux : l'heure de fin vient du calendrier, non modifiable.
+          ...(match?.fromFeed ? {} : { endTime: endTime || null }),
           meetingOffsetMinutes: Number.isInteger(parsedOffset) ? parsedOffset : null,
           location,
           description,
@@ -324,6 +330,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
       const body = await response.json();
       setMatch(body.match);
       setDate(toDatetimeInputValue(body.match?.date ?? null));
+      setEndTime(body.match?.endTime ?? "");
     } catch {
       setSaveError("Une erreur est survenue.");
     } finally {
@@ -548,15 +555,16 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
           {locationFeedback && <p className="match-convocation-feedback">{locationFeedback}</p>}
         </div>
 
-        <CollapsibleSection
-          summary={match.kickoffTime ? `${match.dateLabel} · ${match.kickoffTime}` : match.dateLabel}
-          title="Date, rendez-vous et description"
-        >
+        <CollapsibleSection summary={withTimes(match.dateLabel, match.kickoffTime, match.endTime)} title="Date, rendez-vous et description">
           <form className="match-details-form" onSubmit={saveDetails}>
             <label>
               <span>Date et heure du match</span>
               <input disabled={locked || match.fromFeed} onChange={(event) => setDate(event.target.value)} type="datetime-local" value={date} />
               {match.fromFeed && <span className="match-slot-hint">Vient du flux de calendrier abonné, non modifiable.</span>}
+            </label>
+            <label>
+              <span>Heure de fin</span>
+              <input disabled={locked || match.fromFeed} onChange={(event) => setEndTime(event.target.value)} type="time" value={endTime} />
             </label>
             <label>
               <span>Rendez-vous, minutes avant le match</span>

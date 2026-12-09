@@ -73,6 +73,14 @@ export function MatchDetailView({ matchId }: { matchId: string }) {
                 </dt>
                 <dd>{match.kickoffTime ? `${match.dateLabel} · ${match.kickoffTime}` : match.dateLabel}</dd>
               </div>
+              {match.endTime && (
+                <div>
+                  <dt>
+                    <ClockIcon /> Fin
+                  </dt>
+                  <dd>{match.endTime}</dd>
+                </div>
+              )}
               {match.meetingTime && (
                 <div>
                   <dt>

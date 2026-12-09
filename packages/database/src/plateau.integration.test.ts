@@ -47,6 +47,28 @@ describe("PostgreSQL plateau persistence", () => {
     expect(plateaux[1]!.location).toBeNull();
   });
 
+  it("enregistre les heures de début et de fin, et les modifie depuis la fiche", async () => {
+    const educator = await createEducator("times");
+    const plateau = await service.create(educator.id, { name: "Plateau", dateLabel: "14 septembre 2026", startTime: "9:00", endTime: "12:30" });
+
+    expect(plateau).toMatchObject({ startTime: "09:00", endTime: "12:30", meetingOffsetMinutes: null });
+    await expect(service.updateDetails(educator.id, plateau.id, { meetingOffsetMinutes: 45 })).resolves.toMatchObject({ meetingOffsetMinutes: 45 });
+    await expect(service.updateDetails(educator.id, plateau.id, { meetingOffsetMinutes: -5 })).rejects.toThrow(/Rendez-vous invalide/);
+
+    const updated = await service.updateDetails(educator.id, plateau.id, { endTime: "13:00" });
+    expect(updated).toMatchObject({ startTime: "09:00", endTime: "13:00" });
+
+    // Une fin avant le début est refusée, même quand une seule des deux heures change.
+    await expect(service.updateDetails(educator.id, plateau.id, { startTime: "14:00" })).rejects.toThrow(/fin doit suivre/);
+    await expect(service.create(educator.id, { name: "Plateau", dateLabel: "14 septembre 2026", startTime: "25:00" })).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("accepte un plateau sans heures (version d'appli antérieure)", async () => {
+    const educator = await createEducator("no-times");
+
+    await expect(service.create(educator.id, { name: "Plateau", dateLabel: "14 septembre 2026" })).resolves.toMatchObject({ startTime: null, endTime: null });
+  });
+
   it("rejects a plateau without a name", async () => {
     const educator = await createEducator("invalid");
 

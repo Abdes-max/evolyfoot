@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { PlaceInput } from "../place-input";
+import { MeetingOffsetSelect } from "../meeting-offset-select";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   competitionRecordLabel,
   concernedPlayers,
+  timeBefore,
   type AttendanceEntry,
   type CompetitionGame,
   type CompetitionLineup,
   type GameFormat,
   type PlayerSelection,
 } from "@evolyfoot/domain";
-import { parseDateInputValue } from "../date-format";
+import { parseDateInputValue, withTimes } from "../date-format";
 import { ConcernedPlayersPicker, type ConcernedPlayer } from "../concerned-players-picker";
 import { CancelEventPanel, CancelledBanner } from "../cancel-event-panel";
 import { selectionSummary } from "../selection-summary";
@@ -28,6 +30,10 @@ interface Competition {
   name: string;
   dateLabel: string;
   date: string | null;
+  // Heures de début et de fin ("09:00"), `null` pour une fiche plus ancienne.
+  startTime?: string | null;
+  endTime?: string | null;
+  meetingOffsetMinutes?: number | null;
   location: string | null;
   description: string | null;
   result: string | null;
@@ -69,6 +75,9 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [dateInput, setDateInput] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [result, setResult] = useState("");
@@ -123,6 +132,9 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
         setTeamLineup(teamLineupBody?.lineup ?? null);
         setSelection(loaded.selectedPlayerIds ?? null);
         setDateInput(loaded.date ? loaded.date.slice(0, 10) : "");
+        setStartTime(loaded.startTime ?? "");
+        setEndTime(loaded.endTime ?? "");
+        setMeetingOffsetMinutes(loaded.meetingOffsetMinutes ?? null);
         setLocation(loaded.location ?? "");
         setDescription(loaded.description ?? "");
         setResult(loaded.result ?? "");
@@ -149,6 +161,9 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           date: date ? date.toISOString() : null,
+          startTime: startTime || null,
+          endTime: endTime || null,
+          meetingOffsetMinutes,
           location,
           description,
           result,
@@ -291,7 +306,7 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
                   : `${singular.toUpperCase()} À VENIR`}
           </span>
           <h1 title={item.name}>{item.name}</h1>
-          <p title={item.dateLabel}>{item.dateLabel}</p>
+          <p title={item.dateLabel}>{withTimes(item.dateLabel, item.startTime, item.endTime)}</p>
         </div>
       </header>
 
@@ -302,6 +317,21 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
           <label>
             <span>Date</span>
             <input disabled={cancelled} onChange={(event) => setDateInput(event.target.value)} type="date" value={dateInput} />
+          </label>
+          <label>
+            <span>Début</span>
+            <input disabled={cancelled} onChange={(event) => setStartTime(event.target.value)} type="time" value={startTime} />
+          </label>
+          <label>
+            <span>Fin</span>
+            <input disabled={cancelled} onChange={(event) => setEndTime(event.target.value)} type="time" value={endTime} />
+          </label>
+          <label>
+            <span>Rendez-vous des joueurs</span>
+            <MeetingOffsetSelect disabled={cancelled} onChange={setMeetingOffsetMinutes} value={meetingOffsetMinutes} />
+            {timeBefore(startTime || null, meetingOffsetMinutes) && (
+              <span className="match-slot-hint">Rendez-vous à {timeBefore(startTime || null, meetingOffsetMinutes)}</span>
+            )}
           </label>
           <label>
             <span>Lieu</span>

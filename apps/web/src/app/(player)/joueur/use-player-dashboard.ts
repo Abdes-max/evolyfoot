@@ -16,6 +16,8 @@ export interface DashboardMatch {
   dateLabel: string;
   date: string | null;
   kickoffTime: string | null;
+  // Heure de fin ("16:00"), absente pour un match plus ancien.
+  endTime?: string | null;
   meetingTime: string | null;
   location: string | null;
   description: string | null;
@@ -53,6 +55,11 @@ export interface Competition {
   name: string;
   dateLabel: string;
   date: string | null;
+  // Heures de début et de fin ("09:00"), absentes pour une fiche plus ancienne.
+  startTime?: string | null;
+  endTime?: string | null;
+  // Heure du rendez-vous des joueurs ("08:00"), `null` sans rendez-vous.
+  meetingTime?: string | null;
   location?: string | null;
   // Convocation envoyée : avant, l'événement est seulement « programmé », sans réponse possible.
   convoked?: boolean;
