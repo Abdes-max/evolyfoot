@@ -29,6 +29,7 @@ on:
       - "pnpm-workspace.yaml"
       - "turbo.json"
       - "Dockerfile"
+      - "docker/**"
       - ".dockerignore"
       - "docker-compose.yml"
       - ".github/workflows/cd.yml"
@@ -142,6 +143,16 @@ jobs:
             docker logout ghcr.io
             [ "$pulled" = 1 ]
             docker compose up -d --no-build
+            # Nettoyage du disque. `up -d` a attendu la fin des migrations (web en dépend) : le conteneur
+            # migrate, arrêté, est supprimé pour ne pas retenir son image. Les images evolyfoot des
+            # commits précédents, étiquetées et donc ignorées par `image prune`, sont supprimées aussi
+            # (un retour arrière les retélécharge depuis GHCR). Les images des autres projets du VPS ne
+            # sont pas touchées. Non bloquant : un échec de nettoyage ne fait pas échouer le déploiement.
+            docker compose rm -f migrate
+            docker images --format '{{.Repository}}:{{.Tag}}' \
+              | grep -E '^ghcr\.io/abdes-max/evolyfoot-(web|migrate):' \
+              | grep -vxF -e "$WEB_TAG" -e "$MIGRATE_TAG" \
+              | xargs -r docker rmi || true
             docker image prune -f
       - name: Vérifier la santé du déploiement
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1

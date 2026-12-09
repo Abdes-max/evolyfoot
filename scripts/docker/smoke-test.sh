@@ -51,9 +51,19 @@ check "$asset"
 
 echo "--- Détourage des photos (fichiers de outputFileTracingIncludes)"
 docker exec -i -w /app/apps/web evolyfoot-smoke-web node --input-type=module <<'JS'
-import { removeBackground } from "@imgly/background-removal-node";
-import sharp from "sharp";
+// Mêmes copies que celles chargées par le serveur (paquets externes tracés dans node_modules/.pnpm).
+import { readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+const store = "/app/node_modules/.pnpm";
+const load = async (prefix, name) => {
+  const dir = readdirSync(store).find((entry) => entry.startsWith(prefix));
+  if (!dir) throw new Error(`${name} absent de l'image`);
+  const require = createRequire(`${store}/${dir}/node_modules/${name}/`);
+  return import(pathToFileURL(require.resolve(`${store}/${dir}/node_modules/${name}`)).href);
+};
+const { removeBackground } = await load("@imgly+background-removal-node@", "@imgly/background-removal-node");
+const { default: sharp } = await load("sharp@", "sharp");
 const png = await sharp({ create: { width: 64, height: 64, channels: 3, background: "#3a7" } }).png().toBuffer();
 const blob = await removeBackground(new Blob([png], { type: "image/png" }), {
   publicPath: `${pathToFileURL(`${process.cwd()}/imgly-assets`).href}/`,
