@@ -29,6 +29,8 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
     const body = await response?.json().catch(() => null);
     setSaving(false);
     if (!response?.ok || !body?.match) {
+      // Retour à l'état d'avant (la case a été cochée tout de suite, voir onChange plus bas).
+      onChange(value);
       setFeedback(typeof body?.error === "string" ? body.error : "Le réglage n’a pas été enregistré, réessaie.");
       return;
     }
@@ -52,12 +54,15 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
         <input
           checked={value.visibleBeforeConvocation}
           disabled={saving}
-          onChange={(event) =>
+          onChange={(event) => {
+            const visible = event.target.checked;
+            // La case suit le clic tout de suite ; l'enregistrement suit.
+            onChange({ ...value, visibleBeforeConvocation: visible });
             void save(
-              { visibleBeforeConvocation: event.target.checked },
-              event.target.checked ? "Les joueurs voient le match, sans pouvoir répondre." : "Le match apparaîtra aux joueurs à l’envoi de la convocation.",
-            )
-          }
+              { visibleBeforeConvocation: visible },
+              visible ? "Les joueurs voient le match, sans pouvoir répondre." : "Le match apparaîtra aux joueurs à l’envoi de la convocation.",
+            );
+          }}
           type="checkbox"
         />
         <span>

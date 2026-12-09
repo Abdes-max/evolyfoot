@@ -28,6 +28,7 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
     const body = await response?.json().catch(() => null);
     setSaving(false);
     if (!response?.ok || !body?.match) {
+      onChange(value);
       setFeedback(typeof body?.error === "string" ? body.error : "Le réglage n’a pas été enregistré, réessaie.");
       return;
     }
@@ -42,12 +43,14 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
         <Switch
           accessibilityLabel="Visible par les joueurs avant la convocation"
           disabled={saving}
-          onValueChange={(visible) =>
+          onValueChange={(visible) => {
+            // L'interrupteur suit le geste tout de suite ; l'enregistrement suit.
+            onChange({ ...value, visibleBeforeConvocation: visible });
             void save(
               { visibleBeforeConvocation: visible },
               visible ? "Les joueurs voient le match, sans pouvoir répondre." : "Le match apparaîtra aux joueurs à l’envoi de la convocation.",
-            )
-          }
+            );
+          }}
           trackColor={{ true: colors.primary, false: colors.line }}
           value={value.visibleBeforeConvocation}
         />
