@@ -70,7 +70,7 @@ export default function CalendarScreen() {
   const agenda = dashboard ? buildAgenda(dashboard, now, scope) : [];
 
   return (
-    <Screen title="Calendrier">
+    <Screen onRefresh={reload} title="Calendrier">
       {dashboard ? <WeekCalendar dashboard={dashboard} now={now} /> : null}
       <View accessibilityRole="tablist" style={styles.filters}>
         {(
@@ -134,7 +134,7 @@ export default function CalendarScreen() {
                     </TouchableOpacity>
                   </View>
                 </View>
-              ) : (
+              ) : event.cancelled ? null : (
                 <Text style={styles.meta}>
                   {event.kind === "match" ? "Pas convoqué pour ce match." : "Programmé : tu pourras répondre quand la convocation sera envoyée."}
                 </Text>
@@ -154,7 +154,16 @@ const styles = themedStyles(() =>
     meta: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 3 },
     choices: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
     filters: { flexDirection: "row", gap: spacing.sm, marginBottom: spacing.md },
-    filter: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+    filter: {
+      minHeight: 44,
+      justifyContent: "center",
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      borderRadius: radii.pill,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
     filterActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     filterText: { color: colors.muted, fontSize: 13, fontWeight: "800" },
     filterTextActive: { color: colors.primaryInk },

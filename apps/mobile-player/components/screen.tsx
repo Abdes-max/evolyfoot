@@ -54,6 +54,8 @@ export function TabBar() {
   );
 }
 
+const tabPaths = ["/", "/calendrier", "/progression", "/messages"];
+
 export function Screen({
   title,
   action,
@@ -90,8 +92,9 @@ export function Screen({
           ref={scroll}
           refreshControl={onRefresh ? <RefreshControl onRefresh={refresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
         >
-          {/* Retour sur chaque page sauf la carte (accueil) ; sans historique, ramène à l'accueil. */}
-          {pathname !== "/" ? (
+          {/* Retour seulement sur les pages hors onglets (réglages, compte) : les onglets ont la barre du
+              bas. Sans historique, ramène à l'accueil. */}
+          {!tabPaths.includes(pathname) ? (
             <TouchableOpacity
               accessibilityLabel="Retour"
               accessibilityRole="button"

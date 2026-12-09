@@ -88,7 +88,7 @@ function Radar({ layers, previous }: { layers: readonly RadarLayer[]; previous: 
 }
 
 export default function ProgressionScreen() {
-  const { dashboard, status } = useDashboard();
+  const { dashboard, status, reload } = useDashboard();
 
   // Historique complet des notes de l’éducateur, la plus récente d’abord (ordre de l’API).
   const history = dashboard?.evaluations.filter((evaluation) => evaluation.source !== "player") ?? [];
@@ -120,7 +120,7 @@ export default function ProgressionScreen() {
   const seasons = buildPlayerEvaluationSeasons(dashboard?.evaluations ?? []);
 
   return (
-    <Screen title="Mes progrès">
+    <Screen onRefresh={reload} title="Mes progrès">
       {status === "error" && !dashboard ? <Text style={styles.note}>Impossible de charger tes progrès.</Text> : null}
       {status === "waiting" ? <WaitingApproval /> : null}
       {dashboard ? (
@@ -183,7 +183,7 @@ export default function ProgressionScreen() {
                         accessibilityLabel={`Afficher sur la toile l’évaluation du ${formatDate(evaluation.createdAt)}`}
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: active }}
-                        hitSlop={8}
+                        hitSlop={11}
                         onPress={() => toggleShown(evaluation.id)}
                         style={[styles.check, active && { backgroundColor: color, borderColor: color }]}
                       >

@@ -7,8 +7,9 @@ export function TeamCrest({ name, logo, size = 40 }: { name: string; logo?: stri
   const initials =
     (name ?? "")
       .trim()
-      .split(/\s+/)
-      .filter(Boolean)
+      .replace(/^U\d{1,2}\b[\s\-–—:·]*/i, "")
+      .split(/[\s\-–—:·]+/)
+      .filter((part) => /^[\p{L}\d]/u.test(part))
       .slice(0, 2)
       .map((part) => part[0]!.toUpperCase())
       .join("") || "?";
