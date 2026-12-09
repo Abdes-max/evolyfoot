@@ -1,0 +1,9 @@
+{
+  "name": "@evolyfoot/migrate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dépendances de l'image Docker des migrations : le CLI Prisma seul (schéma et migrations restent dans packages/database).",
+  "dependencies": {
+    "prisma": "7.8.0"
+  }
+}

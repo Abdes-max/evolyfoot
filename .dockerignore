@@ -1,20 +1,56 @@
+# Contexte de build des images de prod (web et migrate) : seuls les manifestes du workspace, le
+# lockfile, apps/web et packages/ sont utiles. Tout le reste est exclu pour un contexte léger et un
+# cache Docker qui ne saute pas à chaque modif sans rapport.
+
+# Dépendances, sorties de build et caches : toujours refaits dans l'image.
 **/node_modules
 **/.next
 **/dist
+**/build
+**/out
 **/.expo
 **/.turbo
-.git
-.github
+**/coverage
+**/*.tsbuildinfo
+**/.eslintcache
 test-results
 playwright-report
-**/coverage
+
+# Git, CI, outils et éditeurs.
+.git
+.gitignore
+.github
+.superpowers
+.claude
+.vscode
+.idea
+**/.DS_Store
 **/*.log
-.env
-.env.*
-!.env.example
-# Applis mobiles : inutiles à l'image du web, seul leur package.json est gardé (voir Dockerfile).
+
+# Secrets et configuration locale : jamais dans une image.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+
+# Recettes Docker elles-mêmes (une modif ne doit pas invalider la copie des sources).
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Doc, visuels, scripts des stores, tests de bout en bout : inutiles au site.
+docs
+brand
+scripts
+e2e
+playwright.config.ts
+**/*.md
+.prettierrc.json
+.prettierignore
+
+# Applis mobiles : inutiles à l'image du web, seul leur package.json est gardé (pnpm lit tous les
+# manifestes du workspace, voir Dockerfile).
 apps/mobile/*
 !apps/mobile/package.json
 apps/mobile-player/*
 !apps/mobile-player/package.json
-docs
