@@ -36,6 +36,8 @@ const match: MatchSummary = {
   substitutePlayerIds: [],
   selectedPlayerIds: null,
   convokedAt: null,
+  visibleBeforeConvocation: false,
+  convocationScheduledAt: null,
   cancelledAt: null,
   cancellationNote: null,
   opponentFormationId: null,
@@ -239,6 +241,24 @@ describe("createUpdateMatchDetailsHandler", () => {
       () => undefined,
     );
     expect((await handler(jsonRequest("PATCH", { location: "Stade X" }), "match-1")).status).toBe(401);
+  });
+
+  it("transmet la visibilité avant convocation et l'envoi planifié", async () => {
+    const received: Array<Record<string, unknown>> = [];
+    const handler = createUpdateMatchDetailsHandler(
+      authenticated,
+      {
+        updateDetails: async (_educatorId, _matchId, input) => {
+          received.push(input as Record<string, unknown>);
+          return match;
+        },
+      },
+      () => undefined,
+    );
+    await handler(jsonRequest("PATCH", { visibleBeforeConvocation: true, convocationScheduledAt: "2026-12-12T08:00:00.000Z" }), "match-1");
+    await handler(jsonRequest("PATCH", { visibleBeforeConvocation: "oui", convocationScheduledAt: null }), "match-1");
+    expect(received[0]).toMatchObject({ visibleBeforeConvocation: true, convocationScheduledAt: "2026-12-12T08:00:00.000Z" });
+    expect(received[1]).toMatchObject({ visibleBeforeConvocation: undefined, convocationScheduledAt: null });
   });
 
   it("forwards only the provided fields, leaving the rest untouched", async () => {

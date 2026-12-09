@@ -85,6 +85,7 @@ describe("PlayerRsvpService", () => {
     });
     await matchRepository.update(match.id, coach.id, {
       attendance: [{ playerId: other.id, playerName: "Autre joueur", present: true }],
+      convokedAt: new Date(),
     });
 
     await rsvpService.respondToMatch(tutorAccountId, match.id, "injured");
@@ -106,6 +107,9 @@ describe("PlayerRsvpService", () => {
       gameFormat: 8,
       formationId: "3-3-1",
     });
+    // Pas de réponse avant l'envoi de la convocation.
+    await expect(rsvpService.respondToMatch(tutorAccountId, match.id, "late")).rejects.toThrow(/pas encore envoyée/);
+    await matchRepository.update(match.id, coach.id, { convokedAt: new Date() });
 
     await rsvpService.respondToMatch(tutorAccountId, match.id, "late");
     await rsvpService.respondToMatch(tutorAccountId, match.id, "present");

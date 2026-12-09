@@ -107,13 +107,17 @@ export function MatchDetailView({ matchId }: { matchId: string }) {
               </p>
             )}
 
-            <p className="player-space-tag">{match.convoked ? "Convoqué" : "Pas encore dans le groupe"}</p>
+            <p className="player-space-tag">{match.convoked ? "Convoqué" : "Programmé"}</p>
 
             <div className="player-match-detail-rsvp">
               <p>Ta réponse</p>
               {match.cancelled ? (
                 <p className="player-space-tag" role="status">
                   Match annulé{match.cancellationNote ? ` : ${match.cancellationNote}` : ""}.
+                </p>
+              ) : !match.convoked ? (
+                <p className="player-space-tag" role="status">
+                  Tu pourras répondre quand la convocation sera envoyée.
                 </p>
               ) : (
                 <RsvpControl disabled={responding} onRespond={respond} status={match.myStatus} />

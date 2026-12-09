@@ -540,6 +540,10 @@ export interface PersistedMatch {
   selectedPlayerIds: PlayerSelection;
   // Dernier envoi de la convocation, `null` tant qu'elle n'est pas partie.
   convokedAt: Date | null;
+  // Visible des joueurs avant la convocation (sans réponse possible).
+  visibleBeforeConvocation: boolean;
+  // Envoi planifié de la convocation, `null` sans planification.
+  convocationScheduledAt: Date | null;
   // Annulé par le coach : date, et raison communiquée aux joueurs.
   cancelledAt: Date | null;
   cancellationNote: string | null;
@@ -610,10 +614,15 @@ export interface MatchRepository {
       description?: string | null;
       selectedPlayerIds?: PlayerSelection;
       convokedAt?: Date | null;
+      visibleBeforeConvocation?: boolean;
+      convocationScheduledAt?: Date | null;
       cancelledAt?: Date | null;
       cancellationNote?: string | null;
     },
   ): Promise<PersistedMatch>;
+  // Matchs dont la convocation planifiée est arrivée à échéance (tous coachs confondus), pour le
+  // planificateur.
+  listDueConvocations(now: Date): Promise<Array<{ id: string; educatorId: string }>>;
   remove(id: string, educatorId: string): Promise<void>;
 }
 

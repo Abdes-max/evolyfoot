@@ -135,9 +135,7 @@ export default function CalendarScreen() {
                   </View>
                 </View>
               ) : event.cancelled ? null : (
-                <Text style={styles.meta}>
-                  {event.kind === "match" ? "Pas convoqué pour ce match." : "Programmé : tu pourras répondre quand la convocation sera envoyée."}
-                </Text>
+                <Text style={styles.meta}>Programmé : tu pourras répondre quand la convocation sera envoyée.</Text>
               )}
             </EventCard>
           </Fragment>

@@ -167,6 +167,7 @@ export class MatchService {
     private readonly matchRepository: MatchRepository,
     // Effectif, pour vérifier les joueurs concernés (voir readPlayerSelection).
     private readonly playerRepository?: Pick<PlayerRepository, "listByEducator">,
+    private readonly now: () => Date = () => new Date(),
   ) {}
 
   async list(educatorId: string): Promise<PersistedMatch[]> {
@@ -293,6 +294,10 @@ export class MatchService {
       description?: string | null;
       opponentFormationId?: string | null;
       selectedPlayerIds?: unknown;
+      // Visible des joueurs avant la convocation (sans réponse possible).
+      visibleBeforeConvocation?: boolean;
+      // Envoi planifié de la convocation ; `null` annule la planification.
+      convocationScheduledAt?: Date | null;
     },
   ): Promise<PersistedMatch> {
     const match = await this.get(educatorId, matchId);
@@ -316,9 +321,19 @@ export class MatchService {
     if (input.opponentFormationId && !listFormations(match.gameFormat).some((formation) => formation.id === input.opponentFormationId)) {
       throw new ValidationError("Ce système n’existe pas pour ce format de jeu.");
     }
+    if (input.convocationScheduledAt) {
+      if (Number.isNaN(input.convocationScheduledAt.getTime()) || input.convocationScheduledAt.getTime() <= this.now().getTime()) {
+        throw new ValidationError("Choisis une date d’envoi à venir.");
+      }
+      if (nextDate && input.convocationScheduledAt.getTime() >= nextDate.getTime()) {
+        throw new ValidationError("La convocation doit partir avant le match.");
+      }
+    }
     const selectedPlayerIds = await readPlayerSelection(this.playerRepository, educatorId, input.selectedPlayerIds);
     return this.matchRepository.update(matchId, educatorId, {
       ...(selectedPlayerIds !== undefined ? { selectedPlayerIds } : {}),
+      ...(typeof input.visibleBeforeConvocation === "boolean" ? { visibleBeforeConvocation: input.visibleBeforeConvocation } : {}),
+      ...(input.convocationScheduledAt !== undefined ? { convocationScheduledAt: input.convocationScheduledAt } : {}),
       ...(input.opponentFormationId !== undefined ? { opponentFormationId: input.opponentFormationId } : {}),
       ...(input.date !== undefined ? { date: input.date } : {}),
       ...(input.meetingOffsetMinutes !== undefined ? { meetingOffsetMinutes: normalizeMeetingOffset(input.meetingOffsetMinutes) } : {}),

@@ -1153,6 +1153,8 @@ export class PrismaMatchRepository implements MatchRepository {
       description?: string | null;
       selectedPlayerIds?: PlayerSelection;
       convokedAt?: Date | null;
+      visibleBeforeConvocation?: boolean;
+      convocationScheduledAt?: Date | null;
       cancelledAt?: Date | null;
       cancellationNote?: string | null;
     },
@@ -1182,6 +1184,8 @@ export class PrismaMatchRepository implements MatchRepository {
         ...(input.playerStats !== undefined ? { playerStats: input.playerStats as unknown as Prisma.InputJsonValue } : {}),
         ...(input.selectedPlayerIds !== undefined ? { selectedPlayerIds: toSelectionJson(input.selectedPlayerIds) } : {}),
         ...(input.convokedAt !== undefined ? { convokedAt: input.convokedAt } : {}),
+        ...(input.visibleBeforeConvocation !== undefined ? { visibleBeforeConvocation: input.visibleBeforeConvocation } : {}),
+        ...(input.convocationScheduledAt !== undefined ? { convocationScheduledAt: input.convocationScheduledAt } : {}),
         ...(input.cancelledAt !== undefined ? { cancelledAt: input.cancelledAt } : {}),
         ...(input.cancellationNote !== undefined ? { cancellationNote: input.cancellationNote } : {}),
       },
@@ -1191,6 +1195,14 @@ export class PrismaMatchRepository implements MatchRepository {
     }
     const match = await this.prisma.matchRecord.findUniqueOrThrow({ where: { id } });
     return toPersistedMatch(match);
+  }
+
+  async listDueConvocations(now: Date): Promise<Array<{ id: string; educatorId: string }>> {
+    return this.prisma.matchRecord.findMany({
+      where: { convocationScheduledAt: { lte: now }, cancelledAt: null, status: "scheduled" },
+      select: { id: true, educatorId: true },
+      orderBy: { convocationScheduledAt: "asc" },
+    });
   }
 
   async remove(id: string, educatorId: string): Promise<void> {

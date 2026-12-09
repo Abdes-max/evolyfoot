@@ -38,6 +38,9 @@ export interface MatchSummary {
   selectedPlayerIds: readonly string[] | null;
   // Dernier envoi de la convocation (ISO), null tant qu'elle n'est pas partie.
   convokedAt: string | null;
+  // Visible des joueurs avant la convocation, et envoi planifié de la convocation (ISO).
+  visibleBeforeConvocation: boolean;
+  convocationScheduledAt: string | null;
   // Annulé par le coach (ISO) et la raison communiquée aux joueurs ; `null` s'il est maintenu.
   cancelledAt: string | null;
   cancellationNote: string | null;
@@ -89,6 +92,8 @@ export interface MatchGateway {
       description?: string | null;
       opponentFormationId?: string | null;
       selectedPlayerIds?: unknown;
+      visibleBeforeConvocation?: boolean;
+      convocationScheduledAt?: string | null;
     },
   ): Promise<MatchSummary>;
   changeFormation(educatorId: string, matchId: string, input: { formationId: string; gameFormat?: number }): Promise<MatchSummary>;
@@ -295,9 +300,14 @@ export function createUpdateMatchDetailsHandler(
     const description = body?.description === undefined ? undefined : isNullableString(body.description) ? body.description : null;
     const opponentFormationId =
       body?.opponentFormationId === undefined ? undefined : isNullableString(body.opponentFormationId) ? body.opponentFormationId : null;
+    const visibleBeforeConvocation = typeof body?.visibleBeforeConvocation === "boolean" ? body.visibleBeforeConvocation : undefined;
+    const convocationScheduledAt =
+      body?.convocationScheduledAt === undefined ? undefined : isNullableString(body.convocationScheduledAt) ? body.convocationScheduledAt : null;
     try {
       return Response.json({
         match: await matches.updateDetails(educator.id, matchId, {
+          visibleBeforeConvocation,
+          convocationScheduledAt,
           date,
           meetingOffsetMinutes,
           meetingTime,
@@ -536,6 +546,8 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
       ...(match.attendance ? { attendance: match.attendance } : {}),
       selectedPlayerIds: match.selectedPlayerIds,
       convokedAt: match.convokedAt ? match.convokedAt.toISOString() : null,
+      visibleBeforeConvocation: match.visibleBeforeConvocation,
+      convocationScheduledAt: match.convocationScheduledAt ? match.convocationScheduledAt.toISOString() : null,
       cancelledAt: match.cancelledAt ? match.cancelledAt.toISOString() : null,
       cancellationNote: match.cancellationNote ?? null,
       opponentFormationId: match.opponentFormationId,
@@ -565,11 +577,12 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
         return toSummary(await service.updateLineup(educatorId, matchId, input));
       },
       async updateDetails(educatorId, matchId, input) {
-        const { date, ...rest } = input;
+        const { date, convocationScheduledAt, ...rest } = input;
         return toSummary(
           await service.updateDetails(educatorId, matchId, {
             ...rest,
             ...(date !== undefined ? { date: date ? new Date(date) : null } : {}),
+            ...(convocationScheduledAt !== undefined ? { convocationScheduledAt: convocationScheduledAt ? new Date(convocationScheduledAt) : null } : {}),
           }),
         );
       },

@@ -449,6 +449,8 @@ export function toPersistedMatch(record: PrismaMatchRecord): PersistedMatch {
     playerStats: (record.playerStats as unknown as readonly MatchPlayerStat[] | null) ?? [],
     selectedPlayerIds: toPlayerSelection(record.selectedPlayerIds),
     convokedAt: record.convokedAt,
+    visibleBeforeConvocation: record.visibleBeforeConvocation,
+    convocationScheduledAt: record.convocationScheduledAt,
     cancelledAt: record.cancelledAt,
     cancellationNote: record.cancellationNote,
     createdAt: record.createdAt,
