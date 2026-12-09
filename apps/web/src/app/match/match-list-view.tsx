@@ -1,11 +1,11 @@
 "use client";
 
-import { matchesInScope, matchScopeLabels, type MatchScope, gameFormats, listFormations } from "@evolyfoot/domain";
+import { matchesInScope, matchScopeLabels, type MatchScope, gameFormats, listFormations, validateEventTimes } from "@evolyfoot/domain";
 import type { AttendanceEntry, GameFormat, MatchStatus, MatchVenue, PlayerSelection } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { frenchDateLabel, parseDatetimeInputValue } from "../date-format";
+import { frenchDateLabel, parseDatetimeInputValue, withTimes } from "../date-format";
 import { ConcernedPlayersPicker, type ConcernedPlayer } from "../concerned-players-picker";
 import { ConvocationSummary } from "../convocation-summary";
 import { CalendarIcon, PinIcon } from "../icons";
@@ -19,6 +19,9 @@ interface MatchSummary {
   opponent: string;
   dateLabel: string;
   date: string | null;
+  // Coup d'envoi et fin ("14:30", "16:00"), `null` pour un match plus ancien.
+  kickoffTime?: string | null;
+  endTime?: string | null;
   venue: MatchVenue;
   location?: string | null;
   gameFormat: number;
@@ -102,6 +105,8 @@ export function MatchListView() {
   // septembre") est dérivé automatiquement à l'envoi, voir createMatch ci-dessous ; l'heure elle-
   // même reste dans `date` (coup d'envoi réel).
   const [dateInput, setDateInput] = useState("");
+  // Heure de fin ("HH:MM", valeur brute d'un <input type="time">), exigée à la création.
+  const [endTime, setEndTime] = useState("");
   const [venue, setVenue] = useState<MatchVenue>("home");
   const [location, setLocation] = useState("");
   const [gameFormat, setGameFormat] = useState<GameFormat>(8);
@@ -168,6 +173,14 @@ export function MatchListView() {
 
   async function createMatch(event: FormEvent) {
     event.preventDefault();
+    // Le coup d'envoi est l'heure de la date saisie ("YYYY-MM-DDTHH:mm").
+    const timeErrors = validateEventTimes(dateInput.slice(11, 16) || null, endTime || null, true);
+    if (timeErrors.endTime) {
+      setCreateError(
+        timeErrors.endTime === "L’heure de fin doit suivre l’heure de début." ? "L’heure de fin doit suivre le coup d’envoi." : timeErrors.endTime,
+      );
+      return;
+    }
     setSubmitting(true);
     setCreateError("");
     try {
@@ -179,6 +192,7 @@ export function MatchListView() {
           opponent,
           dateLabel: date ? frenchDateLabel(date) : dateInput,
           date: date ? date.toISOString() : null,
+          endTime,
           venue,
           ...(location.trim() ? { location: location.trim() } : {}),
           gameFormat,
@@ -261,8 +275,12 @@ export function MatchListView() {
                   <input onChange={(event) => setOpponent(event.target.value)} placeholder="Ex. US Vallée" value={opponent} />
                 </label>
                 <label>
-                  Date
+                  Date et coup d’envoi
                   <input onChange={(event) => setDateInput(event.target.value)} required type="datetime-local" value={dateInput} />
+                </label>
+                <label>
+                  Heure de fin
+                  <input onChange={(event) => setEndTime(event.target.value)} required type="time" value={endTime} />
                 </label>
                 <fieldset>
                   <legend>Lieu</legend>
@@ -375,7 +393,7 @@ export function MatchListView() {
                     <h2 aria-hidden="true">{match.opponent}</h2>
                     <p aria-hidden="true" className="match-card-meta">
                       <CalendarIcon />
-                      {match.dateLabel} · {venueLabel[match.venue]}
+                      {withTimes(match.dateLabel, match.kickoffTime, match.endTime)} · {venueLabel[match.venue]}
                     </p>
                     {match.location && (
                       <p aria-hidden="true" className="match-card-meta">

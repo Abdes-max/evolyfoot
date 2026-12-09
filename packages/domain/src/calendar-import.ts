@@ -41,6 +41,17 @@ function parseDate(value: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+// Heure de fin ("16:30", heure locale de l'appareil) d'un événement importé depuis un fichier :
+// celle de DTEND si elle suit le début le même jour, sinon aucune.
+export function calendarEventEndTime(event: Pick<CalendarEvent, "date" | "endDate">): string | null {
+  const { date, endDate } = event;
+  if (!date || !endDate || endDate.getTime() <= date.getTime() || endDate.toDateString() !== date.toDateString()) {
+    return null;
+  }
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`;
+}
+
 export function parseCalendarFile(content: string): CalendarEvent[] {
   // Une ligne longue se poursuit sur la suivante, qui commence par une espace ou une tabulation.
   const lines = content

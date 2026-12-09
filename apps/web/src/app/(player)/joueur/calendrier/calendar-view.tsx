@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RsvpControl } from "../../rsvp-control";
 import { MapEmbed } from "../../../map-embed";
-import { sortChronologically, weekGroupKey, weekGroupLabel } from "../../../date-format";
+import { sortChronologically, weekGroupKey, weekGroupLabel, withTimes } from "../../../date-format";
 import { PlayerSpaceHeader } from "../../player-space-header";
 import { usePlayerDashboard } from "../use-player-dashboard";
 import { WaitingApproval } from "../../waiting-approval";
@@ -169,7 +169,8 @@ export function PlayerCalendarView() {
             id: match.id,
             date: match.date ? new Date(match.date) : null,
             title: match.opponent,
-            dateLabel: match.dateLabel,
+            // Jour, coup d'envoi et fin ; le rendez-vous est affiché à part.
+            dateLabel: withTimes(match.dateLabel, match.kickoffTime, match.endTime),
             meetingTime: match.meetingTime,
             location: match.location,
             venue: match.venue,
@@ -182,7 +183,7 @@ export function PlayerCalendarView() {
           id: competition.id,
           date: competition.date ? new Date(competition.date) : null,
           title: competition.name,
-          dateLabel: competition.dateLabel,
+          dateLabel: withTimes(competition.dateLabel, competition.startTime, competition.endTime),
           type: competition.type,
           location: competition.location ?? null,
           convoked: competition.convoked === true,
@@ -254,7 +255,7 @@ export function PlayerCalendarView() {
                               <Link className="player-space-match-link convoked" href={href}>
                                 <strong>{item.title}</strong>
                                 <span>
-                                  {item.meetingTime ? `${item.dateLabel} · ${item.meetingTime}` : item.dateLabel}
+                                  {item.meetingTime ? `${item.dateLabel} · ${item.kind === "match" ? "RDV " : ""}${item.meetingTime}` : item.dateLabel}
                                   {item.kind === "match" ? ` · ${venueLabel[item.venue]}` : ""}
                                 </span>
                                 <ResponseBadge

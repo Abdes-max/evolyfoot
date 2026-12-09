@@ -48,6 +48,9 @@ export interface MobileMatch {
   fromFeed?: boolean;
   // ISO, absent pour un match sans date réelle.
   date?: string | null;
+  // Coup d'envoi et fin ("14:30", "16:00"), absents pour un match plus ancien.
+  kickoffTime?: string | null;
+  endTime?: string | null;
   location?: string | null;
   // Joueurs concernés : `null` = tout l'effectif.
   selectedPlayerIds?: readonly string[] | null;
@@ -165,6 +168,7 @@ export interface AuthContextValue {
     gameFormat: number;
     formationId?: string;
     date?: string | null;
+    endTime?: string;
     location?: string;
     selectedPlayerIds?: readonly string[] | null;
   }): Promise<MatchResult>;
@@ -653,6 +657,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       gameFormat: number;
       formationId?: string;
       date?: string | null;
+      endTime?: string;
       location?: string;
       selectedPlayerIds?: readonly string[] | null;
     }): Promise<MatchResult> => {

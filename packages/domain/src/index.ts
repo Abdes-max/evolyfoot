@@ -133,7 +133,7 @@ export type {
   ExerciseScenario,
   TargetGeometry,
 } from "./diagram-animation";
-export { fixtureFromTitle, parseCalendarFile } from "./calendar-import";
+export { fixtureFromTitle, calendarEventEndTime, parseCalendarFile } from "./calendar-import";
 export type { CalendarEvent, ImportedFixture } from "./calendar-import";
 export { analyzeMatchup } from "./tactical-analysis";
 export type { LineBalance, MatchupAnalysis, MatchupLine } from "./tactical-analysis";

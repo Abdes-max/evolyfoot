@@ -11,6 +11,9 @@ export interface TournamentSummary {
   // ISO, voir le commentaire sur PersistedTournament.date côté base -- `null` pour une fiche
   // créée avant l'introduction de ce champ.
   date: string | null;
+  // Heures de début et de fin ("09:00", heure du club), `null` pour une fiche plus ancienne.
+  startTime: string | null;
+  endTime: string | null;
   location: string | null;
   description: string | null;
   result: string | null;
@@ -36,13 +39,24 @@ export interface TournamentGateway {
   setAttendance(educatorId: string, tournamentId: string, updates: unknown): Promise<TournamentSummary>;
   create(
     educatorId: string,
-    input: { name: string; dateLabel: string; date?: string | null; location?: string; result?: string; selectedPlayerIds?: unknown },
+    input: {
+      name: string;
+      dateLabel: string;
+      date?: string | null;
+      startTime?: string;
+      endTime?: string;
+      location?: string;
+      result?: string;
+      selectedPlayerIds?: unknown;
+    },
   ): Promise<TournamentSummary>;
   updateDetails(
     educatorId: string,
     tournamentId: string,
     input: {
       date?: string | null;
+      startTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       result?: string | null;
@@ -135,12 +149,23 @@ export function createCreateTournamentHandler(
     const date = typeof body?.date === "string" ? body.date : null;
     const result = typeof body?.result === "string" ? body.result : undefined;
     const location = typeof body?.location === "string" ? body.location : undefined;
+    const startTime = typeof body?.startTime === "string" ? body.startTime : undefined;
+    const endTime = typeof body?.endTime === "string" ? body.endTime : undefined;
     if (name === null || dateLabel === null) {
       return Response.json({ error: "Nom et date sont requis." }, { status: 400 });
     }
 
     try {
-      const tournament = await tournaments.create(educator.id, { name, dateLabel, date, location, result, selectedPlayerIds: body?.selectedPlayerIds });
+      const tournament = await tournaments.create(educator.id, {
+        name,
+        dateLabel,
+        date,
+        startTime,
+        endTime,
+        location,
+        result,
+        selectedPlayerIds: body?.selectedPlayerIds,
+      });
       return Response.json({ tournament }, { status: 201 });
     } catch (error) {
       return errorResponse(error, log);
@@ -166,6 +191,8 @@ export function createUpdateTournamentDetailsHandler(
     }
     const body = await readJsonBody(request);
     const date = body?.date === undefined ? undefined : isNullableString(body.date) ? body.date : null;
+    const startTime = body?.startTime === undefined ? undefined : isNullableString(body.startTime) ? body.startTime : null;
+    const endTime = body?.endTime === undefined ? undefined : isNullableString(body.endTime) ? body.endTime : null;
     const location = body?.location === undefined ? undefined : isNullableString(body.location) ? body.location : null;
     const description = body?.description === undefined ? undefined : isNullableString(body.description) ? body.description : null;
     const result = body?.result === undefined ? undefined : isNullableString(body.result) ? body.result : null;
@@ -173,6 +200,8 @@ export function createUpdateTournamentDetailsHandler(
       return Response.json({
         tournament: await tournaments.updateDetails(educator.id, tournamentId, {
           date,
+          startTime,
+          endTime,
           location,
           description,
           result,
@@ -235,6 +264,8 @@ export async function createTournamentGateway(): Promise<{ gateway: TournamentGa
       name: tournament.name,
       dateLabel: tournament.dateLabel,
       date: tournament.date ? tournament.date.toISOString() : null,
+      startTime: tournament.startTime,
+      endTime: tournament.endTime,
       location: tournament.location,
       description: tournament.description,
       result: tournament.result,

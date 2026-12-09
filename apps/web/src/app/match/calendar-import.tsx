@@ -1,6 +1,6 @@
 "use client";
 
-import { fixtureFromTitle, parseCalendarFile, type GameFormat, type MatchVenue } from "@evolyfoot/domain";
+import { calendarEventEndTime, fixtureFromTitle, parseCalendarFile, type GameFormat, type MatchVenue } from "@evolyfoot/domain";
 import { useRef, useState, type ChangeEvent } from "react";
 import { frenchDateLabel } from "../date-format";
 
@@ -9,6 +9,7 @@ interface Candidate {
   opponent: string;
   venue: MatchVenue;
   date: Date | null;
+  endTime: string | null;
   location: string | null;
   duplicate: boolean;
   selected: boolean;
@@ -55,7 +56,15 @@ export function CalendarImport<CreatedMatch>({ teamName, gameFormat, formationId
             match.opponent.toLowerCase() === fixture.opponent.toLowerCase() && date !== null && match.date !== null && sameDay(new Date(match.date), date),
         );
         const upcoming = date === null || date.getTime() >= now;
-        return { key: `${index}-${calendarEvent.title}`, ...fixture, date, location: calendarEvent.location, duplicate, selected: upcoming && !duplicate };
+        return {
+          key: `${index}-${calendarEvent.title}`,
+          ...fixture,
+          date,
+          endTime: calendarEventEndTime(calendarEvent),
+          location: calendarEvent.location,
+          duplicate,
+          selected: upcoming && !duplicate,
+        };
       }),
     );
   }
@@ -78,6 +87,7 @@ export function CalendarImport<CreatedMatch>({ teamName, gameFormat, formationId
           opponent: candidate.opponent,
           dateLabel: candidate.date ? frenchDateLabel(candidate.date) : "Date à préciser",
           date: candidate.date ? candidate.date.toISOString() : null,
+          ...(candidate.endTime ? { endTime: candidate.endTime } : {}),
           venue: candidate.venue,
           gameFormat,
           formationId,

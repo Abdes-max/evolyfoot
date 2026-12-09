@@ -18,6 +18,8 @@ const summary: PlateauSummary = {
   name: "Plateau de rentrée",
   dateLabel: "14 septembre 2026",
   date: null,
+  startTime: null,
+  endTime: null,
   location: null,
   description: null,
   result: null,
@@ -120,6 +122,36 @@ describe("createUpdatePlateauDetailsHandler", () => {
       () => undefined,
     );
     expect((await handler(request("PATCH", { location: "Stade X" }), "p1")).status).toBe(401);
+  });
+
+  it("transmet les heures de début et de fin, à la création comme à la modification", async () => {
+    const created: unknown[] = [];
+    const create = createCreatePlateauHandler(
+      authenticated,
+      {
+        create: async (_id, input) => {
+          created.push(input);
+          return summary;
+        },
+      },
+      () => undefined,
+    );
+    await create(request("POST", { name: "Nom", dateLabel: "12 avril", startTime: "09:00", endTime: "17:30" }));
+    expect(created).toEqual([expect.objectContaining({ startTime: "09:00", endTime: "17:30" })]);
+
+    const updated: unknown[] = [];
+    const update = createUpdatePlateauDetailsHandler(
+      authenticated,
+      {
+        updateDetails: async (_educatorId, _id, input) => {
+          updated.push(input);
+          return summary;
+        },
+      },
+      () => undefined,
+    );
+    await update(request("PATCH", { startTime: "10:00", endTime: null }), "id");
+    expect(updated).toEqual([expect.objectContaining({ startTime: "10:00", endTime: null })]);
   });
 
   it("forwards only the provided fields, leaving the rest untouched", async () => {

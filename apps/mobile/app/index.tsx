@@ -27,7 +27,7 @@ import { TeamCrest } from "../components/team-crest";
 import { ThemeToggle } from "../components/theme-toggle";
 import { NotificationBell } from "../components/notification-bell";
 import { useAuth, type MobileMatch } from "../lib/auth-context";
-import { competitionKinds, type Competition, type CompetitionKind } from "../lib/competitions";
+import { competitionKinds, withTimes, type Competition, type CompetitionKind } from "../lib/competitions";
 import { useUnread } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
 
@@ -239,7 +239,9 @@ export default function HomeScreen() {
             <>
               <View style={styles.metaRow}>
                 <CalendarIcon color={colors.muted} size={14} />
-                <Text style={styles.eyebrow}>{`${nextEventKindLabels[nextCompetition.kind]} · ${nextCompetition.item.dateLabel}`.toUpperCase()}</Text>
+                <Text style={styles.eyebrow}>
+                  {`${nextEventKindLabels[nextCompetition.kind]} · ${withTimes(nextCompetition.item.dateLabel, nextCompetition.item.startTime, nextCompetition.item.endTime)}`.toUpperCase()}
+                </Text>
               </View>
               <Text style={styles.cardTitle}>{nextCompetition.item.name}</Text>
               {nextCompetition.item.location ? (
@@ -253,7 +255,7 @@ export default function HomeScreen() {
             <>
               <View style={styles.metaRow}>
                 <CalendarIcon color={colors.muted} size={14} />
-                <Text style={styles.eyebrow}>{`Match · ${nextMatch.dateLabel}`.toUpperCase()}</Text>
+                <Text style={styles.eyebrow}>{`Match · ${withTimes(nextMatch.dateLabel, nextMatch.kickoffTime, nextMatch.endTime)}`.toUpperCase()}</Text>
               </View>
               <View style={styles.versus}>
                 <Text style={styles.versusTeam}>{nextMatch.venue === "home" ? (team?.name ?? "Mon équipe") : nextMatch.opponent}</Text>

@@ -23,6 +23,7 @@ const match: MatchSummary = {
   kickoffTime: null,
   meetingOffsetMinutes: null,
   meetingTime: null,
+  endTime: null,
   location: null,
   description: null,
   venue: "home",

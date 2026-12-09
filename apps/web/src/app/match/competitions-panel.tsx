@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { frenchDateLabel, parseDateInputValue, sortChronologically } from "../date-format";
+import { frenchDateLabel, parseDateInputValue, sortChronologically, withTimes } from "../date-format";
+import { validateEventTimes } from "@evolyfoot/domain";
 import type { AttendanceEntry, MatchScope, PlayerSelection } from "@evolyfoot/domain";
 import { ConcernedPlayersPicker, type ConcernedPlayer } from "../concerned-players-picker";
 import { ConvocationSummary } from "../convocation-summary";
@@ -14,6 +15,8 @@ interface Competition {
   name: string;
   dateLabel: string;
   date: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
   location?: string | null;
   result: string | null;
   finishedAt?: string | null;
@@ -57,6 +60,9 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
   // "YYYY-MM-DD" (valeur brute d'un <input type="date">) -- dateLabel en dérive automatiquement
   // à l'envoi, voir add() ci-dessous.
   const [dateInput, setDateInput] = useState("");
+  // Heures de début et de fin ("HH:MM", valeur brute d'un <input type="time">), exigées à la création.
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
   const [result, setResult] = useState("");
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
@@ -89,6 +95,11 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
 
   async function add(event: FormEvent) {
     event.preventDefault();
+    const timeErrors = validateEventTimes(startTime || null, endTime || null, true);
+    if (timeErrors.startTime || timeErrors.endTime) {
+      setError(timeErrors.startTime ?? timeErrors.endTime!);
+      return;
+    }
     setAdding(true);
     setError("");
     try {
@@ -100,6 +111,8 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
           name,
           dateLabel: date ? frenchDateLabel(date) : dateInput,
           date: date ? date.toISOString() : null,
+          startTime,
+          endTime,
           location: location.trim() || undefined,
           result: result || undefined,
           selectedPlayerIds,
@@ -113,6 +126,8 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
       setItems((current) => [body[itemKey], ...current]);
       setName("");
       setDateInput("");
+      setStartTime("");
+      setEndTime("");
       setResult("");
       setLocation("");
       setSelectedPlayerIds(null);
@@ -146,6 +161,16 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
         <form className="competitions-form" onSubmit={add}>
           <input onChange={(event) => setName(event.target.value)} placeholder={`Nom du ${singular}`} value={name} />
           <input aria-label="Date" onChange={(event) => setDateInput(event.target.value)} required type="date" value={dateInput} />
+          <div className="competitions-form-times">
+            <label>
+              Début
+              <input onChange={(event) => setStartTime(event.target.value)} required type="time" value={startTime} />
+            </label>
+            <label>
+              Fin
+              <input onChange={(event) => setEndTime(event.target.value)} required type="time" value={endTime} />
+            </label>
+          </div>
           <input onChange={(event) => setResult(event.target.value)} placeholder="Bilan (optionnel)" value={result} />
           <div className="competitions-form-place">
             <PlaceInput onChange={setLocation} value={location} />
@@ -195,7 +220,7 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
                   <h2 aria-hidden="true">{item.name}</h2>
                   <p aria-hidden="true" className="match-card-meta">
                     <CalendarIcon />
-                    {item.dateLabel}
+                    {withTimes(item.dateLabel, item.startTime, item.endTime)}
                   </p>
                   {item.location && (
                     <p aria-hidden="true" className="match-card-meta">

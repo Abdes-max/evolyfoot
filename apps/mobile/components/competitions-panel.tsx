@@ -1,14 +1,22 @@
 import { colors, radii, spacing } from "@evolyfoot/design-tokens";
 import { router, useFocusEffect } from "expo-router";
-import type { PlayerSelection } from "@evolyfoot/domain";
+import { validateEventTimes, type PlayerSelection } from "@evolyfoot/domain";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
-import { competitionDateLabel, competitionKinds, isPastCompetition, sortCompetitions, type Competition, type CompetitionKind } from "../lib/competitions";
+import {
+  competitionDateLabel,
+  competitionKinds,
+  isPastCompetition,
+  sortCompetitions,
+  withTimes,
+  type Competition,
+  type CompetitionKind,
+} from "../lib/competitions";
 import { ConcernedPlayersPicker, type ConcernedPlayer } from "./concerned-players-picker";
 import { ConvocationSummary } from "./convocation-summary";
 import { CalendarIcon, PinIcon } from "./icons";
-import { DateTimeField } from "./date-time-field";
+import { DateTimeField, TimeField } from "./date-time-field";
 import { PlaceInput } from "./place-input";
 import { themedStyles } from "../lib/themed-styles";
 
@@ -27,6 +35,9 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [dateValue, setDateValue] = useState<Date | null>(null);
+  // Heures de début et de fin ("HH:MM"), exigées à la création.
+  const [startTime, setStartTime] = useState<string | null>(null);
+  const [endTime, setEndTime] = useState<string | null>(null);
   const [result, setResult] = useState("");
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
@@ -69,6 +80,11 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
       setError("Indique un nom et une date.");
       return;
     }
+    const timeErrors = validateEventTimes(startTime, endTime, true);
+    if (timeErrors.startTime || timeErrors.endTime) {
+      setError(timeErrors.startTime ?? timeErrors.endTime!);
+      return;
+    }
     setSubmitting(true);
     setError("");
     const iso = `${date}T00:00:00.000Z`;
@@ -78,6 +94,8 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
         name: name.trim(),
         dateLabel: competitionDateLabel(iso),
         date: iso,
+        startTime,
+        endTime,
         location: location.trim() || undefined,
         result: result.trim() || undefined,
         selectedPlayerIds,
@@ -92,6 +110,8 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
     setItems((current) => [body[itemKey], ...current]);
     setName("");
     setDateValue(null);
+    setStartTime(null);
+    setEndTime(null);
     setResult("");
     setLocation("");
     setSelectedPlayerIds(null);
@@ -113,6 +133,16 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
         <View style={styles.form}>
           <TextInput accessibilityLabel={`Nom du ${singular}`} onChangeText={setName} placeholder={`Nom du ${singular}`} style={styles.input} value={name} />
           <DateTimeField label="Date" mode="date" onChange={setDateValue} value={dateValue} />
+          <View style={styles.timesRow}>
+            <View style={styles.timeColumn}>
+              <Text style={styles.timeLabel}>Début</Text>
+              <TimeField label="Heure de début" onChange={setStartTime} value={startTime} />
+            </View>
+            <View style={styles.timeColumn}>
+              <Text style={styles.timeLabel}>Fin</Text>
+              <TimeField label="Heure de fin" onChange={setEndTime} value={endTime} />
+            </View>
+          </View>
           <PlaceInput onChange={setLocation} value={location} />
           <TextInput accessibilityLabel="Bilan" onChangeText={setResult} placeholder="Bilan (optionnel)" style={styles.input} value={result} />
           <ConcernedPlayersPicker
@@ -154,7 +184,7 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
               <Text style={styles.cardTitle}>{item.name}</Text>
               <View style={styles.metaRow}>
                 <CalendarIcon color={colors.primary} size={16} />
-                <Text style={styles.cardBody}>{item.dateLabel}</Text>
+                <Text style={styles.cardBody}>{withTimes(item.dateLabel, item.startTime, item.endTime)}</Text>
               </View>
               {item.location ? (
                 <View style={styles.metaRow}>
@@ -198,6 +228,9 @@ const styles = themedStyles(() =>
     form: { marginTop: 12, padding: spacing.md, gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md, backgroundColor: colors.surface },
     input: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: radii.sm, padding: 12, color: colors.ink },
     fieldError: { color: colors.danger, fontSize: 12 },
+    timesRow: { flexDirection: "row", gap: 10 },
+    timeColumn: { flex: 1, gap: 4 },
+    timeLabel: { color: colors.muted, fontSize: 12, fontWeight: "700" },
     actions: { flexDirection: "row", gap: 10 },
     submitButton: {
       minHeight: 44,

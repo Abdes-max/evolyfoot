@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixtureFromTitle, parseCalendarFile } from "./calendar-import";
+import { calendarEventEndTime, fixtureFromTitle, parseCalendarFile } from "./calendar-import";
 
 const file = [
   "BEGIN:VCALENDAR",
@@ -50,6 +50,13 @@ describe("lecture d'un calendrier .ics", () => {
     const [event] = parseCalendarFile("BEGIN:VEVENT\nSUMMARY:Match\nDTSTART:demain\nEND:VEVENT");
 
     expect(event).toEqual({ title: "Match", date: null, endDate: null, location: null, uid: null });
+  });
+
+  it("déduit l'heure de fin locale d'un événement, seulement si elle suit le début le même jour", () => {
+    const date = new Date(2026, 10, 7, 14, 0);
+    expect(calendarEventEndTime({ date, endDate: new Date(2026, 10, 7, 15, 30) })).toBe("15:30");
+    expect(calendarEventEndTime({ date, endDate: new Date(2026, 10, 8, 10, 0) })).toBeNull();
+    expect(calendarEventEndTime({ date, endDate: null })).toBeNull();
   });
 
   it("ne lit rien dans un fichier sans événement", () => {

@@ -341,14 +341,20 @@ test("l’éducateur enregistre un tournoi et un plateau depuis Matchs & compét
   await tournoiForm.getByRole("button", { name: "Ajouter un tournoi" }).click();
   await tournoiForm.getByPlaceholder("Nom du tournoi").fill("Tournoi de printemps");
   await tournoiForm.getByLabel("Date").fill("2027-04-12");
+  // Heures de début et de fin, exigées à la création.
+  await tournoiForm.getByLabel("Début").fill("09:00");
+  await tournoiForm.getByLabel("Fin").fill("17:30");
   await tournoiForm.getByRole("button", { name: "Ajouter" }).click();
   await expect(tournoiForm.getByText("Tournoi de printemps")).toBeVisible();
+  await expect(tournoiForm.getByText(/09:00 – 17:30/)).toBeVisible();
 
   await page.getByRole("tab", { name: "Plateaux" }).click();
   const plateauForm = page.locator(".competitions-panel", { hasText: "Plateaux" });
   await plateauForm.getByRole("button", { name: "Ajouter un plateau" }).click();
   await plateauForm.getByPlaceholder("Nom du plateau").fill("Plateau de rentrée");
   await plateauForm.getByLabel("Date").fill("2027-09-14");
+  await plateauForm.getByLabel("Début").fill("10:00");
+  await plateauForm.getByLabel("Fin").fill("12:00");
   await plateauForm.getByRole("button", { name: "Ajouter" }).click();
   await expect(plateauForm.getByText("Plateau de rentrée")).toBeVisible();
 });

@@ -9,6 +9,9 @@ export interface PlateauSummary {
   name: string;
   dateLabel: string;
   date: string | null;
+  // Heures de début et de fin ("09:00", heure du club), `null` pour une fiche plus ancienne.
+  startTime: string | null;
+  endTime: string | null;
   location: string | null;
   description: string | null;
   result: string | null;
@@ -33,13 +36,24 @@ export interface PlateauGateway {
   setAttendance(educatorId: string, plateauId: string, updates: unknown): Promise<PlateauSummary>;
   create(
     educatorId: string,
-    input: { name: string; dateLabel: string; date?: string | null; location?: string; result?: string; selectedPlayerIds?: unknown },
+    input: {
+      name: string;
+      dateLabel: string;
+      date?: string | null;
+      startTime?: string;
+      endTime?: string;
+      location?: string;
+      result?: string;
+      selectedPlayerIds?: unknown;
+    },
   ): Promise<PlateauSummary>;
   updateDetails(
     educatorId: string,
     plateauId: string,
     input: {
       date?: string | null;
+      startTime?: string | null;
+      endTime?: string | null;
       location?: string | null;
       description?: string | null;
       result?: string | null;
@@ -130,12 +144,23 @@ export function createCreatePlateauHandler(
     const date = typeof body?.date === "string" ? body.date : null;
     const result = typeof body?.result === "string" ? body.result : undefined;
     const location = typeof body?.location === "string" ? body.location : undefined;
+    const startTime = typeof body?.startTime === "string" ? body.startTime : undefined;
+    const endTime = typeof body?.endTime === "string" ? body.endTime : undefined;
     if (name === null || dateLabel === null) {
       return Response.json({ error: "Nom et date sont requis." }, { status: 400 });
     }
 
     try {
-      const plateau = await plateaux.create(educator.id, { name, dateLabel, date, location, result, selectedPlayerIds: body?.selectedPlayerIds });
+      const plateau = await plateaux.create(educator.id, {
+        name,
+        dateLabel,
+        date,
+        startTime,
+        endTime,
+        location,
+        result,
+        selectedPlayerIds: body?.selectedPlayerIds,
+      });
       return Response.json({ plateau }, { status: 201 });
     } catch (error) {
       return errorResponse(error, log);
@@ -161,6 +186,8 @@ export function createUpdatePlateauDetailsHandler(
     }
     const body = await readJsonBody(request);
     const date = body?.date === undefined ? undefined : isNullableString(body.date) ? body.date : null;
+    const startTime = body?.startTime === undefined ? undefined : isNullableString(body.startTime) ? body.startTime : null;
+    const endTime = body?.endTime === undefined ? undefined : isNullableString(body.endTime) ? body.endTime : null;
     const location = body?.location === undefined ? undefined : isNullableString(body.location) ? body.location : null;
     const description = body?.description === undefined ? undefined : isNullableString(body.description) ? body.description : null;
     const result = body?.result === undefined ? undefined : isNullableString(body.result) ? body.result : null;
@@ -168,6 +195,8 @@ export function createUpdatePlateauDetailsHandler(
       return Response.json({
         plateau: await plateaux.updateDetails(educator.id, plateauId, {
           date,
+          startTime,
+          endTime,
           location,
           description,
           result,
@@ -230,6 +259,8 @@ export async function createPlateauGateway(): Promise<{ gateway: PlateauGateway;
       name: plateau.name,
       dateLabel: plateau.dateLabel,
       date: plateau.date ? plateau.date.toISOString() : null,
+      startTime: plateau.startTime,
+      endTime: plateau.endTime,
       location: plateau.location,
       description: plateau.description,
       result: plateau.result,

@@ -1,5 +1,5 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
-import { gameFormats, listFormations, matchesInScope, matchScopeLabels } from "@evolyfoot/domain";
+import { gameFormats, listFormations, matchesInScope, matchScopeLabels, validateEventTimes } from "@evolyfoot/domain";
 import type { GameFormat, MatchScope, MatchStatus, MatchVenue, PlayerSelection } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
 import { usePullToRefresh } from "../lib/pull-to-refresh";
@@ -11,7 +11,8 @@ import { CompetitionsPanel } from "../components/competitions-panel";
 import { ConvocationSummary } from "../components/convocation-summary";
 import { ConcernedPlayersPicker } from "../components/concerned-players-picker";
 import { CalendarIcon, PinIcon } from "../components/icons";
-import { DateTimeField } from "../components/date-time-field";
+import { DateTimeField, TimeField, timeOfDayFromDate } from "../components/date-time-field";
+import { withTimes } from "../lib/competitions";
 import { PlaceInput } from "../components/place-input";
 import { useAuth, type MobileMatch } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
@@ -43,6 +44,8 @@ export default function MatchListScreen() {
   const [creating, setCreating] = useState(false);
   const [opponent, setOpponent] = useState("");
   const [date, setDate] = useState<Date | null>(null);
+  // Heure de fin ("HH:MM"), exigée à la création ; le début est le coup d'envoi porté par `date`.
+  const [endTime, setEndTime] = useState<string | null>(null);
   const [venue, setVenue] = useState<MatchVenue>("home");
   const [location, setLocation] = useState("");
   // `null` tant que le coach n'a pas explicitement choisi un format : dérivé du format de
@@ -82,6 +85,15 @@ export default function MatchListScreen() {
   const shownMatches = matchesInScope(matches, scope, now);
 
   async function submitCreate() {
+    if (date) {
+      const timeErrors = validateEventTimes(timeOfDayFromDate(date), endTime, true);
+      if (timeErrors.endTime) {
+        setCreateError(
+          timeErrors.endTime === "L’heure de fin doit suivre l’heure de début." ? "L’heure de fin doit suivre le coup d’envoi." : timeErrors.endTime,
+        );
+        return;
+      }
+    }
     setSubmitting(true);
     setCreateError("");
     const result = await createMatch({
@@ -89,6 +101,7 @@ export default function MatchListScreen() {
       // Même libellé que le web (frenchDateLabel) : « samedi 12 septembre », l’heure reste dans `date`.
       dateLabel: date ? date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "",
       date: date ? date.toISOString() : null,
+      ...(endTime ? { endTime } : {}),
       venue,
       gameFormat,
       formationId,
@@ -152,6 +165,8 @@ export default function MatchListScreen() {
             <TextInput onChangeText={setOpponent} placeholder="Ex. US Vallée" style={styles.input} value={opponent} />
             <Text style={styles.label}>Date</Text>
             <DateTimeField label="Date et heure du match" onChange={setDate} value={date} />
+            <Text style={styles.label}>Heure de fin</Text>
+            <TimeField label="Heure de fin du match" onChange={setEndTime} value={endTime} />
 
             <Text style={styles.label}>Lieu</Text>
             <View style={styles.choiceRow}>
@@ -270,7 +285,7 @@ export default function MatchListScreen() {
               <View style={styles.metaRow}>
                 <CalendarIcon color={colors.primary} size={16} />
                 <Text style={styles.cardBody}>
-                  {match.dateLabel} · {venueLabel[match.venue]}
+                  {withTimes(match.dateLabel, match.kickoffTime, match.endTime)} · {venueLabel[match.venue]}
                 </Text>
               </View>
               {match.location ? (

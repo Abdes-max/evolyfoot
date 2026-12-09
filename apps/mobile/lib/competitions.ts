@@ -1,3 +1,4 @@
+import { eventTimeRangeLabel } from "@evolyfoot/domain";
 import type { AttendanceEntry, CompetitionGame, CompetitionLineup } from "@evolyfoot/domain";
 
 // Tournois et plateaux : même API REST côté web (competitions-panel.tsx), seules les clés de la
@@ -9,6 +10,9 @@ export interface Competition {
   name: string;
   dateLabel: string;
   date: string | null;
+  // Heures de début et de fin ("09:00"), absentes pour une fiche plus ancienne.
+  startTime?: string | null;
+  endTime?: string | null;
   location: string | null;
   description: string | null;
   result: string | null;
@@ -60,4 +64,11 @@ export function sortCompetitions<T extends Pick<Competition, "date">>(items: rea
     }
     return new Date(a.date).getTime() - new Date(b.date).getTime();
   });
+}
+
+// « Samedi 12 septembre · 09:00 – 17:30 » : jour suivi des heures de début et de fin d'un match,
+// tournoi ou plateau ; le jour seul pour une fiche sans heures.
+export function withTimes(dateLabel: string, startTime?: string | null, endTime?: string | null): string {
+  const times = eventTimeRangeLabel(startTime ?? null, endTime ?? null);
+  return times ? `${dateLabel} · ${times}` : dateLabel;
 }
