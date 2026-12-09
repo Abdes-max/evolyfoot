@@ -42,11 +42,12 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
       setFeedback("Choisis la date et l’heure d’envoi.");
       return;
     }
-    void save({ convocationScheduledAt: date.toISOString() }, "Envoi planifié.");
+    void save({ convocationScheduledAt: date.toISOString() }, "");
   }
 
   return (
     <div className="match-convocation-planning">
+      <p className="match-convocation-planning-title">Avant l’envoi</p>
       <label className="match-convocation-visibility">
         <input
           checked={value.visibleBeforeConvocation}
@@ -59,29 +60,40 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
           }
           type="checkbox"
         />
-        Visible par les joueurs avant la convocation
+        <span>
+          Visible par les joueurs avant la convocation
+          <small>Ils voient la date et le lieu, sans pouvoir répondre.</small>
+        </span>
       </label>
 
       {value.convocationScheduledAt ? (
-        <p className="match-convocation-scheduled">
-          Envoi planifié {dateTimeLabel(value.convocationScheduledAt)}.{" "}
-          <button className="text-button" disabled={saving} onClick={() => void save({ convocationScheduledAt: null }, "Planification annulée.")} type="button">
+        <div className="match-convocation-scheduled">
+          <p>
+            <strong>Envoi planifié</strong>
+            {dateTimeLabel(value.convocationScheduledAt)}
+          </p>
+          <button
+            className="match-details-save"
+            disabled={saving}
+            onClick={() => void save({ convocationScheduledAt: null }, "Planification annulée.")}
+            type="button"
+          >
             Annuler la planification
           </button>
-        </p>
+        </div>
       ) : (
         <div className="match-convocation-schedule">
           <label>
-            Planifier l’envoi
+            <span>Planifier l’envoi</span>
             <input onChange={(event) => setScheduleInput(event.target.value)} type="datetime-local" value={scheduleInput} />
           </label>
-          <button className="secondary" disabled={saving || !scheduleInput} onClick={schedule} type="button">
-            Planifier
+          <button className="match-details-save" disabled={saving || !scheduleInput} onClick={schedule} type="button">
+            Planifier l’envoi
           </button>
         </div>
       )}
       {feedback && (
-        <p className="field-hint" role="status">
+        <p className="match-convocation-feedback" role="status">
           {feedback}
         </p>
       )}

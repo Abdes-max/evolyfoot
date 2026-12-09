@@ -1647,39 +1647,102 @@ span.match-pitch-token-face {
 
 /* Avant la convocation : visibilité côté joueurs et envoi planifié (match-convocation-planning.tsx). */
 .match-convocation-planning {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-
+.match-convocation-planning-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .match-convocation-visibility {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  align-items: flex-start;
+  gap: 12px;
   min-height: 44px;
-  font-weight: 600;
+  cursor: pointer;
 }
-
 .match-convocation-visibility input {
+  flex: none;
   width: 20px;
   height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
 }
-
+.match-convocation-visibility span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.match-convocation-visibility small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
 .match-convocation-schedule {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.75rem;
+  gap: 10px;
 }
-
 .match-convocation-schedule label {
-  display: grid;
-  gap: 0.35rem;
-  font-weight: 600;
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 5px;
 }
-
+.match-convocation-schedule label span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.match-convocation-schedule input {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] .match-convocation-schedule input {
+  color-scheme: light;
+}
+.match-convocation-schedule .match-details-save:disabled {
+  opacity: 0.45;
+}
 .match-convocation-scheduled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft, transparent);
+}
+.match-convocation-scheduled p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
+  font-size: 14px;
+}
+.match-convocation-scheduled strong {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
 }

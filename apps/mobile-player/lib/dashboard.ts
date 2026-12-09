@@ -22,6 +22,8 @@ export interface UpcomingMatch {
   endTime?: string | null;
   meetingTime: string | null;
   location: string | null;
+  // Domicile ou extérieur ; absent d'une réponse d'un serveur plus ancien.
+  venue?: "home" | "away";
   convoked: boolean;
   // Match annulé par le coach, et la raison donnée.
   cancelled?: boolean;
@@ -99,6 +101,8 @@ export interface AgendaEvent {
   location: string | null;
   date: string | null;
   myStatus: AttendanceStatus | null;
+  // Match : domicile ou extérieur.
+  venue?: "home" | "away";
   // Un joueur hors de la composition n'a pas à répondre pour ce match ; une séance pas encore
   // convoquée est seulement « programmée ».
   canRespond: boolean;
@@ -129,6 +133,7 @@ export function buildAgenda(dashboard: Dashboard, now: number, scope: "upcoming"
       title: `Match contre ${match.opponent}`,
       dateLabel: match.dateLabel,
       time: matchTime(match),
+      venue: match.venue,
       location: match.location,
       date: match.date,
       myStatus: match.myStatus,

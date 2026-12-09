@@ -451,6 +451,50 @@ test("l’éducateur envoie la convocation depuis la fiche d’un match déjà c
   expect(convokeRequests).toBe(1);
 });
 
+test("l’éducateur rend un match visible avant la convocation et en planifie l’envoi", async ({ page }) => {
+  await page.route("**/api/roster", (route) =>
+    route.fulfill({ json: { players: [{ id: "player-1", name: "Kylian", photo: null, birthDate: null, phone: null, email: null }] } }),
+  );
+  const match: Record<string, unknown> = {
+    id: "match-2",
+    opponent: "FC Rivière",
+    dateLabel: "Samedi 19 décembre",
+    date: "2099-12-19T14:00:00.000Z",
+    location: null,
+    description: null,
+    venue: "away",
+    gameFormat: 8,
+    formationId: "3-3-1",
+    status: "scheduled",
+    lineup: [],
+    captainPlayerId: null,
+    substitutePlayerIds: [],
+    convokedAt: null,
+    visibleBeforeConvocation: false,
+    convocationScheduledAt: null,
+  };
+  const patches: Array<Record<string, unknown>> = [];
+  await page.route("**/api/matches/match-2/details", (route) => {
+    const patch = JSON.parse(route.request().postData() ?? "{}");
+    patches.push(patch);
+    Object.assign(match, patch);
+    return route.fulfill({ json: { match } });
+  });
+  await page.route("**/api/matches/match-2", (route) => route.fulfill({ json: { match } }));
+
+  await page.goto("/match/match-2");
+  await expect(page.getByText("Les joueurs ne voient pas encore le match")).toBeVisible();
+  await page.getByLabel("Visible par les joueurs avant la convocation").check();
+  await expect(page.getByText("Les joueurs voient le match, sans pouvoir répondre.")).toBeVisible();
+
+  await page.getByLabel("Planifier l’envoi").fill("2099-12-17T18:00");
+  await page.getByRole("button", { name: "Planifier l’envoi" }).click();
+  await expect(page.getByText(/Envoi planifié/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Annuler la planification" }).click();
+  await expect(page.getByText("Planification annulée.")).toBeVisible();
+  expect(patches.map((patch) => Object.keys(patch)[0])).toEqual(["visibleBeforeConvocation", "convocationScheduledAt", "convocationScheduledAt"]);
+});
+
 test("l’éducateur envoie la convocation depuis la fiche d’une séance, à tout l’effectif", async ({ page }) => {
   await page.route("**/api/roster", (route) =>
     route.fulfill({
