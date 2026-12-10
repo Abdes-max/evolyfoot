@@ -38,6 +38,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.evolyfoot.player",
+      "associatedDomains": ["webcredentials:evolyfoot.com"],
       "config": {
         "usesNonExemptEncryption": false
       },

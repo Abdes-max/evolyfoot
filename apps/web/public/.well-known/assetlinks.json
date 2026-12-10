@@ -1,0 +1,18 @@
+[
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.evolyfoot.coach",
+      "sha256_cert_fingerprints": ["1E:AD:30:DE:84:16:63:90:20:00:C3:A5:B2:DD:A4:36:E5:79:5E:39:F0:89:EF:76:C3:DF:56:EF:DE:65:EF:25"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.evolyfoot.player",
+      "sha256_cert_fingerprints": ["35:E5:08:26:17:CE:46:6B:85:F7:88:7B:2A:81:22:0B:99:2D:5E:FD:06:CB:4A:10:AE:B7:E6:D2:FA:5D:8B:F4"]
+    }
+  }
+]
