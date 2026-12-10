@@ -1,6 +1,6 @@
 import { colors, fonts, radii, spacing } from "@evolyfoot/design-tokens";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { apiBaseUrl } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { fetchBilling, syncAppStoreBilling, type BillingState } from "../lib/billing";
@@ -9,12 +9,17 @@ import {
   coachPlans,
   inAppPurchaseAvailable,
   manageSubscriptions,
+  offerCodeRedemptionAvailable,
   onStoreSubscription,
   redeemOfferCode,
   restorePurchases,
+  storeName,
   type CoachPlan,
 } from "../lib/purchases";
 import { themedStyles } from "../lib/themed-styles";
+
+const manageSubscriptionsUrl =
+  Platform.OS === "android" ? "https://play.google.com/store/account/subscriptions" : "https://apps.apple.com/account/subscriptions";
 
 const periodLabels: Record<CoachPlan["period"], { title: string; per: string; detail: string }> = {
   monthly: { title: "Mensuel", per: "/mois", detail: "Renouvelé chaque mois" },
@@ -25,8 +30,8 @@ function longDate(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 }
 
-// Abonnement Coach dans l'appli iPhone : achat intégré Apple (App Store), restauration des achats et
-// gestion depuis les réglages Apple. La formule de base : 1 coach et 1 équipe.
+// Abonnement Coach dans l'appli : achat intégré Apple (iPhone) ou Google Play (Android), restauration des
+// achats et gestion depuis les réglages du magasin. La formule de base : 1 coach et 1 équipe.
 export default function SubscriptionScreen() {
   const { educator, apiRequest } = useAuth();
   const [billing, setBilling] = useState<BillingState | null | undefined>(undefined);
@@ -57,7 +62,7 @@ export default function SubscriptionScreen() {
       .catch(() => {
         if (!cancelled) {
           setPlans([]);
-          setMessage("Impossible de charger les offres de l’App Store pour le moment.");
+          setMessage(`Impossible de charger les offres ${Platform.OS === "android" ? "de Google Play" : "de l’App Store"} pour le moment.`);
         }
       });
     return () => {
@@ -120,7 +125,7 @@ export default function SubscriptionScreen() {
     try {
       await restorePurchases(coachId);
       const updated = await refreshFromStore();
-      setMessage(updated?.access.state === "subscribed" ? "Abonnement restauré." : "Aucun abonnement à restaurer pour ce compte Apple.");
+      setMessage(updated?.access.state === "subscribed" ? "Abonnement restauré." : `Aucun abonnement à restaurer pour ce compte ${storeName}.`);
     } catch {
       setMessage("Impossible de restaurer les achats pour le moment.");
     } finally {
@@ -140,7 +145,7 @@ export default function SubscriptionScreen() {
 
   async function manage() {
     if (!coachId) return;
-    await manageSubscriptions(coachId).catch(() => Linking.openURL("https://apps.apple.com/account/subscriptions"));
+    await manageSubscriptions(coachId).catch(() => Linking.openURL(manageSubscriptionsUrl));
   }
 
   if (billing === undefined) {
@@ -206,8 +211,9 @@ export default function SubscriptionScreen() {
               </TouchableOpacity>
             ))}
             <Text style={styles.legal}>
-              Paiement débité sur ton compte Apple à la confirmation de l’achat. L’abonnement se renouvelle automatiquement, sauf résiliation au moins 24 h
-              avant la fin de la période en cours, depuis les réglages de ton compte Apple.
+              {Platform.OS === "android"
+                ? "Paiement débité sur ton compte Google Play à la confirmation de l’achat. L’abonnement se renouvelle automatiquement, sauf résiliation avant la fin de la période en cours, depuis les abonnements du Play Store."
+                : "Paiement débité sur ton compte Apple à la confirmation de l’achat. L’abonnement se renouvelle automatiquement, sauf résiliation au moins 24 h avant la fin de la période en cours, depuis les réglages de ton compte Apple."}
             </Text>
           </>
         )}
@@ -221,7 +227,7 @@ export default function SubscriptionScreen() {
           </TouchableOpacity>
         ) : null}
 
-        {canBuy ? (
+        {canBuy && offerCodeRedemptionAvailable() ? (
           <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={redeem} style={styles.link}>
             <Text style={styles.linkText}>J’ai un code promo</Text>
           </TouchableOpacity>

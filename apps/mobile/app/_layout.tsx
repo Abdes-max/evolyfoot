@@ -3,7 +3,7 @@ import { router, Stack, usePathname } from "expo-router";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState, type ReactNode } from "react";
-import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CoachTabBar } from "../components/coach-tab-bar";
 import { SetupGuide } from "../components/setup-guide";
 import { NotificationBell } from "../components/notification-bell";
@@ -37,16 +37,16 @@ function billingPopupMessage(billing: BillingState): string {
   return subscribeInApp() ? `${ended} Abonne-toi pour retrouver un accès complet à EvolyFoot.` : ended;
 }
 
-// Sur iPhone, l'abonnement ne se propose que par l'achat intégré (règle 3.1.1 de l'App Store).
+// L'abonnement ne se propose que par l'achat intégré (règle 3.1.1 de l'App Store, règles de paiement de
+// Google Play).
 function subscribeInApp(): boolean {
-  return Platform.OS !== "ios" || inAppPurchaseAvailable();
+  return inAppPurchaseAvailable();
 }
 
 const PUBLIC_ROUTES = ["/connexion", "/inscription"];
 
 // Seuls le profil et l'abonnement restent ouverts quand l'essai est terminé et que l'accès est bloqué
-// (BILLING_ENFORCED) : sur iPhone l'abonnement se prend dans l'appli (achat intégré Apple, règle 3.1.1 de
-// l'App Store), sur Android le profil renvoie vers le site.
+// (BILLING_ENFORCED) : l'abonnement se prend dans l'appli (achat intégré Apple ou Google Play).
 const BILLING_OPEN_ROUTES = ["/profil", "/abonnement", ...PUBLIC_ROUTES];
 
 // Sans en-tête : l'accueil (point de départ), la connexion/inscription et le mode terrain (qui a
@@ -112,7 +112,7 @@ function AuthGate({ children }: { children: ReactNode }) {
             <TouchableOpacity
               onPress={() => {
                 setBillingPopupDismissed(true);
-                if (Platform.OS === "ios" && inAppPurchaseAvailable()) router.push("/abonnement");
+                if (inAppPurchaseAvailable()) router.push("/abonnement");
               }}
               style={styles.billingPopupButton}
             >

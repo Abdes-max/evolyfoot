@@ -23,7 +23,7 @@ const statusLabels: Record<string, string> = {
   active: "Actif",
   trialing: "Actif (essai en cours, premier prélèvement à la fin de l’essai)",
   past_due: "Paiement en attente : mets à jour ton moyen de paiement",
-  app_store: "Actif, pris dans l’appli iPhone",
+  app_store: "Actif, pris dans l’appli mobile",
 };
 
 const cyclePer: Record<BillingCycle, string> = { monthly: "/mois", season: "/saison" };
@@ -113,7 +113,7 @@ export function BillingView() {
         <span>
           {billing.access.state === "subscribed" && billing.cancelAt
             ? `Plus de prélèvement : accès complet jusqu’au ${longDate(billing.cancelAt)}. Tu peux reprendre ton abonnement d’ici là depuis ${
-                billing.store === "app_store" ? "les réglages de ton iPhone" : "« Gérer mon abonnement »"
+                billing.store === "app_store" ? "les réglages de ton téléphone" : "« Gérer mon abonnement »"
               }.`
             : billing.access.state === "subscribed"
               ? [
@@ -135,8 +135,8 @@ export function BillingView() {
         <section className="abonnement-card">
           <h2>Ton abonnement</h2>
           <p className="profil-note">
-            Abonnement pris dans l’appli EvolyFoot Coach sur iPhone : il est facturé et géré par Apple. Pour le modifier ou le résilier, ouvre les Réglages de
-            ton iPhone, touche ton nom, puis Abonnements.
+            Abonnement pris dans l’appli EvolyFoot Coach : il est facturé et géré par Apple (iPhone) ou Google Play (Android). Pour le modifier ou le résilier :
+            sur iPhone, Réglages, touche ton nom, puis Abonnements ; sur Android, Play Store, ton profil, puis Paiements et abonnements.
           </p>
         </section>
       ) : (

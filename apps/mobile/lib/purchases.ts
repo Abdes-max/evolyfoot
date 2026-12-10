@@ -1,15 +1,31 @@
 import { Platform } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 
-// Achat intégré Apple (règle 3.1.1 de l'App Store), via RevenueCat. Sur iPhone seulement : Android garde le
-// renvoi vers le site. L'identifiant RevenueCat est celui du coach titulaire ; le serveur relit ensuite
-// l'abonnement chez RevenueCat (POST /api/billing/app-store/sync), il ne croit jamais l'appli.
+// Achat intégré via RevenueCat : Apple sur iPhone (règle 3.1.1 de l'App Store), Google Play Billing sur
+// Android (règles de paiement de Google Play). L'identifiant RevenueCat est celui du coach titulaire ; le
+// serveur relit ensuite l'abonnement chez RevenueCat (POST /api/billing/app-store/sync), il ne croit jamais
+// l'appli.
 
-// Clé publique du SDK RevenueCat pour iOS (appl_…) : publique par nature, embarquée dans l'appli.
-const iosApiKey = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? "";
+// Clés publiques du SDK RevenueCat (appl_… pour iOS, goog_… pour Android) : publiques par nature,
+// embarquées dans l'appli.
+const apiKey =
+  Platform.OS === "ios"
+    ? (process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? "")
+    : Platform.OS === "android"
+      ? (process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY ?? "")
+      : "";
 
 export function inAppPurchaseAvailable(): boolean {
-  return Platform.OS === "ios" && iosApiKey.length > 0;
+  return apiKey.length > 0;
+}
+
+// Le magasin qui facture l'achat intégré sur ce téléphone.
+export const storeName = Platform.OS === "android" ? "Google Play" : "Apple";
+
+// Codes d'offre : la fenêtre de saisie n'existe que chez Apple (sur Android, le code se saisit dans le
+// Play Store).
+export function offerCodeRedemptionAvailable(): boolean {
+  return Platform.OS === "ios" && inAppPurchaseAvailable();
 }
 
 type PurchasesModule = typeof import("react-native-purchases").default;
@@ -19,7 +35,7 @@ let configuredFor: string | null = null;
 async function purchases(coachId: string): Promise<PurchasesModule> {
   const { default: Purchases } = await import("react-native-purchases");
   if (configuredFor === null) {
-    Purchases.configure({ apiKey: iosApiKey, appUserID: coachId });
+    Purchases.configure({ apiKey, appUserID: coachId });
     configuredFor = coachId;
   } else if (configuredFor !== coachId) {
     await Purchases.logIn(coachId);
@@ -72,7 +88,7 @@ export async function manageSubscriptions(coachId: string): Promise<void> {
   await Purchases.showManageSubscriptions();
 }
 
-// Code promo (code d'offre Apple) : la fenêtre d'Apple s'ouvre par-dessus l'appli. Le code validé arrive plus
+// Code promo (code d'offre Apple, iPhone seulement) : la fenêtre d'Apple s'ouvre par-dessus l'appli. Le code validé arrive plus
 // tard, en transaction StoreKit ; `onStoreSubscription` prévient alors l'écran pour qu'il resynchronise.
 export async function redeemOfferCode(coachId: string): Promise<void> {
   const Purchases = await purchases(coachId);
