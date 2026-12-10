@@ -39,6 +39,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.evolyfoot.coach",
+      "associatedDomains": ["webcredentials:evolyfoot.com"],
       "config": {
         "usesNonExemptEncryption": false
       },
