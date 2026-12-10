@@ -338,27 +338,6 @@ async function applyReviewSetup(jwt, appId, versionId, review, { reviewOnly = fa
   }
 }
 
-// Abonnements pas encore approuvés (nouveaux, refusés, ou retirés avec la version) : Apple ne les
-// examine qu'envoyés avec une version de l'appli. Sans ça, la version part seule en revue et l'achat
-// intégré reste indisponible. POST /subscriptionSubmissions les rattache à la prochaine soumission.
-async function submitPendingSubscriptions(jwt, appId) {
-  const groups = await api(jwt, "GET", `/apps/${appId}/subscriptionGroups?include=subscriptions&limit=50`);
-  const subscriptions = (groups.included ?? []).filter((item) => item.type === "subscriptions");
-  const pendingStates = ["READY_TO_SUBMIT", "DEVELOPER_REJECTED", "REJECTED"];
-  for (const subscription of subscriptions) {
-    const { productId, state } = subscription.attributes;
-    if (!pendingStates.includes(state)) continue;
-    console.log(`Submitting in-app subscription ${productId} (${state}) with this version...`);
-    await api(jwt, "POST", "/subscriptionSubmissions", {
-      data: { type: "subscriptionSubmissions", relationships: { subscription: { data: { type: "subscriptions", id: subscription.id } } } },
-    }).catch((error) => {
-      // Déjà rattaché à la soumission en cours.
-      if (!String(error?.message ?? error).includes("409")) throw error;
-      console.log(`  → ${productId} already queued for review.`);
-    });
-  }
-}
-
 async function main() {
   const privateKeyPem = Buffer.from(APP_STORE_CONNECT_API_KEY_BASE64, "base64").toString("utf8");
   const jwt = buildJwt(privateKeyPem);
@@ -533,8 +512,6 @@ async function main() {
   // way running this script against an app that already had one): create a
   // review submission, attach the version to it as an "item", then mark it
   // submitted. See docs/delivery.md.
-  await submitPendingSubscriptions(jwt, appId);
-
   console.log("Looking for an existing, still-open review submission...");
   const openSubmissions = await api(jwt, "GET", `/apps/${appId}/reviewSubmissions?filter[platform]=IOS&fields[reviewSubmissions]=state`);
   const activeSubmission = (openSubmissions.data ?? []).find((s) => s.attributes.state !== "COMPLETE");
