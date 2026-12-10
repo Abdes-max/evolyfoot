@@ -203,6 +203,10 @@ jobs:
           brew install ccache
           {
             echo "USE_CCACHE=1"
+            # Le script ccache-clang.sh de React Native lance « $CCACHE_BINARY clang ». Xcode ne
+            # transmet pas ce réglage du projet au compilateur : vide, le script appelait clang
+            # directement et ccache ne servait jamais (cache vide, tout recompilé à chaque run).
+            echo "CCACHE_BINARY=$(command -v ccache)"
             echo "CCACHE_DIR=$HOME/.ccache"
             echo "CCACHE_MAXSIZE=2G"
             echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
