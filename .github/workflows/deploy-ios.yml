@@ -203,6 +203,10 @@ jobs:
           brew install ccache
           {
             echo "USE_CCACHE=1"
+            # Le script ccache-clang.sh de React Native lance « $CCACHE_BINARY clang ». Xcode ne
+            # transmet pas ce réglage du projet au compilateur : vide, le script appelait clang
+            # directement et ccache ne servait jamais (cache vide, tout recompilé à chaque run).
+            echo "CCACHE_BINARY=$(command -v ccache)"
             echo "CCACHE_DIR=$HOME/.ccache"
             echo "CCACHE_MAXSIZE=2G"
             echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
@@ -210,14 +214,15 @@ jobs:
             echo "CCACHE_SLOPPINESS=clang_index_store,file_stat_matches,include_file_ctime,include_file_mtime,ivfsoverlay,modules,pch_defines,system_headers,time_macros"
           } >> "$GITHUB_ENV"
 
-      # Clé liée au lockfile : les Pods ne changent que quand les dépendances changent. Sans
-      # correspondance exacte, le cache de la même appli le plus récent est repris puis complété.
+      # Clé unique par run (comme Android) : actions/cache n'écrase jamais une clé existante, donc
+      # une clé liée au seul lockfile figeait le premier cache enregistré (vide) pour toujours. Le
+      # cache le plus récent de la même appli est repris, complété, puis enregistré sous une clé neuve.
       - name: Restaurer le cache de compilation
         if: steps.secrets-check.outputs.ready == 'true'
         uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
         with:
           path: ~/.ccache
-          key: ccache-ios-${{ matrix.app }}-${{ hashFiles('pnpm-lock.yaml') }}
+          key: ccache-ios-${{ matrix.app }}-${{ github.run_id }}
           restore-keys: |
             ccache-ios-${{ matrix.app }}-
 
@@ -306,10 +311,15 @@ jobs:
           set -euo pipefail
           ccache --zero-stats
           # COMPILER_INDEX_STORE_ENABLE=NO : pas d'index de code (utile à l'éditeur, pas au build).
+          # CLANG_ENABLE_EXPLICIT_MODULES=NO : avec les modules explicites (défaut depuis Xcode 26),
+          # Xcode ne reconnaît pas ccache comme compilateur et le contourne (« Explicit modules is
+          # enabled but the compiler was not recognized ») : le cache restait vide, tout était
+          # recompilé à chaque run.
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -destination 'generic/platform=iOS' \
             COMPILER_INDEX_STORE_ENABLE=NO \
+            CLANG_ENABLE_EXPLICIT_MODULES=NO \
             -showBuildTimingSummary \
             archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/archive.log" | head -50; tail -100 "$RUNNER_TEMP/archive.log"; ccache --show-stats || true; exit 1; }
           tail -5 "$RUNNER_TEMP/archive.log"
