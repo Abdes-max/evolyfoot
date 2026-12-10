@@ -330,7 +330,6 @@ jobs:
           # Taux de réussite du cache : le premier build d'une série est à froid, les suivants non.
           ccache --show-stats
 
-
       - name: Écrire ExportOptions.plist
         if: steps.secrets-check.outputs.ready == 'true' && steps.secrets-check.outputs.upload == 'true'
         env:
