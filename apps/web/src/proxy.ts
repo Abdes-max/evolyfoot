@@ -77,8 +77,9 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   matcher: [
     // Tout sauf les fichiers statiques Next.js. Les routes API passent ici pour le seul contrôle
-    // de taille : chacune vérifie déjà sa propre session et renvoie 401/403. Restent exclus le favicon, et les fichiers SEO générés (sitemap.xml, robots.txt) qui
-    // doivent rester publics pour les moteurs.
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|sitemap.xml|robots.txt).*)",
+    // de taille : chacune vérifie déjà sa propre session et renvoie 401/403. Restent exclus le favicon, les fichiers SEO générés (sitemap.xml, robots.txt) qui
+    // doivent rester publics pour les moteurs, et .well-known (association avec les applis mobiles,
+    // lue par Apple et Google sans session).
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|sitemap.xml|robots.txt|\\.well-known/).*)",
   ],
 };
