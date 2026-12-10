@@ -1,9 +1,10 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { Link, router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, Linking } from "react-native";
 import { apiBaseUrl } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
+import { pickSavedLogin } from "../lib/saved-login";
 import { themedStyles } from "../lib/themed-styles";
 
 export default function ConnexionScreen() {
@@ -13,10 +14,25 @@ export default function ConnexionScreen() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  async function submit() {
+  // Android : propose tout de suite les identifiants evolyfoot.com enregistrés (Google, Bitwarden…).
+  useEffect(() => {
+    let cancelled = false;
+    pickSavedLogin().then((saved) => {
+      if (cancelled || !saved) return;
+      setEmail(saved.username);
+      setPassword(saved.password);
+      void submit(saved.username, saved.password);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function submit(loginEmail = email, loginPassword = password) {
     setError("");
     setSubmitting(true);
-    const result = await login(email, password);
+    const result = await login(loginEmail, loginPassword);
     setSubmitting(false);
     if (!result.ok) {
       setError(result.error);
@@ -54,7 +70,7 @@ export default function ConnexionScreen() {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <TouchableOpacity disabled={submitting} onPress={submit} style={styles.button}>
+        <TouchableOpacity disabled={submitting} onPress={() => submit()} style={styles.button}>
           <Text style={styles.buttonText}>{submitting ? "Connexion…" : "Se connecter"}</Text>
           <Text style={styles.buttonText}>→</Text>
         </TouchableOpacity>
