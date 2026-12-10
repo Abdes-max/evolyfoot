@@ -196,12 +196,12 @@ dépôt. Les deux produits de chaque magasin sont rattachés à l'entitlement `c
 compte Google du testeur dans Play Console → Paramètres → Test des licences.
 
 Abonnements Apple retirés de la revue (« Refusée par le développeur », par exemple après un retrait de la
-version avec `cancel_review`) : l'API refuse de les resoumettre (« has no pending version for submission »),
-le script ne peut donc pas le faire. Dans App Store Connect, ajouter au même brouillon de soumission,
-avec « Ajouter pour vérification » : chaque abonnement, puis le groupe « EvolyFoot Coach » (exigé tant
-qu'aucune version du groupe n'est approuvée), retirer la version de la revue (`cancel_review`), la
-relancer (`submit`, qui reprend ce brouillon) ou l'ajouter depuis le panneau « Brouillons de soumissions », puis « Envoyer
-pour vérification ».
+version avec `cancel_review`) : l'API refuse de les resoumettre (« has no pending version for submission »).
+Procédure : retirer la version (`cancel_review`) ; dans App Store Connect, « Ajouter pour vérification » sur
+chaque abonnement puis sur le groupe « EvolyFoot Coach » (exigé tant qu'aucune version du groupe n'est
+approuvée), dans le même brouillon ; lancer `submit` (le script reprend ce brouillon et y ajoute la
+version) ; si Apple refuse encore, ouvrir « Brouillons de soumissions » et cliquer « Envoyer pour
+vérification ».
 
 ## Déploiement mobile (EAS)
 
