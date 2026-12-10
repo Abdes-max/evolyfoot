@@ -324,7 +324,17 @@ jobs:
           grep -A30 "Build Timing Summary" "$RUNNER_TEMP/archive.log" | head -45 || true
           echo "::endgroup::"
           # Taux de réussite du cache : le premier build d'une série est à froid, les suivants non.
-          ccache --show-stats
+          ccache --show-stats --verbose
+          echo "Appels du compilateur via ccache : $(grep -c 'ccache-clang' "$RUNNER_TEMP/archive.log" || true)"
+
+      # Journal complet de l'archivage, pour comprendre où passe le temps (3 jours).
+      - name: Conserver le journal d'archivage
+        if: always() && steps.secrets-check.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: archive-log-${{ matrix.app }}
+          path: ${{ runner.temp }}/archive.log
+          retention-days: 3
 
       - name: Écrire ExportOptions.plist
         if: steps.secrets-check.outputs.ready == 'true' && steps.secrets-check.outputs.upload == 'true'
