@@ -2,25 +2,10 @@ import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { allFormationIds, diagnosticCriteria, playStyles, type DiagnosticScores } from "@evolyfoot/domain";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Linking,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ConvocationSettings } from "../components/convocation-settings";
 import { PhotoChoice } from "../components/photo-choice";
 import { ThemeToggle } from "../components/theme-toggle";
-import { apiBaseUrl } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { onBillingChanged } from "../lib/billing";
 import { pickPlayerPhoto } from "../lib/player-photo";
@@ -446,7 +431,7 @@ function billingLabel(access: BillingAccess, cancelAt: string | null, everSubscr
 }
 
 // Bannière du profil : identité (photo éditable) et encart d'abonnement. L'abonnement se prend dans
-// l'appli sur iPhone (achat intégré), sur le site depuis Android.
+// l'appli (achat intégré Apple ou Google Play).
 function ProfileBanner({
   displayName,
   photo,
@@ -539,18 +524,12 @@ function ProfileBanner({
       <View style={styles.plan}>
         <Text style={styles.planName}>{subscribed ? "ABONNEMENT COACH" : "ESSAI GRATUIT"}</Text>
         <Text style={styles.planNote}>{billing ? billingLabel(billing.access, billing.cancelAt, billing.everSubscribed) : "…"}</Text>
-        {Platform.OS === "ios" ? (
-          // iPhone : achat intégré Apple (règle 3.1.1 de l'App Store), jamais de renvoi vers le paiement du site.
-          inAppPurchaseAvailable() ? (
-            <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/abonnement")} style={styles.planCta}>
-              <Text style={styles.planCtaText}>{subscribed ? "Mon abonnement" : "S’abonner"}</Text>
-            </TouchableOpacity>
-          ) : null
-        ) : (
-          <TouchableOpacity accessibilityRole="link" onPress={() => Linking.openURL(`${apiBaseUrl()}/abonnement`)} style={styles.planCta}>
+        {inAppPurchaseAvailable() ? (
+          // Achat intégré (Apple sur iPhone, Google Play sur Android), jamais de renvoi vers le paiement du site.
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/abonnement")} style={styles.planCta}>
             <Text style={styles.planCtaText}>{subscribed ? "Mon abonnement" : "S’abonner"}</Text>
           </TouchableOpacity>
-        )}
+        ) : null}
       </View>
     </View>
   );

@@ -127,6 +127,9 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       EXPO_PUBLIC_API_URL: https://evolyfoot.com
+      # Clé publique du SDK RevenueCat pour Android (goog_...), variable GitHub (pas un secret) : achat intégré
+      # Google Play de l'appli Coach. Absente, l'appli n'affiche aucun bouton d'abonnement sur Android.
+      EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ vars.REVENUECAT_ANDROID_KEY }}
       VERSION_CODE: ${{ inputs.version_code || github.run_number }}
     steps:
       - name: Vérifier la présence des secrets Google Play

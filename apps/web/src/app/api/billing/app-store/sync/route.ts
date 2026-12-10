@@ -2,7 +2,7 @@ import { createAppStoreSyncHandler, createRevenueCatGateway } from "@/server/app
 import { resolveOwnAccountFromRequest } from "@/server/auth";
 import { createBillingStore, createStripeGateway } from "@/server/billing";
 
-// Appelée par l'appli Coach iPhone après un achat ou une restauration d'achat.
+// Appelée par l'appli Coach (iPhone ou Android) après un achat ou une restauration d'achat.
 export async function POST(request: Request): Promise<Response> {
   const { store, disconnect } = await createBillingStore();
   try {

@@ -175,8 +175,25 @@ un essai terminé n'empêche rien : la barre latérale invite seulement à s'abo
 abonné dont l'essai est fini est renvoyé vers `/abonnement` (le profil reste ouvert). Les coachs inscrits
 avant la mise en service du paiement ont 14 jours d'essai à partir de la migration `add_billing`.
 
-Les applis iOS ne proposent pas d'achat ni de lien de paiement (règle 3.1.1 de l'App Store) : l'abonnement
-se prend sur le web.
+### Achat intégré dans l'appli Coach (RevenueCat)
+
+L'appli Coach ne renvoie jamais vers le paiement du site : l'abonnement s'y prend par achat intégré, Apple
+sur iPhone (règle 3.1.1 de l'App Store) et Google Play Billing sur Android. RevenueCat (projet EvolyFoot)
+valide les achats ; le serveur relit l'entitlement `coach` du coach titulaire (`REVENUECAT_SECRET_KEY`),
+quel que soit le magasin.
+
+|                           | iOS                                                 | Android                                                            |
+| ------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ |
+| Produits                  | `evolyfoot_coach_monthly`, `evolyfoot_coach_season` | `evolyfoot_coach_monthly:monthly`, `evolyfoot_coach_season:season` |
+| Prix France               | 7,99 €/mois, 59,99 €/an                             | 7,99 €/mois, 59,99 €/an                                            |
+| Clé SDK (variable GitHub) | `REVENUECAT_IOS_KEY` (`appl_…`)                     | `REVENUECAT_ANDROID_KEY` (`goog_…`)                                |
+
+Côté Google : le compte de service `evolyfoot-revenuecat` (projet Google Cloud `tournarena-play-deploy`)
+a, sur EvolyFoot Coach seulement, la lecture des données financières et la gestion des commandes et
+abonnements ; sa clé JSON est déposée dans RevenueCat (appli « EvolyFoot Coach (Android) »), jamais dans le
+dépôt. Les deux produits de chaque magasin sont rattachés à l'entitlement `coach` et aux packages
+`$rc_monthly` / `$rc_annual` de l'offering `default`. Pour tester un achat sans être débité, ajouter le
+compte Google du testeur dans Play Console → Paramètres → Test des licences.
 
 ## Déploiement mobile (EAS)
 
