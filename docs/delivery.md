@@ -195,6 +195,14 @@ dépôt. Les deux produits de chaque magasin sont rattachés à l'entitlement `c
 `$rc_monthly` / `$rc_annual` de l'offering `default`. Pour tester un achat sans être débité, ajouter le
 compte Google du testeur dans Play Console → Paramètres → Test des licences.
 
+Abonnements Apple retirés de la revue (« Refusée par le développeur », par exemple après un retrait de la
+version avec `cancel_review`) : l'API refuse de les resoumettre (« has no pending version for submission »).
+Procédure : retirer la version (`cancel_review`) ; dans App Store Connect, « Ajouter pour vérification » sur
+chaque abonnement puis sur le groupe « EvolyFoot Coach » (exigé tant qu'aucune version du groupe n'est
+approuvée), dans le même brouillon ; lancer `submit` (le script reprend ce brouillon et y ajoute la
+version) ; si Apple refuse encore, ouvrir « Brouillons de soumissions » et cliquer « Envoyer pour
+vérification ».
+
 ## Déploiement mobile (EAS)
 
 Deux applications, chacune avec son projet EAS et ses fiches sur les stores :
