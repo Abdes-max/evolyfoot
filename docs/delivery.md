@@ -218,7 +218,7 @@ Il reste vert et ne fait rien tant que ses secrets manquent.
 
 - un job `plan` ne construit que les applis concernées par le push : Coach pour `apps/mobile`, Player pour `apps/mobile-player`, les deux pour le code partagé (`packages/domain`, hors fichiers de test, `packages/design-tokens`, `pnpm-lock.yaml`) ;
 - il n'y a pas de file d'attente : plusieurs merges de suite construisent en parallèle, le numéro de build étant le numéro de run, unique ;
-- la compilation des Pods passe par ccache, mis en cache entre les runs (clé : appli et lockfile). Le premier build après un changement du lockfile est à froid, les suivants beaucoup plus courts.
+- la compilation des Pods passe par ccache, mis en cache entre les runs (clé unique par run, reprise du cache le plus récent de la même appli). Mesuré sur Player : archivage de 12 min 38 à froid à 4 min 29 avec le cache (99,8 % de réussite), job de 15 à 7 min. Trois conditions, toutes nécessaires : `CCACHE_BINARY` dans l'environnement (le script `ccache-clang.sh` de React Native l'attend et Xcode ne le transmet pas), `CLANG_ENABLE_EXPLICIT_MODULES=NO` (sinon Xcode 26 contourne ccache), et une clé de cache qui change à chaque run (actions/cache ne réécrit jamais une clé existante).
 
 Lancement manuel : choisir l'appli (`apps`) et décocher « Envoyer sur TestFlight » pour archiver sans rien publier, par exemple pour mesurer la durée.
 
