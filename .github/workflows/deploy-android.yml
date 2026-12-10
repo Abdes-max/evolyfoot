@@ -193,7 +193,7 @@ jobs:
       - name: Installer ccache
         if: steps.secrets-check.outputs.ready == 'true'
         run: |
-          sudo apt-get install -y --no-install-recommends ccache >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ccache >/dev/null
           {
             echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
             echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
