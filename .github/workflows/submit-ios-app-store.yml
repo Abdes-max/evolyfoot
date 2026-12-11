@@ -42,7 +42,7 @@ on:
       release_type:
         description: MANUAL garde la publication comme étape distincte après l'approbation d'Apple ; AFTER_APPROVAL publie dès l'approbation.
         required: false
-        default: MANUAL
+        default: AFTER_APPROVAL
         type: choice
         options:
           - MANUAL
