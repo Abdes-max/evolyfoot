@@ -52,7 +52,7 @@
 //                                     (optional -- demo account for Apple's
 //                                       reviewer, from GitHub secrets; written to
 //                                       App Store Connect, never printed)
-//   RELEASE_TYPE=MANUAL               (optional, default MANUAL -- MANUAL
+//   RELEASE_TYPE=AFTER_APPROVAL       (optional, default AFTER_APPROVAL -- MANUAL
 //                                       means approval doesn't auto-publish;
 //                                       release stays a deliberate separate
 //                                       step in App Store Connect. AFTER_APPROVAL
@@ -72,7 +72,7 @@ const {
   VERSION_STRING,
   BUILD_NUMBER,
   RELEASE_NOTES,
-  RELEASE_TYPE = "MANUAL",
+  RELEASE_TYPE = "AFTER_APPROVAL",
   SCREENSHOTS_DIR,
   METADATA_FILE,
   SUBMIT = "true",
