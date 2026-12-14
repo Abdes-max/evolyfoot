@@ -147,7 +147,7 @@ export default function EquipeScreen() {
 
         {!team && (
           <Link asChild href="/onboarding">
-            <TouchableOpacity style={styles.noTeamLink}>
+            <TouchableOpacity accessibilityRole="button" style={styles.noTeamLink}>
               <Text style={styles.noTeamText}>Configure d’abord ton équipe →</Text>
             </TouchableOpacity>
           </Link>
@@ -186,7 +186,7 @@ export default function EquipeScreen() {
         <View style={styles.addRow}>
           <TextInput accessibilityLabel="Prénom du joueur" onChangeText={setNewFirstName} placeholder="Prénom" style={styles.input} value={newFirstName} />
           <TextInput accessibilityLabel="Nom du joueur" onChangeText={setNewLastName} placeholder="Nom" style={styles.input} value={newLastName} />
-          <TouchableOpacity disabled={adding} onPress={submitAdd} style={styles.addButton}>
+          <TouchableOpacity accessibilityRole="button" disabled={adding} onPress={submitAdd} style={styles.addButton}>
             <Text style={styles.addButtonText}>{adding ? "Ajout…" : "Ajouter"}</Text>
           </TouchableOpacity>
         </View>
@@ -217,10 +217,10 @@ export default function EquipeScreen() {
                         value={editingLastName}
                       />
                       <View style={styles.rowActions}>
-                        <TouchableOpacity onPress={() => confirmRename(player.id)} style={styles.rowButton}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => confirmRename(player.id)} style={styles.rowButton}>
                           <Text style={styles.rowButtonText}>Enregistrer</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => setEditingId(null)} style={styles.rowButton}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => setEditingId(null)} style={styles.rowButton}>
                           <Text style={styles.rowButtonText}>Annuler</Text>
                         </TouchableOpacity>
                       </View>
@@ -249,6 +249,7 @@ export default function EquipeScreen() {
                       </TouchableOpacity>
                       <View style={styles.rowActions}>
                         <TouchableOpacity
+                          accessibilityRole="button"
                           accessibilityLabel={`Renommer ${player.name}`}
                           onPress={() => startEditing(player.id, player.firstName, player.lastName)}
                           style={styles.iconButton}

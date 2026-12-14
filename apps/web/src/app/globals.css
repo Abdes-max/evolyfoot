@@ -2123,3 +2123,12 @@ button.week-calendar-badge:focus-visible {
 :root[data-theme="light"] .insight-card h3 {
   color: var(--ink);
 }
+
+/* Zone tactile de 44 px minimum autour des petites commandes de l'en-tête (cloche, bascule de thème), sans changer leur
+   taille visible. */
+.theme-toggle::before,
+.notification-bell > button::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}

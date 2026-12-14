@@ -42,12 +42,12 @@ export default function InscriptionScreen() {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <TouchableOpacity disabled={submitting} onPress={submit} style={styles.button}>
+        <TouchableOpacity accessibilityRole="button" disabled={submitting} onPress={submit} style={styles.button}>
           <Text style={styles.buttonText}>{submitting ? "Création…" : "Créer mon compte"}</Text>
           <Text style={styles.buttonText}>→</Text>
         </TouchableOpacity>
         <Link asChild href="/connexion">
-          <TouchableOpacity style={styles.linkButton}>
+          <TouchableOpacity accessibilityRole="button" style={styles.linkButton}>
             <Text style={styles.linkText}>Déjà un compte ? Se connecter</Text>
           </TouchableOpacity>
         </Link>

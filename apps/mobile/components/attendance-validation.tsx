@@ -200,7 +200,7 @@ export function AttendanceValidation({
 
           <Modal animationType="fade" onRequestClose={() => setNote(null)} transparent visible={note !== null && notePlayer !== undefined}>
             <View style={styles.backdrop}>
-              <TouchableOpacity accessibilityLabel="Fermer" onPress={() => setNote(null)} style={StyleSheet.absoluteFill} />
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Fermer" onPress={() => setNote(null)} style={StyleSheet.absoluteFill} />
               <View style={styles.actionSheet}>
                 <View style={styles.actionGroup}>
                   <Text style={styles.actionTitle}>{note?.step === "motive" ? "Motif de l’absence valide" : "Ajouter une note"}</Text>

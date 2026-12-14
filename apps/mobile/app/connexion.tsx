@@ -70,15 +70,15 @@ export default function ConnexionScreen() {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <TouchableOpacity disabled={submitting} onPress={() => submit()} style={styles.button}>
+        <TouchableOpacity accessibilityRole="button" disabled={submitting} onPress={() => submit()} style={styles.button}>
           <Text style={styles.buttonText}>{submitting ? "Connexion…" : "Se connecter"}</Text>
           <Text style={styles.buttonText}>→</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => Linking.openURL(`${apiBaseUrl()}/mot-de-passe-oublie`)} style={styles.linkButton}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openURL(`${apiBaseUrl()}/mot-de-passe-oublie`)} style={styles.linkButton}>
           <Text style={styles.linkText}>Mot de passe oublié ?</Text>
         </TouchableOpacity>
         <Link asChild href="/inscription">
-          <TouchableOpacity style={styles.linkButton}>
+          <TouchableOpacity accessibilityRole="button" style={styles.linkButton}>
             <Text style={styles.linkText}>Pas encore de compte ? Créer un compte</Text>
           </TouchableOpacity>
         </Link>

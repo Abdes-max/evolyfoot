@@ -73,7 +73,7 @@ export function SetupGuide() {
         <View style={styles.card}>
           <View style={styles.header}>
             <Text style={styles.title}>Guide de configuration</Text>
-            <TouchableOpacity accessibilityLabel="Fermer" onPress={() => setOpen(false)}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Fermer" onPress={() => setOpen(false)}>
               <Text style={styles.close}>×</Text>
             </TouchableOpacity>
           </View>
@@ -81,6 +81,7 @@ export function SetupGuide() {
           <ScrollView style={{ maxHeight: 340 }}>
             {guide.steps.map((step) => (
               <TouchableOpacity
+                accessibilityRole="button"
                 accessibilityLabel={`${stepLabels[step.id].label}${step.done ? ", fait" : ""}`}
                 key={step.id}
                 onPress={() => {
@@ -102,7 +103,7 @@ export function SetupGuide() {
             <Text style={styles.count}>
               {guide.done}/{guide.total}
             </Text>
-            <TouchableOpacity onPress={hide} style={styles.hide}>
+            <TouchableOpacity accessibilityRole="button" onPress={hide} style={styles.hide}>
               <Text style={styles.hideLabel}>{complete ? "Terminer" : "Masquer"}</Text>
             </TouchableOpacity>
           </View>

@@ -15,6 +15,9 @@ export const darkColors = {
   warnSoft: "#3a2416",
   danger: "#ff8080",
   dangerSoft: "#3a1a20",
+  // Vert « présent / joué » et rouge plein des badges « Annulé » (texte blanc dessus, contraste AA dans les deux thèmes).
+  success: "#34d399",
+  alert: "#c0392b",
   lime: "#c6ff3d",
   orange: "#ffb073",
   blue: "#7c9cff",
@@ -36,6 +39,8 @@ export const lightColors: Palette = {
   warnSoft: "#fff0dd",
   danger: "#c0392b",
   dangerSoft: "#fbe4e0",
+  success: "#047857",
+  alert: "#c0392b",
   lime: "#4d7c0f",
   orange: "#b45309",
   blue: "#3556d6",

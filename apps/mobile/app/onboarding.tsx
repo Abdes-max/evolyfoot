@@ -57,6 +57,7 @@ export default function OnboardingScreen() {
         <View style={styles.choices}>
           {ageGroups.map((group) => (
             <TouchableOpacity
+              accessibilityRole="button"
               key={group}
               onPress={() => setProfile({ ...profile, ageGroup: group })}
               style={[styles.choice, profile.ageGroup === group && styles.active]}
@@ -70,6 +71,7 @@ export default function OnboardingScreen() {
         <View style={styles.formatGrid}>
           {gameFormats.map((format) => (
             <TouchableOpacity
+              accessibilityRole="button"
               key={format}
               onPress={() => setProfile({ ...profile, gameFormat: format })}
               style={[styles.formatChoice, profile.gameFormat === format && styles.active]}
@@ -93,6 +95,7 @@ export default function OnboardingScreen() {
         <View style={styles.choices}>
           {[1, 2, 3, 4].map((value) => (
             <TouchableOpacity
+              accessibilityRole="button"
               key={value}
               onPress={() => setProfile({ ...profile, sessionsPerWeek: value })}
               style={[styles.choice, profile.sessionsPerWeek === value && styles.active]}
@@ -108,7 +111,12 @@ export default function OnboardingScreen() {
         </Text>
         <View style={styles.dayGrid}>
           {days.map((day) => (
-            <TouchableOpacity key={day} onPress={() => toggleDay(day)} style={[styles.day, profile.trainingDays.includes(day) && styles.active]}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              key={day}
+              onPress={() => toggleDay(day)}
+              style={[styles.day, profile.trainingDays.includes(day) && styles.active]}
+            >
               <Text style={[styles.choiceText, profile.trainingDays.includes(day) && styles.activeText]}>{day.slice(0, 3)}</Text>
             </TouchableOpacity>
           ))}
@@ -117,7 +125,7 @@ export default function OnboardingScreen() {
 
         {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
 
-        <TouchableOpacity disabled={saving} onPress={submit} style={styles.button}>
+        <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={submit} style={styles.button}>
           <Text style={styles.buttonText}>{saving ? "Enregistrement…" : "Valider mon équipe"}</Text>
           <Text style={styles.buttonText}>→</Text>
         </TouchableOpacity>

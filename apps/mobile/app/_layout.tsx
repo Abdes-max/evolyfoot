@@ -110,6 +110,7 @@ function AuthGate({ children }: { children: ReactNode }) {
           <View style={styles.billingPopupCard}>
             <Text style={styles.billingPopupText}>{billing ? billingPopupMessage(billing) : ""}</Text>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => {
                 setBillingPopupDismissed(true);
                 if (inAppPurchaseAvailable()) router.push("/abonnement");
