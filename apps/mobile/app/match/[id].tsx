@@ -62,10 +62,10 @@ export default function MatchDetailScreen() {
   const [benchPicking, setBenchPicking] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const [location, setLocation] = useState("");
-  const [locationFeedback, setLocationFeedback] = useState("");
+  const [infoFeedback, setInfoFeedback] = useState("");
+  const [removing, setRemoving] = useState(false);
   const [endTime, setEndTime] = useState<string | null>(null);
   const [meetingOffsetMinutes, setMeetingOffsetMinutes] = useState<number | null>(null);
-  const [endTimeFeedback, setEndTimeFeedback] = useState("");
   const [selection, setSelection] = useState<PlayerSelection>(null);
   const [selectionFeedback, setSelectionFeedback] = useState("");
 
@@ -100,33 +100,47 @@ export default function MatchDetailScreen() {
       );
   }
 
-  // Même route que la fiche match du web (lieu seul : les autres détails restent inchangés).
-  async function saveLocation() {
-    setLocationFeedback("");
-    const response = await apiRequest(`/api/matches/${encodeURIComponent(id)}/details`, {
-      method: "PATCH",
-      body: JSON.stringify({ location: location.trim() || null }),
-    });
-    setLocationFeedback(response?.ok ? "Lieu enregistré." : "Le lieu n’a pas été enregistré, réessaie.");
-  }
-
-  // Heure de fin et rendez-vous : même route que la fiche match du web (fin contrôlée contre le
-  // coup d'envoi côté serveur). Un match du flux garde son heure de fin.
-  async function saveEndTime() {
-    setEndTimeFeedback("");
-    const response = await apiRequest(`/api/matches/${encodeURIComponent(id)}/details`, {
-      method: "PATCH",
-      body: JSON.stringify(match?.fromFeed ? { meetingOffsetMinutes } : { endTime, meetingOffsetMinutes }),
-    });
-    const body = response?.ok ? await response.json().catch(() => null) : await response?.json().catch(() => null);
+  // Infos pratiques (lieu, heure de fin, rendez-vous) : un seul enregistrement, même route que la
+  // fiche match du web. Un match du flux garde le lieu et l'heure de fin du calendrier.
+  async function saveInfo(editTimes: boolean) {
+    if (!match) return;
+    setInfoFeedback("");
+    const payload: Record<string, unknown> = {};
+    if (!match.fromFeed) payload.location = location.trim() || null;
+    if (editTimes) {
+      payload.meetingOffsetMinutes = meetingOffsetMinutes;
+      if (!match.fromFeed) payload.endTime = endTime;
+    }
+    const response = await apiRequest(`/api/matches/${encodeURIComponent(id)}/details`, { method: "PATCH", body: JSON.stringify(payload) });
+    const body = await response?.json().catch(() => null);
     if (!response?.ok || !body?.match) {
-      setEndTimeFeedback(typeof body?.error === "string" ? body.error : "L’heure de fin n’a pas été enregistrée, réessaie.");
+      setInfoFeedback(typeof body?.error === "string" ? body.error : "Les infos n’ont pas été enregistrées, réessaie.");
       return;
     }
     setMatch((current) =>
-      current ? { ...current, endTime: body.match.endTime ?? null, meetingOffsetMinutes: body.match.meetingOffsetMinutes ?? null } : current,
+      current
+        ? {
+            ...current,
+            location: body.match.location ?? null,
+            endTime: body.match.endTime ?? null,
+            meetingOffsetMinutes: body.match.meetingOffsetMinutes ?? null,
+          }
+        : current,
     );
-    setEndTimeFeedback("Horaires enregistrés.");
+    setInfoFeedback("Infos enregistrées.");
+  }
+
+  async function removeMatch() {
+    setRemoving(true);
+    setSaveError("");
+    const response = await apiRequest(`/api/matches/${encodeURIComponent(id)}`, { method: "DELETE" });
+    setRemoving(false);
+    if (!response?.ok) {
+      const body = await response?.json().catch(() => null);
+      setSaveError(typeof body?.error === "string" ? body.error : "Le match n’a pas été supprimé, réessaie.");
+      return;
+    }
+    router.replace("/match");
   }
 
   // Joueurs concernés : même route que la fiche match du web ; seuls eux entrent dans la composition.
@@ -279,7 +293,7 @@ export default function MatchDetailScreen() {
           <Text style={styles.title}>{match.opponent}</Text>
           {match.fromFeed ? (
             <View style={styles.feedBadge}>
-              <Text style={styles.feedBadgeText}>Flux</Text>
+              <Text style={styles.feedBadgeText}>Calendrier</Text>
             </View>
           ) : null}
         </View>
@@ -289,61 +303,65 @@ export default function MatchDetailScreen() {
 
         {cancelled ? <CancelledBanner note={match.cancellationNote} /> : null}
 
-        <View style={styles.locationBlock}>
-          <Text style={styles.locationLabel}>Lieu</Text>
-          {cancelled || match.fromFeed ? (
-            <Text style={styles.readonlyValue}>
-              {location || "Lieu non renseigné"}
-              {match.fromFeed ? " — vient du flux de calendrier abonné, non modifiable." : ""}
-            </Text>
-          ) : (
-            <>
-              <PlaceInput
-                onChange={(value) => {
-                  setLocation(value);
-                  setLocationFeedback("");
-                }}
-                value={location}
-              />
-              <TouchableOpacity accessibilityRole="button" onPress={saveLocation} style={styles.locationSave}>
-                <Text style={styles.locationSaveText}>Enregistrer le lieu</Text>
-              </TouchableOpacity>
-            </>
-          )}
-          {locationFeedback ? <Text style={styles.body}>{locationFeedback}</Text> : null}
-        </View>
-
-        {!cancelled && match.status !== "played" ? (
-          <View style={styles.locationBlock}>
-            {match.fromFeed ? null : (
-              <>
-                <Text style={styles.locationLabel}>Heure de fin</Text>
-                <TimeField
-                  label="Heure de fin du match"
+        {(() => {
+          // Infos pratiques : lieu (modifiable même après le match), heure de fin et rendez-vous
+          // (avant le match seulement), un seul bouton qui n'apparaît que s'il y a un changement.
+          const editTimes = !cancelled && match.status !== "played";
+          const editLocation = !cancelled && !match.fromFeed;
+          const dirty =
+            (editLocation && location.trim() !== (match.location ?? "")) ||
+            (editTimes && !match.fromFeed && endTime !== (match.endTime ?? null)) ||
+            (editTimes && meetingOffsetMinutes !== (match.meetingOffsetMinutes ?? null));
+          return (
+            <View style={styles.infoCard}>
+              <Text style={styles.infoTitle}>Infos pratiques</Text>
+              {match.fromFeed ? <Text style={styles.sectionHint}>Date, heure de fin et lieu viennent du calendrier abonné.</Text> : null}
+              <Text style={styles.locationLabel}>Lieu</Text>
+              {editLocation ? (
+                <PlaceInput
                   onChange={(value) => {
-                    setEndTime(value);
-                    setEndTimeFeedback("");
+                    setLocation(value);
+                    setInfoFeedback("");
                   }}
-                  value={endTime}
+                  value={location}
                 />
-              </>
-            )}
-            <Text style={styles.locationLabel}>Rendez-vous des joueurs</Text>
-            <MeetingOffsetPicker
-              onChange={(value) => {
-                setMeetingOffsetMinutes(value);
-                setEndTimeFeedback("");
-              }}
-              value={meetingOffsetMinutes}
-            />
-            {endTime !== (match.endTime ?? null) || meetingOffsetMinutes !== (match.meetingOffsetMinutes ?? null) ? (
-              <TouchableOpacity accessibilityRole="button" onPress={saveEndTime} style={styles.locationSave}>
-                <Text style={styles.locationSaveText}>Enregistrer les horaires</Text>
-              </TouchableOpacity>
-            ) : null}
-            {endTimeFeedback ? <Text style={styles.body}>{endTimeFeedback}</Text> : null}
-          </View>
-        ) : null}
+              ) : (
+                <Text style={styles.readonlyValue}>{location || "Lieu non renseigné"}</Text>
+              )}
+              {editTimes && !match.fromFeed ? (
+                <>
+                  <Text style={styles.locationLabel}>Heure de fin</Text>
+                  <TimeField
+                    label="Heure de fin du match"
+                    onChange={(value) => {
+                      setEndTime(value);
+                      setInfoFeedback("");
+                    }}
+                    value={endTime}
+                  />
+                </>
+              ) : null}
+              {editTimes ? (
+                <>
+                  <Text style={styles.locationLabel}>Rendez-vous des joueurs</Text>
+                  <MeetingOffsetPicker
+                    onChange={(value) => {
+                      setMeetingOffsetMinutes(value);
+                      setInfoFeedback("");
+                    }}
+                    value={meetingOffsetMinutes}
+                  />
+                </>
+              ) : null}
+              {dirty ? (
+                <TouchableOpacity accessibilityRole="button" onPress={() => void saveInfo(editTimes)} style={styles.locationSave}>
+                  <Text style={styles.locationSaveText}>Enregistrer</Text>
+                </TouchableOpacity>
+              ) : null}
+              {infoFeedback ? <Text style={styles.body}>{infoFeedback}</Text> : null}
+            </View>
+          );
+        })()}
 
         {!locked && (
           <View style={styles.concerned}>
@@ -395,16 +413,6 @@ export default function MatchDetailScreen() {
               matchId={match.id}
               onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
               value={{ visibleBeforeConvocation: match.visibleBeforeConvocation === true, convocationScheduledAt: match.convocationScheduledAt ?? null }}
-            />
-          ) : null}
-          {!readOnly ? (
-            <CancelEventPanel
-              cancellationNote={match.cancellationNote}
-              cancelledAt={match.cancelledAt}
-              hideState
-              noun="le match"
-              onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
-              url={`/api/matches/${encodeURIComponent(match.id)}/cancel`}
             />
           ) : null}
         </View>
@@ -549,6 +557,38 @@ export default function MatchDetailScreen() {
             </TouchableOpacity>
           </>
         )}
+
+        <View style={styles.dangerZone}>
+          <Text style={styles.locationLabel}>Annuler ou supprimer</Text>
+          {!readOnly ? (
+            <CancelEventPanel
+              cancellationNote={match.cancellationNote}
+              cancelledAt={match.cancelledAt}
+              hideState
+              noun="le match"
+              onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
+              url={`/api/matches/${encodeURIComponent(match.id)}/cancel`}
+            />
+          ) : null}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ disabled: removing }}
+            disabled={removing}
+            onPress={() =>
+              Alert.alert(
+                "Supprimer ce match ?",
+                `Composition, présences et score seront perdus.${match.fromFeed ? " Il ne reviendra pas à la prochaine synchronisation du calendrier." : ""}`,
+                [
+                  { text: "Garder", style: "cancel" },
+                  { text: "Supprimer", style: "destructive", onPress: () => void removeMatch() },
+                ],
+              )
+            }
+            style={styles.removeButton}
+          >
+            <Text style={styles.removeButtonText}>{removing ? "Suppression…" : "Supprimer le match"}</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
 
       <PlayerPicker
@@ -604,7 +644,6 @@ const styles = themedStyles(() =>
     feedBadge: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.primary },
     feedBadgeText: { fontSize: 12, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
     body: { fontSize: 12.5, color: colors.muted, marginTop: 6 },
-    locationBlock: { marginTop: spacing.md, gap: 6 },
     locationLabel: { fontSize: 12, fontWeight: "800", color: colors.muted },
     concerned: { marginTop: spacing.md, gap: spacing.sm },
     bench: { marginTop: spacing.md, padding: spacing.md, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
@@ -613,8 +652,30 @@ const styles = themedStyles(() =>
     benchItem: { width: 64, alignItems: "center", gap: 4 },
     benchName: { maxWidth: 64, color: colors.ink, fontSize: 12, fontWeight: "800" },
     benchNameFree: { color: colors.muted, fontWeight: "700" },
+    infoCard: {
+      marginTop: spacing.md,
+      padding: spacing.md,
+      gap: 6,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    infoTitle: { color: colors.ink, fontSize: 15, fontWeight: "800" },
+    dangerZone: { marginTop: spacing.lg, paddingTop: spacing.md, gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.line },
+    removeButton: {
+      minHeight: 46,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: radii.sm,
+      borderWidth: 1,
+      borderColor: colors.danger,
+    },
+    removeButtonText: { color: colors.danger, fontSize: 12, fontWeight: "800" },
     locationSave: {
       alignSelf: "flex-start",
+      minHeight: 44,
+      justifyContent: "center",
       paddingHorizontal: spacing.md,
       paddingVertical: 8,
       borderRadius: radii.sm,

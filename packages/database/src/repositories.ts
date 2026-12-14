@@ -576,7 +576,8 @@ export interface MatchRepository {
   ): Promise<PersistedMatch>;
   // Crée ou met à jour le match issu d'un événement de flux abonné (voir MatchService.syncFeed),
   // identifié par `(educatorId, feedUid)` -- ne touche jamais lineup/attendance/résultat/etc. d'un
-  // match déjà préparé, seulement les champs issus du flux.
+  // match déjà préparé, seulement les champs issus du flux. `null` : le coach a supprimé ce match,
+  // il n'est pas recréé.
   upsertFeedMatch(
     educatorId: string,
     feedUid: string,
@@ -591,7 +592,7 @@ export interface MatchRepository {
       location: string | null;
       endTime: string | null;
     },
-  ): Promise<PersistedMatch>;
+  ): Promise<PersistedMatch | null>;
   update(
     id: string,
     educatorId: string,

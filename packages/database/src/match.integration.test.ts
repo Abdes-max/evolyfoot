@@ -358,6 +358,20 @@ describe("PostgreSQL match persistence", () => {
     expect(matches[0]).toMatchObject({ location: "Stade Y", fromFeed: true });
   });
 
+  it("ne recrée pas à la synchro suivante un match de flux supprimé par le coach", async () => {
+    const educator = await createEducator("feed-remove");
+    const event = { title: "FC Horizon - US Vallée", date: new Date("2026-12-06T14:00:00.000Z"), location: "Stade X", uid: "uid-del", endDate: null };
+    const other = { ...event, title: "FC Horizon - AS Colline", uid: "uid-keep" };
+    const feedId = await createFeed(educator.id);
+    await service.syncFeed(educator.id, feedId, "FC Horizon", 8, defaultFormationId(8), [event, other]);
+    const removed = (await service.list(educator.id)).find((match) => match.feedUid === "uid-del");
+
+    await service.remove(educator.id, removed!.id);
+    await service.syncFeed(educator.id, feedId, "FC Horizon", 8, defaultFormationId(8), [event, other]);
+
+    expect((await service.list(educator.id)).map((match) => match.feedUid)).toEqual(["uid-keep"]);
+  });
+
   it("corrige l'adversaire d'un match importé avec le titre complet de la ligue, sans toucher aux autres", async () => {
     const educator = await createEducator("repair-titles");
     await service.create(educator.id, { opponent: "J3 - CS MONT B LUZY - ET.S. MILLOISE", dateLabel: "S1", venue: "home", gameFormat: 8 });

@@ -396,7 +396,7 @@ export function MatchListView() {
                         {match.cancelledAt ? "Annulé" : statusLabel[match.status]}
                       </span>
                       <span className="match-card-format">Foot à {match.gameFormat}</span>
-                      {match.fromFeed && <span className="match-status match-status-feed">Flux</span>}
+                      {match.fromFeed && <span className="match-status match-status-feed">Calendrier</span>}
                     </div>
                     <h2 aria-hidden="true">{match.opponent}</h2>
                     <p aria-hidden="true" className="match-card-meta">
