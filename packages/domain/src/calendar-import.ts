@@ -98,6 +98,13 @@ export function calendarEventEndTime(event: Pick<CalendarEvent, "date" | "endDat
   return `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`;
 }
 
+// Nom du calendrier (X-WR-CALNAME, posé par la FFF, Google, iCloud...), `null` s'il n'en a pas.
+export function parseCalendarName(content: string): string | null {
+  const match = /^X-WR-CALNAME(?:;[^:\r\n]*)?:(.*)$/im.exec(content.replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, ""));
+  const name = match ? unescapeText(match[1]!.trim()) : "";
+  return name ? name.slice(0, 120) : null;
+}
+
 export function parseCalendarFile(content: string, options: ParseCalendarOptions = {}): CalendarEvent[] {
   // Une ligne longue se poursuit sur la suivante, qui commence par une espace ou une tabulation.
   const lines = content

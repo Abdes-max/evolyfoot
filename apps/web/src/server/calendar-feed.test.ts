@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { Readable } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchCalendarFeed } from "./calendar-feed";
+import { readCalendarFeed } from "./calendar-feed";
 
 const { get, lookup } = vi.hoisted(() => ({ get: vi.fn(), lookup: vi.fn() }));
 vi.mock("node:dns", () => ({ lookup, default: { lookup } }));
@@ -17,7 +17,7 @@ function mockResponse(statusCode: number, headers: Record<string, string>, body 
   });
 }
 
-describe("fetchCalendarFeed", () => {
+describe("readCalendarFeed", () => {
   beforeEach(() => {
     vi.resetAllMocks();
   });
@@ -27,23 +27,42 @@ describe("fetchCalendarFeed", () => {
     mockResponse(
       200,
       {},
-      ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:1", "DTSTART:20270109T150000Z", "SUMMARY:Match amical", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n"),
+      [
+        "BEGIN:VCALENDAR",
+        "X-WR-CALNAME:U11 Championnat",
+        "BEGIN:VEVENT",
+        "UID:1",
+        "DTSTART:20270109T150000Z",
+        "SUMMARY:Match amical",
+        "END:VEVENT",
+        "END:VCALENDAR",
+        "",
+      ].join("\r\n"),
     );
 
-    expect(await fetchCalendarFeed("coach-public", publicFeed)).toHaveLength(1);
+    const result = await readCalendarFeed("coach-public", publicFeed);
+    expect(result.events).toHaveLength(1);
+    expect(result).toMatchObject({ name: "U11 Championnat", error: null });
     expect(get.mock.calls[1]?.[0]).toEqual(new URL("https://calendar.example/new.ics"));
   });
 
   it("refuse les adresses non publiques avant d'ouvrir une connexion", async () => {
-    expect(await fetchCalendarFeed("coach-private", "https://[::1]/team.ics")).toEqual([]);
+    expect(await readCalendarFeed("coach-private", "https://[::1]/team.ics")).toMatchObject({ events: [], error: expect.stringMatching(/inaccessible/) });
     expect(get).not.toHaveBeenCalled();
   });
 
   it("contrôle la destination après une redirection", async () => {
     mockResponse(302, { location: "https://[::1]/team.ics" });
 
-    expect(await fetchCalendarFeed("coach-redirect", publicFeed)).toEqual([]);
+    expect((await readCalendarFeed("coach-redirect", publicFeed)).events).toEqual([]);
     expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("signale un serveur qui refuse l'accès ou une page qui n'est pas un calendrier", async () => {
+    mockResponse(403, {});
+    expect(await readCalendarFeed("coach-403", publicFeed)).toMatchObject({ events: [], error: expect.stringMatching(/inaccessible/) });
+    mockResponse(200, {}, "<html>Maintenance</html>");
+    expect(await readCalendarFeed("coach-html", publicFeed)).toMatchObject({ events: [], error: expect.stringMatching(/pas un calendrier/) });
   });
 
   it("transmet à la socket l’adresse issue de la résolution qu’il a contrôlée", async () => {
@@ -59,7 +78,7 @@ describe("fetchCalendarFeed", () => {
       return request;
     });
 
-    await fetchCalendarFeed("coach-dns", publicFeed);
+    await readCalendarFeed("coach-dns", publicFeed);
     expect(lookup).toHaveBeenCalledTimes(1);
     expect(onLookup).toHaveBeenCalledWith(null, address, 4);
   });

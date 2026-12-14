@@ -227,7 +227,7 @@ export class MatchService {
     });
   }
 
-  // Resynchronise les matchs du flux de calendrier abonné de l'équipe (voir Team.calendarFeedUrl) :
+  // Resynchronise les matchs d'un calendrier abonné de l'équipe (voir CalendarFeed) :
   // un match par événement portant un UID, identifié par cet UID d'une synchro à l'autre (voir
   // MatchRepository.upsertFeedMatch) -- ne touche jamais un match déjà préparé au-delà de ses
   // champs d'identité/horaire. Un événement qui échoue à s'enregistrer n'empêche pas les suivants.
@@ -255,7 +255,14 @@ export class MatchService {
     return repaired;
   }
 
-  async syncFeed(educatorId: string, teamName: string, gameFormat: GameFormat, formationId: string, events: readonly CalendarEvent[]): Promise<void> {
+  async syncFeed(
+    educatorId: string,
+    feedId: string,
+    teamName: string,
+    gameFormat: GameFormat,
+    formationId: string,
+    events: readonly CalendarEvent[],
+  ): Promise<void> {
     for (const event of events) {
       if (!event.uid) {
         continue;
@@ -263,6 +270,7 @@ export class MatchService {
       const fixture = fixtureFromTitle(event.title, teamName);
       try {
         await this.matchRepository.upsertFeedMatch(educatorId, event.uid, {
+          feedId,
           opponent: fixture.opponent,
           dateLabel: event.date ? frenchDateLabel(event.date) : "Date à préciser",
           date: event.date,

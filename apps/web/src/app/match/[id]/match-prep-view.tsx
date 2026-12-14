@@ -57,7 +57,7 @@ interface MatchRecord {
   gameFormat: number;
   formationId: string;
   status: MatchStatus;
-  // Vient d'un flux de calendrier abonné (voir Team.calendarFeedUrl) : date et lieu ne sont alors
+  // Vient d'un flux de calendrier abonné (voir CalendarFeed) : date et lieu ne sont alors
   // plus modifiables, le reste du match l'est normalement.
   fromFeed?: boolean;
   lineup: MatchLineupAssignment[];

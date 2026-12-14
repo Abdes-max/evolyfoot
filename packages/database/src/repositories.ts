@@ -242,7 +242,8 @@ export interface TeamRepository {
   findForEducator(educatorId: string): Promise<PersistedTeamProfile | null>;
   // Logo seul : l'enregistrement du profil ne le modifie jamais. `null` le retire.
   updateLogo(educatorId: string, logo: string | null): Promise<PersistedTeamProfile>;
-  // URL du flux de calendrier abonné, même principe que le logo. `null` le retire.
+  // Ancienne API à flux unique (versions de l'appli antérieures aux calendriers multiples) : une URL
+  // ajoute ce calendrier (voir CalendarFeed), `null` les retire tous en gardant leurs matchs.
   updateCalendarFeedUrl(educatorId: string, calendarFeedUrl: string | null): Promise<PersistedTeamProfile>;
   // Compo type de l'équipe ; null tant qu'elle n'est pas préparée (ou sans équipe).
   findDefaultLineup(educatorId: string): Promise<CompetitionLineup | null>;
@@ -494,11 +495,13 @@ export interface PersistedMatch {
   id: string;
   educatorId: string;
   opponent: string;
-  // Vient d'un flux de calendrier abonné (voir Team.calendarFeedUrl / MatchService.syncFeed) :
+  // Vient d'un calendrier abonné (voir CalendarFeed / MatchService.syncFeed) :
   // `opponent`/`dateLabel`/`date`/`venue`/`location` ne sont alors plus modifiables à la main.
   fromFeed: boolean;
   // UID de l'événement .ics d'origine quand `fromFeed`, `null` sinon.
   feedUid: string | null;
+  // Calendrier abonné d'origine (voir CalendarFeed), `null` pour un match saisi à la main.
+  feedId: string | null;
   dateLabel: string;
   // Vraie date ET heure du coup d'envoi (voir le commentaire dans schema.prisma) -- `null` pour un
   // match créé avant l'introduction de ce champ, seul `dateLabel` reste fiable pour lui.
@@ -578,6 +581,7 @@ export interface MatchRepository {
     educatorId: string,
     feedUid: string,
     input: {
+      feedId: string;
       opponent: string;
       dateLabel: string;
       date: Date | null;

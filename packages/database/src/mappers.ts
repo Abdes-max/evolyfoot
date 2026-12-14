@@ -424,6 +424,7 @@ export function toPersistedMatch(record: PrismaMatchRecord): PersistedMatch {
     opponent: record.opponent,
     fromFeed: record.fromFeed,
     feedUid: record.feedUid,
+    feedId: record.feedId,
     dateLabel: record.dateLabel,
     date: record.date,
     meetingOffsetMinutes: record.meetingOffsetMinutes,
@@ -521,7 +522,9 @@ export function toPersistedPlayerEvaluation(record: PrismaPlayerEvaluationRecord
   });
 }
 
-export function toPersistedTeamProfile(team: Team): PersistedTeamProfile {
+// `educator.calendarFeeds` : premier calendrier abonné (voir CalendarFeed), exposé en `calendarFeedUrl`
+// pour les versions de l'appli qui ne connaissent qu'un seul flux.
+export function toPersistedTeamProfile(team: Team & { educator?: { calendarFeeds: { url: string }[] } }): PersistedTeamProfile {
   const profile: TeamProfile = Object.freeze({
     name: team.name,
     ageGroup: fromPrismaAgeGroup(team.ageGroup),
@@ -537,7 +540,7 @@ export function toPersistedTeamProfile(team: Team): PersistedTeamProfile {
     // calendrier hebdomadaire en dépendent pour numéroter les créneaux correctement.
     trainingDays: sortTrainingDays(team.trainingDays.map(fromPrismaTrainingDay)),
     logo: team.logo,
-    calendarFeedUrl: team.calendarFeedUrl,
+    calendarFeedUrl: team.educator?.calendarFeeds[0]?.url ?? null,
   });
 
   return Object.freeze({

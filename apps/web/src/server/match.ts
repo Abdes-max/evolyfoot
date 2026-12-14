@@ -3,7 +3,7 @@ import { createSetAttendanceHandler } from "./set-attendance";
 import type { AttendanceEntry, MatchLineupAssignment, MatchPlayerStat, MatchResult, MatchStatus, MatchVenue } from "@evolyfoot/domain";
 import type { PublicEducator } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
-import { fetchCalendarFeed } from "./calendar-feed";
+import { createCalendarFeedGateway } from "./calendar-feeds";
 
 export interface MatchSummary {
   id: string;
@@ -27,7 +27,7 @@ export interface MatchSummary {
   gameFormat: number;
   formationId: string;
   status: MatchStatus;
-  // Vient d'un flux de calendrier abonné (voir Team.calendarFeedUrl) : date et lieu ne sont alors
+  // Vient d'un flux de calendrier abonné (voir CalendarFeed) : date et lieu ne sont alors
   // plus modifiables (voir MatchService.updateDetails), le reste du match l'est normalement.
   fromFeed: boolean;
   lineup: readonly MatchLineupAssignment[];
@@ -484,7 +484,6 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
     matchKickoffTime,
     matchMeetingTime,
   } = await import("@evolyfoot/database");
-  const { defaultFormationId } = await import("@evolyfoot/domain");
   const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const service = new MatchService(
     new PrismaEducatorRepository(database.prisma),
@@ -493,33 +492,28 @@ export async function createMatchGateway(): Promise<{ gateway: MatchGateway; dis
   );
   const teamRepository = new PrismaTeamRepository(database.prisma);
 
-  // Best-effort : resynchronise le flux de calendrier abonné de l'équipe (voir
-  // Team.calendarFeedUrl) avant de lister -- l'écran Matchs doit toujours s'afficher, flux
-  // disponible ou non.
+  const { syncAll: syncCalendarFeeds } = await createCalendarFeedGateway();
+
+  // Best-effort : resynchronise les calendriers abonnés de l'équipe (voir CalendarFeed) avant de
+  // lister -- l'écran Matchs doit toujours s'afficher, calendriers disponibles ou non.
   async function syncCalendarFeed(educatorId: string): Promise<void> {
     try {
       const team = await teamRepository.findForEducator(educatorId);
       if (!team) {
         return;
       }
-      // Au plus une fois toutes les 15 minutes par éducateur et par lien de flux : l'écran Matchs n'attend plus le
-      // site de la ligue à chaque ouverture. Changer de lien (ou d'équipe) resynchronise tout de suite.
-      const syncKey = `${educatorId}|${team.profile.name}|${team.profile.calendarFeedUrl ?? ""}`;
+      // Au plus une fois toutes les 15 minutes par éducateur et par équipe : l'écran Matchs n'attend plus le site de
+      // la ligue à chaque ouverture. Un calendrier ajouté est synchronisé tout de suite (voir CalendarFeedGateway.add).
+      const syncKey = `${educatorId}|${team.profile.name}`;
       const lastSync = recentCalendarSyncs.get(syncKey);
       if (lastSync !== undefined && Date.now() - lastSync < calendarSyncIntervalMs) {
         return;
       }
       recentCalendarSyncs.set(syncKey, Date.now());
       await service.repairImportedTitles(educatorId, team.profile.name);
-      if (!team.profile.calendarFeedUrl) {
-        return;
-      }
-      const events = await fetchCalendarFeed(educatorId, team.profile.calendarFeedUrl);
-      if (events.length > 0) {
-        await service.syncFeed(educatorId, team.profile.name, team.profile.gameFormat, defaultFormationId(team.profile.gameFormat), events);
-      }
+      await syncCalendarFeeds(educatorId);
     } catch {
-      // Flux indisponible ou équipe introuvable : la liste se fait sans synchronisation.
+      // Calendrier indisponible ou équipe introuvable : la liste se fait sans synchronisation.
     }
   }
 
