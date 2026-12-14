@@ -423,14 +423,14 @@ function TeamCalendarFeeds({ apiRequest }: { apiRequest: (path: string, init?: O
           value={input}
         />
         <TouchableOpacity
-          accessibilityLabel="Ajouter le calendrier"
+          accessibilityLabel="Importer le calendrier"
           accessibilityRole="button"
           accessibilityState={{ disabled: busy || !input.trim(), busy: pending === "adding" }}
           disabled={busy || !input.trim()}
           onPress={() => void add()}
           style={[styles.addButton, (busy || !input.trim()) && styles.disabled]}
         >
-          {pending === "adding" ? <ActivityIndicator color={colors.primaryInk} /> : <Text style={styles.addButtonText}>Ajouter</Text>}
+          {pending === "adding" ? <ActivityIndicator color={colors.primaryInk} /> : <Text style={styles.addButtonText}>Importer</Text>}
         </TouchableOpacity>
       </View>
       {error ? (

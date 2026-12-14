@@ -177,7 +177,7 @@ export function CalendarFeeds() {
           value={url}
         />
         <button disabled={pending !== null || !url.trim()} type="submit">
-          {pending === "adding" ? "Import…" : "Ajouter le calendrier"}
+          {pending === "adding" ? "Import…" : "Importer"}
         </button>
       </div>
       <p aria-live="polite" className={error ? "field-error" : "roster-feed-notice"} role={error ? "alert" : "status"}>
