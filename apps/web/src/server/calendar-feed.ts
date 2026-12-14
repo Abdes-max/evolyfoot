@@ -83,6 +83,10 @@ export interface CalendarFeedResult {
 }
 
 const unreachable = "Calendrier inaccessible : vérifie le lien, ou réessaie plus tard.";
+// Certains sites (dont la FFF) bloquent les téléchargements automatiques mais servent le fichier au
+// navigateur : le coach peut alors le télécharger et l'importer à la main depuis l'écran Matchs.
+const refused =
+  "Ce site refuse l'abonnement automatique. Ouvre le lien dans ton navigateur (https:// au lieu de webcal://), télécharge le fichier .ics puis importe-le depuis l'écran Matchs.";
 
 export async function readCalendarFeed(educatorId: string, feedUrl: string): Promise<CalendarFeedResult> {
   if (hitRateLimit(`calendar-feed:${educatorId}`, syncsPerHour, hour) !== null) {
@@ -101,7 +105,11 @@ export async function readCalendarFeed(educatorId: string, feedUrl: string): Pro
       }
       if (status < 200 || status >= 300) {
         response.destroy();
-        return { events: [], name: null, error: status === 404 ? "Calendrier introuvable : vérifie le lien." : unreachable };
+        return {
+          events: [],
+          name: null,
+          error: status === 404 ? "Calendrier introuvable : vérifie le lien." : status === 401 || status === 403 ? refused : unreachable,
+        };
       }
 
       let content = "";
