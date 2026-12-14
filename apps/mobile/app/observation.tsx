@@ -21,8 +21,7 @@ import {
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, SafeAreaView } from "react-native";
 import { AdjustmentCard } from "../components/adjustment-card";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
