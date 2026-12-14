@@ -60,7 +60,9 @@ describe("readCalendarFeed", () => {
 
   it("signale un serveur qui refuse l'accès ou une page qui n'est pas un calendrier", async () => {
     mockResponse(403, {});
-    expect(await readCalendarFeed("coach-403", publicFeed)).toMatchObject({ events: [], error: expect.stringMatching(/inaccessible/) });
+    expect(await readCalendarFeed("coach-403", publicFeed)).toMatchObject({ events: [], error: expect.stringMatching(/refuse l'abonnement automatique/) });
+    mockResponse(500, {});
+    expect(await readCalendarFeed("coach-500", publicFeed)).toMatchObject({ events: [], error: expect.stringMatching(/inaccessible/) });
     mockResponse(200, {}, "<html>Maintenance</html>");
     expect(await readCalendarFeed("coach-html", publicFeed)).toMatchObject({ events: [], error: expect.stringMatching(/pas un calendrier/) });
   });
