@@ -2,6 +2,7 @@
 
 import { competitionGamesMax, competitionRecordLabel, matchResultMaxGoals, validateCompetitionGames, type CompetitionGame } from "@evolyfoot/domain";
 import { useRef, useState } from "react";
+import { PlayerStatsEditor } from "./player-stats-editor";
 
 interface DraftGame {
   id: string;
@@ -146,33 +147,12 @@ export function CompetitionGames({
               {goalsInput(`Buts adverses, rencontre ${index + 1}`, draft.goalsAgainst, (value) => change(draft.id, { goalsAgainst: value }))}
             </label>
           </div>
-          {players.length > 0 && (
-            <table className="match-result-players">
-              <thead>
-                <tr>
-                  <th scope="col">Joueur</th>
-                  <th scope="col">Buts</th>
-                  <th scope="col">Passes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {players.map((player) => (
-                  <tr key={player.id}>
-                    <th scope="row">{player.name}</th>
-                    {(["goals", "assists"] as const).map((field) => (
-                      <td key={field}>
-                        {goalsInput(
-                          `${field === "goals" ? "Buts" : "Passes décisives"} de ${player.name}, rencontre ${index + 1}`,
-                          draft.stats.get(player.id)?.[field] ?? 0,
-                          (value) => changeStat(draft.id, player.id, field, value),
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <PlayerStatsEditor
+            labelSuffix={`, rencontre ${index + 1}`}
+            onChange={(player, field, value) => changeStat(draft.id, player.id, field, value)}
+            players={players}
+            stats={draft.stats}
+          />
         </section>
       ))}
       <button className="match-details-save" disabled={drafts.length >= competitionGamesMax} onClick={add} type="button">

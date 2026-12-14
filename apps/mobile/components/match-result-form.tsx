@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SelectField, selectInRow } from "./select-field";
 
 export interface ResultPlayer {
   id: string;
@@ -69,6 +70,30 @@ export function ScoreEditor({
   onAssists: (playerId: string, value: number) => void;
 }) {
   const scorers = players.reduce((sum, player) => sum + (stats.get(player.id)?.goals ?? 0), 0);
+  // Seuls les buteurs et passeurs apparaissent, ajoutés depuis les menus « Ajouter un buteur / un passeur ».
+  // Un joueur ajouté reste affiché même remis à 0, jusqu'au « × ».
+  const [added, setAdded] = useState<ReadonlySet<string>>(() => new Set());
+  const listed = players.filter((player) => {
+    const stat = stats.get(player.id);
+    return added.has(player.id) || (stat !== undefined && (stat.goals > 0 || stat.assists > 0));
+  });
+
+  function add(playerId: string, field: "goals" | "assists") {
+    setAdded((current) => new Set(current).add(playerId));
+    const value = Math.min(matchResultMaxGoals, (stats.get(playerId)?.[field] ?? 0) + 1);
+    if (field === "goals") onGoals(playerId, value);
+    else onAssists(playerId, value);
+  }
+
+  function remove(playerId: string) {
+    setAdded((current) => {
+      const next = new Set(current);
+      next.delete(playerId);
+      return next;
+    });
+    onGoals(playerId, 0);
+    onAssists(playerId, 0);
+  }
   return (
     <>
       <View style={styles.score}>
@@ -85,27 +110,52 @@ export function ScoreEditor({
 
       {players.length > 0 ? (
         <View style={styles.players}>
-          <View style={styles.playersHead}>
-            <Text style={[styles.headText, { flex: 1 }]}>Joueur</Text>
-            <Text style={[styles.headText, styles.col]}>Buts</Text>
-            <Text style={[styles.headText, styles.col]}>Passes</Text>
-          </View>
-          {players.map((player) => {
+          {listed.map((player) => {
             const stat = stats.get(player.id) ?? { goals: 0, assists: 0 };
             return (
               <View key={player.id} style={styles.playerRow}>
-                <Text numberOfLines={1} style={styles.playerName}>
-                  {player.name}
-                </Text>
-                <View style={styles.col}>
-                  <Stepper label={`But de ${player.name}`} onChange={(value) => onGoals(player.id, value)} value={stat.goals} />
+                <View style={styles.playerTop}>
+                  <Text numberOfLines={1} style={styles.playerName}>
+                    {player.name}
+                  </Text>
+                  <TouchableOpacity
+                    accessibilityLabel={`Retirer ${player.name}`}
+                    accessibilityRole="button"
+                    onPress={() => remove(player.id)}
+                    style={styles.remove}
+                  >
+                    <Text style={styles.removeText}>×</Text>
+                  </TouchableOpacity>
                 </View>
-                <View style={styles.col}>
-                  <Stepper label={`Passe décisive de ${player.name}`} onChange={(value) => onAssists(player.id, value)} value={stat.assists} />
+                <View style={styles.playerStats}>
+                  <View style={styles.col}>
+                    <Text style={styles.headText}>Buts</Text>
+                    <Stepper label={`But de ${player.name}`} onChange={(value) => onGoals(player.id, value)} value={stat.goals} />
+                  </View>
+                  <View style={styles.col}>
+                    <Text style={styles.headText}>Passes</Text>
+                    <Stepper label={`Passe décisive de ${player.name}`} onChange={(value) => onAssists(player.id, value)} value={stat.assists} />
+                  </View>
                 </View>
               </View>
             );
           })}
+          <View style={styles.addRow}>
+            <SelectField
+              style={selectInRow}
+              label="Ajouter un buteur"
+              onChange={(playerId) => add(playerId, "goals")}
+              options={players.map((player) => ({ value: player.id, label: player.name }))}
+              placeholder="Choisir un joueur…"
+            />
+            <SelectField
+              style={selectInRow}
+              label="Ajouter un passeur"
+              onChange={(playerId) => add(playerId, "assists")}
+              options={players.map((player) => ({ value: player.id, label: player.name }))}
+              placeholder="Choisir un joueur…"
+            />
+          </View>
           <Text style={styles.hint}>
             {scorers} buteur{scorers > 1 ? "s" : ""} déclaré{scorers > 1 ? "s" : ""} sur {scoreFor} but{scoreFor > 1 ? "s" : ""}. Un but contre son camp ou d’un
             joueur hors feuille n’a pas besoin d’être attribué.
@@ -228,11 +278,15 @@ const styles = themedStyles(() =>
     scoreLabel: { color: colors.muted, fontSize: 12, fontWeight: "800", textTransform: "uppercase" },
     dash: { color: colors.muted, fontSize: 28, fontWeight: "900" },
     players: { gap: 8 },
-    playersHead: { flexDirection: "row", alignItems: "center" },
     headText: { color: colors.muted, fontSize: 12, fontWeight: "800", textTransform: "uppercase" },
-    col: { width: 104, alignItems: "center" },
-    playerRow: { flexDirection: "row", alignItems: "center", paddingVertical: 4, borderTopWidth: 1, borderTopColor: colors.line },
-    playerName: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: "700", paddingRight: 6 },
+    col: { flexDirection: "row", alignItems: "center", gap: 8 },
+    playerRow: { gap: 4, paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line },
+    playerTop: { flexDirection: "row", alignItems: "center" },
+    playerStats: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
+    playerName: { flex: 1, color: colors.ink, fontSize: 15, fontWeight: "800", paddingRight: 6 },
+    remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+    removeText: { color: colors.muted, fontSize: 22, fontWeight: "700" },
+    addRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 4 },
     stepper: { flexDirection: "row", alignItems: "center", gap: 6 },
     stepButton: {
       width: 30,

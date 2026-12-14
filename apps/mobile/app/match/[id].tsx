@@ -25,6 +25,7 @@ import { MatchClockPanel } from "../../components/match-clock";
 import { initials, MatchPitch, pitchStyles } from "../../components/match-pitch";
 import { MatchResultForm } from "../../components/match-result-form";
 import { PlayerPicker } from "../../components/player-picker";
+import { SelectField, selectInRow } from "../../components/select-field";
 import { PlaceInput } from "../../components/place-input";
 import { TimeField } from "../../components/date-time-field";
 import { MeetingOffsetPicker } from "../../components/meeting-offset-picker";
@@ -436,17 +437,13 @@ export default function MatchDetailScreen() {
           >
             {!locked && formations.length > 1 && (
               <View style={styles.formationRow}>
-                {formations.map((formation) => (
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: formation.id === match.formationId }}
-                    key={formation.id}
-                    onPress={() => changeFormation(formation.id)}
-                    style={[styles.formationChoice, formation.id === match.formationId && styles.formationChoiceActive]}
-                  >
-                    <Text style={[styles.formationChoiceText, formation.id === match.formationId && styles.formationChoiceTextActive]}>{formation.label}</Text>
-                  </TouchableOpacity>
-                ))}
+                <SelectField
+                  label="Formation"
+                  style={selectInRow}
+                  onChange={(formationId) => void changeFormation(formationId)}
+                  options={formations.map((formation) => ({ value: formation.id, label: formation.label }))}
+                  value={match.formationId}
+                />
               </View>
             )}
 
@@ -501,7 +498,7 @@ export default function MatchDetailScreen() {
             </View>
 
             {/* La composition se fait directement sur le terrain : pas de liste des postes en dessous. */}
-            {!locked && <Text style={styles.sectionHint}>Touche un poste sur le terrain pour y affecter un joueur.</Text>}
+            {!locked && <Text style={styles.sectionHint}>Touche un poste sur le terrain pour y placer un joueur, le changer ou le retirer.</Text>}
           </CollapsibleSection>
         )}
 
@@ -626,19 +623,6 @@ const styles = themedStyles(() =>
     },
     locationSaveText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
     formationRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 16 },
-    formationChoice: {
-      minHeight: 44,
-      paddingHorizontal: 13,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: radii.sm,
-      borderWidth: 1,
-      borderColor: colors.line,
-      backgroundColor: colors.surface,
-    },
-    formationChoiceActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-    formationChoiceText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
-    formationChoiceTextActive: { color: colors.primary },
     pitchWrap: { marginTop: 16 },
 
     sectionHint: { fontSize: 12, color: colors.muted, marginBottom: 8 },

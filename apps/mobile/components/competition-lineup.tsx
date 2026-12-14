@@ -21,6 +21,7 @@ import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
 import { initials, MatchPitch, pitchStyles } from "./match-pitch";
 import { PlayerPicker, type PickablePlayer } from "./player-picker";
+import { SelectField, selectInRow } from "./select-field";
 
 // Les opérations de composition du domaine travaillent sur un MatchPlan : seuls les champs de la feuille comptent ici.
 function asPlan(value: CompetitionLineup): MatchPlan {
@@ -128,33 +129,26 @@ export function CompetitionLineupEditor({
   return (
     <View style={styles.wrap}>
       {!readOnly && (
-        <View style={styles.choiceRow}>
-          {gameFormats.map((format) => (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={{ selected: format === value.gameFormat }}
-              key={format}
-              onPress={() => format !== value.gameFormat && void persist(changeCompetitionFormation(value, format, listFormations(format)[0]!.id, maxBench))}
-              style={[styles.choice, format === value.gameFormat && styles.choiceActive]}
-            >
-              <Text style={[styles.choiceText, format === value.gameFormat && styles.choiceTextActive]}>{`Foot à ${format}`}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
-      {!readOnly && formations.length > 1 && (
-        <View style={styles.choiceRow}>
-          {formations.map((formation) => (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={{ selected: formation.id === value.formationId }}
-              key={formation.id}
-              onPress={() => formation.id !== value.formationId && void persist(changeCompetitionFormation(value, value.gameFormat, formation.id, maxBench))}
-              style={[styles.choice, formation.id === value.formationId && styles.choiceActive]}
-            >
-              <Text style={[styles.choiceText, formation.id === value.formationId && styles.choiceTextActive]}>{formation.label}</Text>
-            </TouchableOpacity>
-          ))}
+        <View style={styles.selectRow}>
+          <SelectField
+            style={selectInRow}
+            label="Format de jeu"
+            onChange={(next) => {
+              const format = Number(next) as GameFormat;
+              void persist(changeCompetitionFormation(value, format, listFormations(format)[0]!.id, maxBench));
+            }}
+            options={gameFormats.map((format) => ({ value: String(format), label: `Foot à ${format}` }))}
+            value={String(value.gameFormat)}
+          />
+          {formations.length > 1 ? (
+            <SelectField
+              style={selectInRow}
+              label="Formation"
+              onChange={(formationId) => void persist(changeCompetitionFormation(value, value.gameFormat, formationId, maxBench))}
+              options={formations.map((formation) => ({ value: formation.id, label: formation.label }))}
+              value={value.formationId}
+            />
+          ) : null}
         </View>
       )}
 
@@ -165,7 +159,7 @@ export function CompetitionLineupEditor({
         onSlotTap={readOnly ? undefined : setPickerSlotId}
         slots={slots}
       />
-      {!readOnly && <Text style={styles.hint}>Touche un poste sur le terrain pour y affecter un joueur.</Text>}
+      {!readOnly && <Text style={styles.hint}>Touche un poste sur le terrain pour y placer un joueur, le changer ou le retirer.</Text>}
 
       <View style={styles.bench}>
         <Text style={styles.benchTitle}>Remplaçants{readOnly ? "" : ` (max. ${benchMax})`}</Text>
@@ -241,21 +235,8 @@ export function CompetitionLineupEditor({
 
 const styles = themedStyles(() =>
   StyleSheet.create({
+    selectRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 12 },
     wrap: { gap: spacing.md },
-    choiceRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    choice: {
-      minHeight: 44,
-      paddingHorizontal: 13,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: radii.sm,
-      borderWidth: 1,
-      borderColor: colors.line,
-      backgroundColor: colors.surface,
-    },
-    choiceActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-    choiceText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
-    choiceTextActive: { color: colors.primary },
     hint: { fontSize: 12, color: colors.muted },
     start: { minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: radii.sm, borderWidth: 1, borderColor: colors.primary },
     startText: { color: colors.primary, fontSize: 13, fontWeight: "800" },

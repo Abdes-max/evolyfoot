@@ -127,33 +127,40 @@ export function CompetitionLineupEditor({
   return (
     <div className="competition-lineup">
       {!readOnly && (
-        <div className="match-formation-picker" role="group" aria-label="Format de jeu">
-          {gameFormats.map((format) => (
-            <button
-              aria-pressed={format === value.gameFormat}
-              className={format === value.gameFormat ? "choice active" : "choice"}
-              key={format}
-              onClick={() => format !== value.gameFormat && void persist(changeCompetitionFormation(value, format, listFormations(format)[0]!.id, maxBench))}
-              type="button"
+        <div className="competition-lineup-selects">
+          <label className="match-game-format-picker">
+            <span>Format de jeu</span>
+            <select
+              onChange={(event) => {
+                const format = Number(event.target.value) as GameFormat;
+                if (format !== value.gameFormat) void persist(changeCompetitionFormation(value, format, listFormations(format)[0]!.id, maxBench));
+              }}
+              value={value.gameFormat}
             >
-              Foot à {format}
-            </button>
-          ))}
-        </div>
-      )}
-      {!readOnly && formations.length > 1 && (
-        <div className="match-formation-picker" role="group" aria-label="Formation">
-          {formations.map((formation) => (
-            <button
-              aria-pressed={formation.id === value.formationId}
-              className={formation.id === value.formationId ? "choice active" : "choice"}
-              key={formation.id}
-              onClick={() => formation.id !== value.formationId && void persist(changeCompetitionFormation(value, value.gameFormat, formation.id, maxBench))}
-              type="button"
-            >
-              {formation.label}
-            </button>
-          ))}
+              {gameFormats.map((format) => (
+                <option key={format} value={format}>
+                  Foot à {format}
+                </option>
+              ))}
+            </select>
+          </label>
+          {formations.length > 1 && (
+            <label className="match-game-format-picker">
+              <span>Formation</span>
+              <select
+                onChange={(event) =>
+                  event.target.value !== value.formationId && void persist(changeCompetitionFormation(value, value.gameFormat, event.target.value, maxBench))
+                }
+                value={value.formationId}
+              >
+                {formations.map((formation) => (
+                  <option key={formation.id} value={formation.id}>
+                    {formation.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       )}
 
@@ -167,7 +174,7 @@ export function CompetitionLineupEditor({
         slots={slots}
         substitutePlayerIds={value.substitutePlayerIds}
       />
-      {!readOnly && <p className="match-slot-hint">Touche un poste sur le terrain pour y affecter un joueur.</p>}
+      {!readOnly && <p className="match-slot-hint">Touche un poste sur le terrain pour y placer un joueur, le changer ou le retirer.</p>}
 
       <section className="match-bench">
         <h2>Remplaçants {readOnly ? "" : `(max. ${benchMax})`}</h2>
@@ -196,7 +203,9 @@ export function CompetitionLineupEditor({
               if (player && value.substitutePlayerIds.length < benchMax) void persist(fromPlan(value, addSubstitute(asPlan(value), player)));
               setPickingBenchIndex(null);
             }}
-            // Une place déjà occupée ne propose que « Laisser le poste libre ».
+            // Une place déjà occupée ne propose que « Retirer du banc ».
+            clearLabel="Retirer du banc"
+            currentPlayerName={players.find((player) => player.id === bench[pickingBenchIndex])?.name}
             players={bench[pickingBenchIndex] ? [] : players.filter((player) => !value.substitutePlayerIds.includes(player.id))}
             statusOf={(playerId) => (value.lineup.some((assignment) => assignment.playerId === playerId) ? "déjà titulaire" : null)}
             title="Choisir un remplaçant"
