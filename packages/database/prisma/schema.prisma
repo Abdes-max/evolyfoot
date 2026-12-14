@@ -149,6 +149,7 @@ model Educator {
   players                 Player[]
   matches                 MatchRecord[]
   calendarFeeds           CalendarFeed[]
+  dismissedFeedEvents     DismissedFeedEvent[]
   tournaments             TournamentRecord[]
   plateaux                PlateauRecord[]
   personalExercises       PersonalExerciseRecord[]
@@ -654,6 +655,18 @@ model CalendarFeed {
 
   @@unique([educatorId, url])
   @@map("calendar_feeds")
+}
+
+// Événement de calendrier abonné dont le coach a supprimé le match : la resynchronisation ne le
+// recrée pas (voir MatchRepository.upsertFeedMatch).
+model DismissedFeedEvent {
+  educatorId String   @map("educator_id") @db.Uuid
+  educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  feedUid    String   @map("feed_uid")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@id([educatorId, feedUid])
+  @@map("dismissed_feed_events")
 }
 
 // Fiche simple (nom, date, bilan) comptée à part des matchs dans /statistiques -- pas de

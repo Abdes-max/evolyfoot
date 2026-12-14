@@ -282,7 +282,7 @@ export default function MatchListScreen() {
                 <Text style={styles.cardFormat}>Foot à {match.gameFormat}</Text>
                 {match.fromFeed ? (
                   <View style={styles.statusBadgeFeed}>
-                    <Text style={styles.statusTextFeed}>Flux</Text>
+                    <Text style={styles.statusTextFeed}>Calendrier</Text>
                   </View>
                 ) : null}
               </View>

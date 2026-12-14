@@ -419,7 +419,8 @@
   flex-direction: column;
   gap: 5px;
 }
-.match-details-form label span {
+.match-details-form label span,
+.match-details-field > span {
   font-size: 12px;
   color: var(--muted);
   font-weight: 700;
@@ -448,6 +449,38 @@
   color: var(--accent);
   font-size: 12px;
   font-weight: 800;
+}
+.match-danger-zone {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.match-danger-zone h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.match-details-field {
+  display: grid;
+  gap: 6px;
+}
+.match-remove-button {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--bad);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--bad);
+  font-size: 12px;
+  font-weight: 800;
+}
+.match-remove-button:disabled {
+  opacity: 0.45;
 }
 .match-result {
   margin-bottom: 18px;

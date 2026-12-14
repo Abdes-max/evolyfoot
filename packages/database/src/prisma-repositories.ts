@@ -1115,7 +1115,11 @@ export class PrismaMatchRepository implements MatchRepository {
       location: string | null;
       endTime: string | null;
     },
-  ): Promise<PersistedMatch> {
+  ): Promise<PersistedMatch | null> {
+    const dismissed = await this.prisma.dismissedFeedEvent.findUnique({ where: { educatorId_feedUid: { educatorId, feedUid } } });
+    if (dismissed) {
+      return null;
+    }
     const match = await this.prisma.matchRecord.upsert({
       where: { educatorId_feedUid: { educatorId, feedUid } },
       create: {
@@ -1229,11 +1233,26 @@ export class PrismaMatchRepository implements MatchRepository {
     });
   }
 
+  // Un match venu d'un calendrier (abonné ou non) garde l'UID de son événement : on le retient pour
+  // que la resynchronisation ne le recrée pas.
   async remove(id: string, educatorId: string): Promise<void> {
-    const { count } = await this.prisma.matchRecord.deleteMany({ where: { id, educatorId } });
-    if (count === 0) {
+    const match = await this.prisma.matchRecord.findFirst({ where: { id, educatorId }, select: { feedUid: true } });
+    if (!match) {
       throw new MatchNotFoundError();
     }
+    const feedUid = match.feedUid;
+    await this.prisma.$transaction([
+      this.prisma.matchRecord.deleteMany({ where: { id, educatorId } }),
+      ...(feedUid
+        ? [
+            this.prisma.dismissedFeedEvent.upsert({
+              where: { educatorId_feedUid: { educatorId, feedUid } },
+              create: { educatorId, feedUid },
+              update: {},
+            }),
+          ]
+        : []),
+    ]);
   }
 }
 

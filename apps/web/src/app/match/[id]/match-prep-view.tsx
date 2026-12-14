@@ -125,7 +125,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
   const [selection, setSelection] = useState<PlayerSelection>(null);
   const [savingSelection, setSavingSelection] = useState(false);
   const [selectionFeedback, setSelectionFeedback] = useState<string | null>(null);
-  const [locationFeedback, setLocationFeedback] = useState("");
+  const [detailsFeedback, setDetailsFeedback] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -335,6 +335,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
       setMatch(body.match);
       setDate(toDatetimeInputValue(body.match?.date ?? null));
       setEndTime(body.match?.endTime ?? "");
+      setDetailsFeedback("Infos enregistrées.");
     } catch {
       setSaveError("Une erreur est survenue.");
     } finally {
@@ -387,16 +388,6 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
   }
 
   // Lieu seul, comme dans l'app Coach : les autres détails restent inchangés.
-  async function saveLocation() {
-    setLocationFeedback("");
-    const response = await fetch(`/api/matches/${matchId}/details`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ location: location.trim() || null }),
-    }).catch(() => null);
-    setLocationFeedback(response?.ok ? "Lieu enregistré." : "Le lieu n’a pas été enregistré, réessaie.");
-  }
-
   function toggleAttendance(playerId: string) {
     setAbsentPlayerIds((current) => {
       const next = new Set(current);
@@ -452,6 +443,25 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
         return;
       }
       setMatch((await response.json()).match);
+    } catch {
+      setSaveError("Une erreur est survenue.");
+    } finally {
+      setFinalizing(false);
+    }
+  }
+
+  async function removeMatch() {
+    const note = match?.fromFeed ? " Il ne reviendra pas à la prochaine synchronisation du calendrier." : "";
+    if (!window.confirm(`Supprimer ce match ? Composition, présences et score seront perdus.${note}`)) return;
+    setFinalizing(true);
+    setSaveError("");
+    try {
+      const response = await fetch(`/api/matches/${matchId}`, { method: "DELETE" });
+      if (!response.ok) {
+        setSaveError(await readErrorMessage(response));
+        return;
+      }
+      router.push("/match");
     } catch {
       setSaveError("Une erreur est survenue.");
     } finally {
@@ -528,10 +538,10 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
         <div>
           <span className="eyebrow light">{cancelled ? "MATCH" : match.status === "played" ? "MATCH JOUÉ" : "PRÉPARATION DU MATCH"}</span>
           <h1 title={match.opponent}>
-            {match.opponent} {match.fromFeed && <span className="match-status match-status-feed">Flux</span>}
+            {match.opponent} {match.fromFeed && <span className="match-status match-status-feed">Calendrier</span>}
           </h1>
-          <p title={`${match.dateLabel} · ${venueLabel[match.venue]} · Foot à ${match.gameFormat}`}>
-            {match.dateLabel} · {venueLabel[match.venue]} · Foot à {match.gameFormat}
+          <p title={`${withTimes(match.dateLabel, match.kickoffTime, match.endTime)} · ${venueLabel[match.venue]} · Foot à ${match.gameFormat}`}>
+            {withTimes(match.dateLabel, match.kickoffTime, match.endTime)} · {venueLabel[match.venue]} · Foot à {match.gameFormat}
           </p>
         </div>
       </header>
@@ -540,64 +550,86 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
           composition (facultative, repliée), analyse, puis « Marquer comme joué ». */}
       <section className="match-content event-sheet">
         {cancelled && <CancelledBanner note={match.cancellationNote} />}
-        <div className="event-card match-details-form">
-          <h2>Lieu</h2>
-          {cancelled || match.fromFeed ? (
-            <p className="event-readonly">
-              {location || "Lieu non renseigné"}
-              {match.fromFeed && <span className="match-feed-note"> — vient du flux de calendrier abonné, non modifiable.</span>}
-            </p>
-          ) : (
-            <>
-              <PlaceInput
-                onChange={(value) => {
-                  setLocation(value);
-                  setLocationFeedback("");
-                }}
-                value={location}
-              />
-              <button className="match-details-save" onClick={saveLocation} type="button">
-                Enregistrer le lieu
-              </button>
-            </>
-          )}
-          {locationFeedback && <p className="match-convocation-feedback">{locationFeedback}</p>}
-        </div>
-
-        <CollapsibleSection summary={withTimes(match.dateLabel, match.kickoffTime, match.endTime)} title="Date, rendez-vous et description">
+        <div className="event-card">
+          <h2>Infos pratiques</h2>
+          {match.fromFeed && <p className="match-slot-hint">Date, heure de fin et lieu viennent du calendrier abonné.</p>}
           <form className="match-details-form" onSubmit={saveDetails}>
             <label>
               <span>Date et heure du match</span>
-              <input disabled={locked || match.fromFeed} onChange={(event) => setDate(event.target.value)} type="datetime-local" value={date} />
-              {match.fromFeed && <span className="match-slot-hint">Vient du flux de calendrier abonné, non modifiable.</span>}
+              <input
+                disabled={locked || match.fromFeed}
+                onChange={(event) => {
+                  setDate(event.target.value);
+                  setDetailsFeedback("");
+                }}
+                type="datetime-local"
+                value={date}
+              />
             </label>
             <label>
               <span>Heure de fin</span>
-              <input disabled={locked || match.fromFeed} onChange={(event) => setEndTime(event.target.value)} type="time" value={endTime} />
+              <input
+                disabled={locked || match.fromFeed}
+                onChange={(event) => {
+                  setEndTime(event.target.value);
+                  setDetailsFeedback("");
+                }}
+                type="time"
+                value={endTime}
+              />
             </label>
             <label>
               <span>Rendez-vous, minutes avant le match</span>
               <input
                 disabled={locked}
                 min={0}
-                onChange={(event) => setMeetingOffsetMinutes(event.target.value)}
+                onChange={(event) => {
+                  setMeetingOffsetMinutes(event.target.value);
+                  setDetailsFeedback("");
+                }}
                 placeholder="Ex. 30"
                 type="number"
                 value={meetingOffsetMinutes}
               />
               {match.meetingTime && <span className="match-slot-hint">Rendez-vous calculé : {match.meetingTime}</span>}
             </label>
+            <div className="match-details-field">
+              <span>Lieu</span>
+              {cancelled || match.fromFeed ? (
+                <p className="event-readonly">{location || "Lieu non renseigné"}</p>
+              ) : (
+                <PlaceInput
+                  onChange={(value) => {
+                    setLocation(value);
+                    setDetailsFeedback("");
+                  }}
+                  value={location}
+                />
+              )}
+            </div>
             <label>
               <span>Description</span>
-              <textarea disabled={locked} onChange={(event) => setDescription(event.target.value)} value={description} />
+              <textarea
+                disabled={locked}
+                onChange={(event) => {
+                  setDescription(event.target.value);
+                  setDetailsFeedback("");
+                }}
+                value={description}
+              />
             </label>
-            {!locked && (
+            {!cancelled && (
               <button className="match-details-save" disabled={savingDetails} type="submit">
-                {savingDetails ? "Enregistrement…" : "Enregistrer les détails"}
+                {savingDetails ? "Enregistrement…" : "Enregistrer"}
               </button>
             )}
+            {detailsFeedback && (
+              <p className="match-convocation-feedback" role="status">
+                {detailsFeedback}
+              </p>
+            )}
           </form>
-        </CollapsibleSection>
+        </div>
 
         {!locked && (
           <CollapsibleSection summary={selectionSummary(selection, roster.length)} title="Joueurs concernés">
@@ -649,16 +681,6 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
               matchId={matchId}
               onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
               value={{ visibleBeforeConvocation: match.visibleBeforeConvocation === true, convocationScheduledAt: match.convocationScheduledAt ?? null }}
-            />
-          )}
-          {!readOnly && (
-            <CancelEventPanel
-              cancellationNote={match.cancellationNote}
-              cancelledAt={match.cancelledAt}
-              hideState
-              noun="le match"
-              onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
-              url={`/api/matches/${matchId}/cancel`}
             />
           )}
         </div>
@@ -825,6 +847,22 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
             {finalizing ? "…" : "Rouvrir ce match"}
           </button>
         )}
+        <div className="match-danger-zone event-wide">
+          <h2>Annuler ou supprimer</h2>
+          {!readOnly && (
+            <CancelEventPanel
+              cancellationNote={match.cancellationNote}
+              cancelledAt={match.cancelledAt}
+              hideState
+              noun="le match"
+              onChange={(state) => setMatch((current) => (current ? { ...current, ...state } : current))}
+              url={`/api/matches/${matchId}/cancel`}
+            />
+          )}
+          <button className="match-remove-button" disabled={finalizing} onClick={removeMatch} type="button">
+            Supprimer le match
+          </button>
+        </div>
       </section>
 
       <Link className="back-link match-back-link" href="/match">
