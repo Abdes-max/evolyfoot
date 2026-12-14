@@ -4,8 +4,7 @@ import type { GameFormat, MatchScope, MatchStatus, MatchVenue, PlayerSelection }
 import { router, useFocusEffect } from "expo-router";
 import { usePullToRefresh } from "../lib/pull-to-refresh";
 import { useCallback, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, SafeAreaView } from "react-native";
 import { CalendarImport } from "../components/calendar-import";
 import { CompetitionsPanel } from "../components/competitions-panel";
 import { ConvocationSummary } from "../components/convocation-summary";

@@ -1,8 +1,7 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, SafeAreaView } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { readUnread } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
