@@ -1,6 +1,7 @@
 import { Prisma } from "./generated/prisma/client";
 import type { CompetitionLineup, MatchPlayerStat, PersonalExercise, PersonalExerciseInput, PlayerSelection, TrainingSlotSchedule } from "@evolyfoot/domain";
 import { parseCompetitionLineup } from "@evolyfoot/domain";
+import { calendarFeedDefaultName } from "./calendar-feed-service";
 import type { PrismaClient } from "./generated/prisma/client";
 import {
   DiagnosticNotFoundError,
@@ -714,12 +715,18 @@ export class PrismaSeasonProgramRepository implements SeasonProgramRepository {
   }
 }
 
+// Premier calendrier abonné de l'équipe, pour `TeamProfile.calendarFeedUrl` (voir toPersistedTeamProfile).
+const teamFirstFeed = {
+  educator: { select: { calendarFeeds: { select: { url: true }, orderBy: { createdAt: "asc" as const }, take: 1 } } },
+};
+
 export class PrismaTeamRepository implements TeamRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async upsertForEducator(educatorId: string, profile: TeamProfile): Promise<PersistedTeamProfile> {
     try {
       const team = await this.prisma.team.upsert({
+        include: teamFirstFeed,
         where: { educatorId },
         create: {
           educatorId,
@@ -763,7 +770,7 @@ export class PrismaTeamRepository implements TeamRepository {
 
   async updateLogo(educatorId: string, logo: string | null): Promise<PersistedTeamProfile> {
     try {
-      return toPersistedTeamProfile(await this.prisma.team.update({ where: { educatorId }, data: { logo } }));
+      return toPersistedTeamProfile(await this.prisma.team.update({ where: { educatorId }, data: { logo }, include: teamFirstFeed }));
     } catch (error) {
       return translateTeamWriteError(error);
     }
@@ -771,14 +778,27 @@ export class PrismaTeamRepository implements TeamRepository {
 
   async updateCalendarFeedUrl(educatorId: string, calendarFeedUrl: string | null): Promise<PersistedTeamProfile> {
     try {
-      return toPersistedTeamProfile(await this.prisma.team.update({ where: { educatorId }, data: { calendarFeedUrl } }));
+      const team = await this.prisma.team.findUniqueOrThrow({ where: { educatorId }, select: { id: true } });
+      if (calendarFeedUrl === null) {
+        await this.prisma.$transaction([
+          this.prisma.matchRecord.updateMany({ where: { educatorId, fromFeed: true }, data: { fromFeed: false } }),
+          this.prisma.calendarFeed.deleteMany({ where: { educatorId } }),
+        ]);
+      } else {
+        await this.prisma.calendarFeed.upsert({
+          where: { educatorId_url: { educatorId, url: calendarFeedUrl } },
+          create: { educatorId, url: calendarFeedUrl, name: calendarFeedDefaultName(calendarFeedUrl) },
+          update: {},
+        });
+      }
+      return toPersistedTeamProfile(await this.prisma.team.findUniqueOrThrow({ where: { id: team.id }, include: teamFirstFeed }));
     } catch (error) {
       return translateTeamWriteError(error);
     }
   }
 
   async findForEducator(educatorId: string): Promise<PersistedTeamProfile | null> {
-    const team = await this.prisma.team.findUnique({ where: { educatorId } });
+    const team = await this.prisma.team.findUnique({ where: { educatorId }, include: teamFirstFeed });
     return team === null ? null : toPersistedTeamProfile(team);
   }
 }
@@ -1085,6 +1105,7 @@ export class PrismaMatchRepository implements MatchRepository {
     educatorId: string,
     feedUid: string,
     input: {
+      feedId: string;
       opponent: string;
       dateLabel: string;
       date: Date | null;
@@ -1101,6 +1122,7 @@ export class PrismaMatchRepository implements MatchRepository {
         educatorId,
         fromFeed: true,
         feedUid,
+        feedId: input.feedId,
         opponent: input.opponent,
         dateLabel: input.dateLabel,
         date: input.date,
@@ -1113,6 +1135,8 @@ export class PrismaMatchRepository implements MatchRepository {
       // Seuls les champs issus du flux sont retouchés -- jamais lineup/attendance/résultat/etc.
       // d'un match déjà préparé depuis la dernière synchro.
       update: {
+        fromFeed: true,
+        feedId: input.feedId,
         opponent: input.opponent,
         dateLabel: input.dateLabel,
         date: input.date,

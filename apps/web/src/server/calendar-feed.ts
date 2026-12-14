@@ -2,12 +2,12 @@ import { lookup } from "node:dns";
 import { get as httpGet, type IncomingMessage, type RequestOptions } from "node:http";
 import { get as httpsGet } from "node:https";
 import { BlockList, isIP, type TcpNetConnectOpts } from "node:net";
-import { parseCalendarFile, type CalendarEvent } from "@evolyfoot/domain";
+import { parseCalendarFile, parseCalendarName, type CalendarEvent } from "@evolyfoot/domain";
 import { hitRateLimit, hour } from "./rate-limit";
 
-// Récupération best-effort d'un flux de calendrier externe (.ics) auquel une équipe est abonnée
-// (voir Team.calendarFeedUrl) : toute erreur (réseau, délai, format) renvoie simplement un tableau
-// vide plutôt que d'échouer -- l'écran Matchs doit toujours s'afficher, flux disponible ou non.
+// Lecture d'un calendrier externe (.ics) auquel une équipe est abonnée (voir CalendarFeed) : ne lève
+// jamais -- une erreur (réseau, délai, format) est renvoyée en clair pour être montrée au coach, et
+// l'écran Matchs s'affiche toujours, calendrier disponible ou non.
 const fetchTimeoutMs = 8000;
 const maxFeedChars = 2_000_000;
 const maxRedirects = 5;
@@ -59,7 +59,7 @@ function requestFeed(url: URL, signal: AbortSignal): Promise<IncomingMessage> {
       signal,
       agent: false,
       autoSelectFamily: false,
-      headers: { accept: "text/calendar, text/plain" },
+      headers: { accept: "text/calendar, text/plain", "user-agent": "EvolyFoot-calendrier/1.0 (+https://evolyfoot.com)" },
       // La socket utilise le résultat validé de cette résolution, avec le nom d'origine pour TLS.
       lookup(host, options, callback) {
         lookup(host, { ...options, all: false }, (error, address, family) => {
@@ -75,9 +75,18 @@ function requestFeed(url: URL, signal: AbortSignal): Promise<IncomingMessage> {
   });
 }
 
-export async function fetchCalendarFeed(educatorId: string, feedUrl: string): Promise<CalendarEvent[]> {
+// Résultat d'une lecture de calendrier : ses événements et son nom, ou l'erreur à montrer au coach.
+export interface CalendarFeedResult {
+  events: CalendarEvent[];
+  name: string | null;
+  error: string | null;
+}
+
+const unreachable = "Calendrier inaccessible : vérifie le lien, ou réessaie plus tard.";
+
+export async function readCalendarFeed(educatorId: string, feedUrl: string): Promise<CalendarFeedResult> {
   if (hitRateLimit(`calendar-feed:${educatorId}`, syncsPerHour, hour) !== null) {
-    return [];
+    return { events: [], name: null, error: "Trop de synchronisations : réessaie dans un moment." };
   }
   try {
     let url = new URL(feedUrl);
@@ -92,7 +101,7 @@ export async function fetchCalendarFeed(educatorId: string, feedUrl: string): Pr
       }
       if (status < 200 || status >= 300) {
         response.destroy();
-        return [];
+        return { events: [], name: null, error: status === 404 ? "Calendrier introuvable : vérifie le lien." : unreachable };
       }
 
       let content = "";
@@ -101,11 +110,14 @@ export async function fetchCalendarFeed(educatorId: string, feedUrl: string): Pr
         content += chunk.slice(0, maxFeedChars - content.length);
         if (content.length >= maxFeedChars) break;
       }
+      if (!content.includes("BEGIN:VCALENDAR")) {
+        return { events: [], name: null, error: "Ce lien ne renvoie pas un calendrier (.ics)." };
+      }
       // Heures sans fuseau : celles du club, pas celles du serveur (en UTC).
-      return parseCalendarFile(content, { timeZone: "Europe/Paris" });
+      return { events: parseCalendarFile(content, { timeZone: "Europe/Paris" }), name: parseCalendarName(content), error: null };
     }
   } catch {
     // Un flux indisponible ne doit pas empêcher l'affichage des matchs.
   }
-  return [];
+  return { events: [], name: null, error: unreachable };
 }

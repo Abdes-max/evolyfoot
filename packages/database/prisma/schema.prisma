@@ -148,6 +148,7 @@ model Educator {
   observations            ObservationRecord[]
   players                 Player[]
   matches                 MatchRecord[]
+  calendarFeeds           CalendarFeed[]
   tournaments             TournamentRecord[]
   plateaux                PlateauRecord[]
   personalExercises       PersonalExerciseRecord[]
@@ -372,10 +373,6 @@ model Team {
   trainingPlayerIds   Json?              @map("training_player_ids")
   // Logo de l'équipe : data URL d'une image réduite (comme Player.photo).
   logo                String?
-  // URL d'un flux de calendrier externe (.ics, ex. calendrier officiel FFF) auquel l'équipe est
-  // abonnée : resynchronisé à chaque ouverture de l'écran Matchs (voir MatchService.syncFeed).
-  // `null` = pas de flux.
-  calendarFeedUrl     String?            @map("calendar_feed_url")
   // Compo type (format, formation, titulaires, capitaine, 6 remplaçants au plus) : voir competition-lineup.ts côté domaine.
   defaultLineup       Json?              @map("default_lineup")
   createdAt           DateTime           @default(now()) @map("created_at")
@@ -565,6 +562,10 @@ model MatchRecord {
   // `feedUid` est l'UID de l'événement .ics, qui identifie le match d'une synchro à l'autre.
   fromFeed                 Boolean             @default(false) @map("from_feed")
   feedUid                  String?             @map("feed_uid")
+  // Flux d'origine (voir CalendarFeed) : supprimer le flux supprime ses matchs à venir. `null` pour un
+  // match saisi à la main, ou importé d'un flux depuis retiré (il redevient alors un match ordinaire).
+  feedId                   String?             @map("feed_id") @db.Uuid
+  feed                     CalendarFeed?       @relation(fields: [feedId], references: [id], onDelete: SetNull)
   dateLabel                String              @map("date_label")
   // Vraie date ET heure du coup d'envoi, dérivée du datepicker de création (datetime-local) --
   // utilisée pour trier/regrouper par semaine (voir PlayerDashboardService et les pages listes
@@ -630,7 +631,29 @@ model MatchRecord {
 
   @@unique([educatorId, feedUid])
   @@index([educatorId])
+  @@index([feedId])
   @@map("matches")
+}
+
+// Calendrier externe (.ics, ex. calendrier officiel FFF) auquel l'équipe de l'éducateur est abonnée.
+// Plusieurs à la fois (championnat, coupe...) : chacun est resynchronisé à l'ouverture de l'écran
+// Matchs (voir MatchService.syncFeed) et ses matchs retiennent leur flux (MatchRecord.feedId).
+// `name` : X-WR-CALNAME du calendrier, sinon le nom de domaine. `lastSync*` : résultat de la
+// dernière synchronisation, affiché au coach (nombre de matchs ou erreur).
+model CalendarFeed {
+  id             String        @id @default(uuid()) @db.Uuid
+  educatorId     String        @map("educator_id") @db.Uuid
+  educator       Educator      @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  url            String
+  name           String
+  lastSyncedAt   DateTime?     @map("last_synced_at")
+  lastEventCount Int?          @map("last_event_count")
+  lastError      String?       @map("last_error")
+  matches        MatchRecord[]
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  @@unique([educatorId, url])
+  @@map("calendar_feeds")
 }
 
 // Fiche simple (nom, date, bilan) comptée à part des matchs dans /statistiques -- pas de

@@ -64,6 +64,7 @@ export { BillingService, type AppStoreSubscriptionUpdate, type BillingSummary, t
 export { NotificationService, NotifyingMessageRepository, type PushSender } from "./notification-service";
 export { EducatorProfileService, seasonFormats } from "./educator-profile-service";
 export { MatchService } from "./match-service";
+export { CalendarFeedNotFoundError, CalendarFeedService, maxCalendarFeeds, type CalendarFeedSummary } from "./calendar-feed-service";
 export { matchKickoffTime, matchMeetingTime } from "./match-time";
 export { MessagingService } from "./messaging-service";
 export { MetricsService } from "./metrics-service";

@@ -131,9 +131,9 @@ export function WeekSessions({ scope }: { scope: SessionScope }) {
                 </Text>
                 {session.convokedAt && !session.cancelledAt ? (
                   <View style={styles.counts}>
-                    <Text style={[styles.count, { color: "#3ddc84" }]}>{responses.present.length} présents</Text>
-                    <Text style={[styles.count, { color: "#ff6b6b" }]}>{responses.absent.length} absents</Text>
-                    <Text style={[styles.count, { color: "#ffb073" }]}>{responses.pending.length} sans réponse</Text>
+                    <Text style={[styles.count, { color: colors.success }]}>{responses.present.length} présents</Text>
+                    <Text style={[styles.count, { color: colors.danger }]}>{responses.absent.length} absents</Text>
+                    <Text style={[styles.count, { color: colors.warn }]}>{responses.pending.length} sans réponse</Text>
                   </View>
                 ) : null}
                 <CancelEventPanel

@@ -75,18 +75,19 @@ export default function PlanScreen() {
         ))}
         {currentCycle ? (
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => (nextGuided ? openSeasonSlot(nextGuided.slot.sessionNumber, nextGuided.week, nextGuided.index) : router.push("/saison"))}
             style={styles.sessionButton}
           >
             <Text style={styles.sessionButtonText}>{nextGuided ? "Préparer la prochaine séance →" : "Voir ma saison →"}</Text>
           </TouchableOpacity>
         ) : cycleComplete ? (
-          <TouchableOpacity onPress={nextCycle} style={styles.sessionButton}>
+          <TouchableOpacity accessibilityRole="button" onPress={nextCycle} style={styles.sessionButton}>
             <Text style={styles.sessionButtonText}>Démarrer le cycle suivant →</Text>
           </TouchableOpacity>
         ) : (
           <Link asChild href="/session">
-            <TouchableOpacity style={styles.sessionButton}>
+            <TouchableOpacity accessibilityRole="button" style={styles.sessionButton}>
               <Text style={styles.sessionButtonText}>Préparer la première séance →</Text>
             </TouchableOpacity>
           </Link>

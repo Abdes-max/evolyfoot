@@ -45,6 +45,50 @@ interface AuditEntry {
 }
 
 const accessLabels = { subscribed: "Abonné", trial: "Essai", expired: "Expiré" } as const;
+// Statuts Stripe / App Store / Play bruts → libellés lisibles (inconnu : affiché tel quel).
+const subscriptionLabels: Record<string, string> = {
+  active: "Actif",
+  trialing: "Essai Stripe",
+  past_due: "Paiement en retard",
+  unpaid: "Impayé",
+  canceled: "Résilié",
+  incomplete: "Incomplet",
+  incomplete_expired: "Incomplet expiré",
+  paused: "En pause",
+};
+const countLabels: Record<string, string> = {
+  players: "Joueurs",
+  matches: "Matchs",
+  trainingSessions: "Séances",
+  observations: "Observations",
+  tournaments: "Tournois",
+  plateaux: "Plateaux",
+  teams: "Équipes",
+  assistants: "Adjoints",
+};
+const auditLabels: Record<string, string> = {
+  "educator.suspend": "Suspension",
+  "educator.reactivate": "Réactivation",
+  "educator.mark-test": "Marqué « test »",
+  "educator.unmark-test": "Retrait « test »",
+  "educator.verify-email": "E-mail validé",
+  "educator.extend-trial": "Essai prolongé",
+  "educator.delete": "Suppression",
+  "impersonation.start": "Connexion en tant que",
+  "impersonation.stop": "Fin de connexion en tant que",
+};
+const actionDone: Record<string, string> = {
+  suspend: "Compte suspendu.",
+  reactivate: "Compte réactivé.",
+  "mark-test": "Marqué comme compte de test.",
+  "unmark-test": "N’est plus un compte de test.",
+  "verify-email": "E-mail validé.",
+  "extend-trial": "Essai prolongé.",
+};
+
+function subscriptionLabel(status: string | null): string {
+  return status ? (subscriptionLabels[status] ?? status) : "—";
+}
 const tabs: { id: Tab; label: string }[] = [
   { id: "dashboard", label: "Tableau de bord" },
   { id: "educators", label: "Éducateurs" },
@@ -98,7 +142,13 @@ export function SuperAdminConsole() {
         <strong>EvolyFoot · Superadmin</strong>
         <nav>
           {tabs.map((item) => (
-            <button aria-current={tab === item.id} className={tab === item.id ? "active" : ""} key={item.id} onClick={() => setTab(item.id)} type="button">
+            <button
+              aria-current={tab === item.id ? "page" : undefined}
+              className={tab === item.id ? "active" : ""}
+              key={item.id}
+              onClick={() => setTab(item.id)}
+              type="button"
+            >
               {item.label}
             </button>
           ))}
@@ -121,13 +171,20 @@ export function SuperAdminConsole() {
 
 function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     call<{ stats: Stats }>("stats")
       .then((body) => setStats(body.stats))
-      .catch(() => undefined);
+      .catch((failure: Error) => setError(failure.message));
   }, []);
   if (!stats) {
-    return <p>Chargement…</p>;
+    return error ? (
+      <p className="sa-error" role="alert">
+        {error}
+      </p>
+    ) : (
+      <p>Chargement…</p>
+    );
   }
   const cards: [string, number][] = [
     ["Éducateurs (hors test)", stats.educators.real],
@@ -189,8 +246,14 @@ function Educators({ subscriptions = false }: { subscriptions?: boolean }) {
   return (
     <section>
       <div className="sa-filters">
-        <input onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher (e-mail ou nom)" value={search} />
-        <select onChange={(event) => setFilter(event.target.value)} value={filter}>
+        <input
+          aria-label="Rechercher un éducateur"
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Rechercher (e-mail ou nom)"
+          type="search"
+          value={search}
+        />
+        <select aria-label="Filtrer par statut" onChange={(event) => setFilter(event.target.value)} value={filter}>
           <option value="all">Tous</option>
           <option value="trial">En essai</option>
           <option value="subscribed">Abonnés</option>
@@ -198,47 +261,51 @@ function Educators({ subscriptions = false }: { subscriptions?: boolean }) {
           <option value="suspended">Suspendus</option>
           <option value="test">Comptes de test</option>
         </select>
-        <span>{total} résultat(s)</span>
+        <span aria-live="polite">
+          {total} résultat{total > 1 ? "s" : ""}
+        </span>
       </div>
-      <table className="sa-table">
-        <thead>
-          <tr>
-            <th>Éducateur</th>
-            <th>Accès</th>
-            <th>Statut Stripe</th>
-            <th>Joueurs</th>
-            <th>Matchs</th>
-            <th>Inscrit</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td>
-                {item.displayName}
-                <br />
-                <small>{item.email}</small>
-              </td>
-              <td>
-                {accessLabels[item.access]}
-                {item.suspended ? " · suspendu" : ""}
-                {item.isTest ? " · test" : ""}
-                {item.emailVerified ? "" : " · e-mail non vérifié"}
-              </td>
-              <td>{item.subscriptionStatus ?? "—"}</td>
-              <td>{item.players}</td>
-              <td>{item.matches}</td>
-              <td>{date(item.createdAt)}</td>
-              <td>
-                <button onClick={() => setSelected(item.id)} type="button">
-                  Ouvrir
-                </button>
-              </td>
+      <div className="sa-table-wrap">
+        <table className="sa-table">
+          <thead>
+            <tr>
+              <th>Éducateur</th>
+              <th>Accès</th>
+              <th>Statut Stripe</th>
+              <th>Joueurs</th>
+              <th>Matchs</th>
+              <th>Inscrit</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.id}>
+                <td>
+                  {item.displayName}
+                  <br />
+                  <small>{item.email}</small>
+                </td>
+                <td>
+                  {accessLabels[item.access]}
+                  {item.suspended ? " · suspendu" : ""}
+                  {item.isTest ? " · test" : ""}
+                  {item.emailVerified ? "" : " · e-mail non vérifié"}
+                </td>
+                <td>{subscriptionLabel(item.subscriptionStatus)}</td>
+                <td>{item.players}</td>
+                <td>{item.matches}</td>
+                <td>{date(item.createdAt)}</td>
+                <td>
+                  <button aria-label={`Ouvrir ${item.displayName}`} onClick={() => setSelected(item.id)} type="button">
+                    Ouvrir
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
@@ -246,6 +313,7 @@ function Educators({ subscriptions = false }: { subscriptions?: boolean }) {
 function EducatorPanel({ id, onBack }: { id: string; onBack: () => void }) {
   const [detail, setDetail] = useState<EducatorDetail | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const [note, setNote] = useState("");
   const [days, setDays] = useState("14");
   const [confirmEmail, setConfirmEmail] = useState("");
@@ -257,7 +325,14 @@ function EducatorPanel({ id, onBack }: { id: string; onBack: () => void }) {
   }, [id]);
 
   async function act(action: string, json: Record<string, unknown> = {}) {
+    if (action === "suspend" && !window.confirm(`Suspendre ${detail?.displayName ?? "ce compte"} ? Il ne pourra plus se connecter.`)) return;
+    if (
+      action === "impersonate" &&
+      !window.confirm(`Se connecter en tant que ${detail?.displayName ?? "ce compte"} ? L’action est enregistrée dans le journal.`)
+    )
+      return;
     setMessage(null);
+    setFailed(false);
     try {
       const body = await call<{ educator?: EducatorDetail; redirect?: string }>(`educators/${id}/${action}`, {
         method: "POST",
@@ -270,18 +345,21 @@ function EducatorPanel({ id, onBack }: { id: string; onBack: () => void }) {
       if (body.educator) {
         setDetail(body.educator);
       }
-      setMessage("Fait.");
+      setMessage(actionDone[action] ?? "Modification enregistrée.");
     } catch (error) {
+      setFailed(true);
       setMessage((error as Error).message);
     }
   }
 
   async function remove() {
     setMessage(null);
+    setFailed(false);
     try {
       await call(`educators/${id}`, { method: "DELETE", json: { confirmEmail } });
       onBack();
     } catch (error) {
+      setFailed(true);
       setMessage((error as Error).message);
     }
   }
@@ -312,13 +390,13 @@ function EducatorPanel({ id, onBack }: { id: string; onBack: () => void }) {
         <dd>{date(detail.trialEndsAt)}</dd>
         <dt>Abonnement</dt>
         <dd>
-          {detail.subscriptionStatus ?? "—"} {detail.billingCycle ?? ""} (fin de période {date(detail.currentPeriodEnd)})
+          {subscriptionLabel(detail.subscriptionStatus)} {detail.billingCycle ?? ""} (fin de période {date(detail.currentPeriodEnd)})
         </dd>
         <dt>Club</dt>
         <dd>{detail.club ?? "—"}</dd>
         {Object.entries(detail.counts).map(([key, value]) => (
           <div key={key}>
-            <dt>{key}</dt>
+            <dt>{countLabels[key] ?? key}</dt>
             <dd>{value}</dd>
           </div>
         ))}
@@ -350,7 +428,7 @@ function EducatorPanel({ id, onBack }: { id: string; onBack: () => void }) {
         </button>
       </div>
       <div className="sa-actions">
-        <input aria-label="Jours" min={1} max={90} onChange={(event) => setDays(event.target.value)} type="number" value={days} />
+        <input aria-label="Nombre de jours d’essai à ajouter" min={1} max={90} onChange={(event) => setDays(event.target.value)} type="number" value={days} />
         <button onClick={() => act("extend-trial", { days: Number(days) })} type="button">
           Prolonger l&apos;essai (jours)
         </button>
@@ -363,11 +441,15 @@ function EducatorPanel({ id, onBack }: { id: string; onBack: () => void }) {
           placeholder={detail.email}
           value={confirmEmail}
         />
-        <button disabled={confirmEmail.trim().toLowerCase() !== detail.email.toLowerCase()} onClick={remove} type="button">
+        <button className="sa-danger-button" disabled={confirmEmail.trim().toLowerCase() !== detail.email.toLowerCase()} onClick={remove} type="button">
           Supprimer définitivement
         </button>
       </div>
-      {message ? <p role="status">{message}</p> : null}
+      {message ? (
+        <p className={failed ? "sa-error" : "sa-success"} role={failed ? "alert" : "status"}>
+          {message}
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -386,8 +468,14 @@ function Audit() {
   return (
     <section>
       <div className="sa-filters">
-        <input onChange={(event) => setSearch(event.target.value)} placeholder="Cible ou motif" value={search} />
-        <select onChange={(event) => setAction(event.target.value)} value={action}>
+        <input
+          aria-label="Rechercher dans le journal"
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Cible ou motif"
+          type="search"
+          value={search}
+        />
+        <select aria-label="Filtrer par action" onChange={(event) => setAction(event.target.value)} value={action}>
           <option value="">Toutes les actions</option>
           {[
             "educator.suspend",
@@ -401,33 +489,35 @@ function Audit() {
             "impersonation.stop",
           ].map((value) => (
             <option key={value} value={value}>
-              {value}
+              {auditLabels[value] ?? value}
             </option>
           ))}
         </select>
       </div>
-      <table className="sa-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Superadmin</th>
-            <th>Action</th>
-            <th>Cible</th>
-            <th>Motif</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((entry) => (
-            <tr key={entry.id}>
-              <td>{date(entry.createdAt)}</td>
-              <td>{entry.superAdminEmail}</td>
-              <td>{entry.action}</td>
-              <td>{entry.targetLabel ?? "—"}</td>
-              <td>{entry.note ?? "—"}</td>
+      <div className="sa-table-wrap">
+        <table className="sa-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Superadmin</th>
+              <th>Action</th>
+              <th>Cible</th>
+              <th>Motif</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((entry) => (
+              <tr key={entry.id}>
+                <td>{date(entry.createdAt)}</td>
+                <td>{entry.superAdminEmail}</td>
+                <td>{auditLabels[entry.action] ?? entry.action}</td>
+                <td>{entry.targetLabel ?? "—"}</td>
+                <td>{entry.note ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

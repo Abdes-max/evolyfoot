@@ -497,7 +497,12 @@ function ProfileBanner({
   return (
     <View style={styles.banner}>
       <View style={styles.identity}>
-        <TouchableOpacity accessibilityLabel={photo ? "Changer la photo de profil" : "Ajouter une photo de profil"} disabled={photoBusy} onPress={changePhoto}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={photo ? "Changer la photo de profil" : "Ajouter une photo de profil"}
+          disabled={photoBusy}
+          onPress={changePhoto}
+        >
           <View style={styles.avatar}>
             {photo ? <Image source={{ uri: photo }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{initials(displayName)}</Text>}
             {photoBusy && <ActivityIndicator color={colors.primaryInk} style={StyleSheet.absoluteFill} />}

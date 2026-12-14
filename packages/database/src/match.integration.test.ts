@@ -26,6 +26,11 @@ async function createEducator(suffix: string) {
   });
 }
 
+async function createFeed(educatorId: string, url = "https://ligue.example/calendrier.ics"): Promise<string> {
+  const feed = await database.prisma.calendarFeed.create({ data: { educatorId, url, name: "Championnat" } });
+  return feed.id;
+}
+
 async function removeTestEducators(): Promise<void> {
   await database.prisma.educator.deleteMany({ where: { displayName: { startsWith: testRun } } });
 }
@@ -340,12 +345,13 @@ describe("PostgreSQL match persistence", () => {
     const educator = await createEducator("feed-sync");
     const event = { title: "FC Horizon - US Vallée", date: new Date("2026-12-06T14:00:00.000Z"), location: "Stade X", uid: "uid-1", endDate: null };
 
-    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [event]);
+    const feedId = await createFeed(educator.id);
+    await service.syncFeed(educator.id, feedId, "FC Horizon", 8, defaultFormationId(8), [event]);
     const [created] = await service.list(educator.id);
 
-    expect(created).toMatchObject({ opponent: "US Vallée", venue: "home", location: "Stade X", fromFeed: true, feedUid: "uid-1" });
+    expect(created).toMatchObject({ opponent: "US Vallée", venue: "home", location: "Stade X", fromFeed: true, feedUid: "uid-1", feedId });
 
-    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [{ ...event, location: "Stade Y" }]);
+    await service.syncFeed(educator.id, feedId, "FC Horizon", 8, defaultFormationId(8), [{ ...event, location: "Stade Y" }]);
     const matches = await service.list(educator.id);
 
     expect(matches).toHaveLength(1);
@@ -371,7 +377,7 @@ describe("PostgreSQL match persistence", () => {
 
   it("reprend l'heure de fin d'un événement de flux (DTEND), en heure du club", async () => {
     const educator = await createEducator("feed-end");
-    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [
+    await service.syncFeed(educator.id, await createFeed(educator.id), "FC Horizon", 8, defaultFormationId(8), [
       {
         title: "FC Horizon - US Vallée",
         date: new Date("2026-12-06T14:00:00.000Z"),
@@ -410,7 +416,7 @@ describe("PostgreSQL match persistence", () => {
   it("ignore un événement de flux sans UID", async () => {
     const educator = await createEducator("feed-no-uid");
 
-    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [
+    await service.syncFeed(educator.id, await createFeed(educator.id), "FC Horizon", 8, defaultFormationId(8), [
       { title: "FC Horizon - US Vallée", date: null, endDate: null, location: null, uid: null },
     ]);
 
@@ -419,7 +425,7 @@ describe("PostgreSQL match persistence", () => {
 
   it("verrouille la date et le lieu d'un match issu d'un flux, mais pas ses autres champs", async () => {
     const educator = await createEducator("feed-lock");
-    await service.syncFeed(educator.id, "FC Horizon", 8, defaultFormationId(8), [
+    await service.syncFeed(educator.id, await createFeed(educator.id), "FC Horizon", 8, defaultFormationId(8), [
       { title: "FC Horizon - US Vallée", date: new Date("2026-12-06T14:00:00.000Z"), location: "Stade X", uid: "uid-lock", endDate: null },
     ]);
     const [match] = await service.list(educator.id);

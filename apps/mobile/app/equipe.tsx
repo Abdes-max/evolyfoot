@@ -6,9 +6,9 @@ import { CollapsibleSection } from "../components/collapsible-section";
 import { CompetitionLineupEditor } from "../components/competition-lineup";
 import { PencilIcon, TrashIcon } from "../components/icons";
 import { PlayerAvatar } from "../components/player-avatar";
-import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { TeamCrest } from "../components/team-crest";
-import { useAuth, type AuthResult } from "../lib/auth-context";
+import { useAuth } from "../lib/auth-context";
 import { useUnread } from "../lib/push";
 import { pickTeamLogo } from "../lib/team-logo";
 import { themedStyles } from "../lib/themed-styles";
@@ -17,7 +17,7 @@ import { themedStyles } from "../lib/themed-styles";
 const positionGroups = [...playerPositions.map((position) => ({ key: position as string, label: position as string })), { key: "", label: "Sans poste" }];
 
 export default function EquipeScreen() {
-  const { team, roster, addPlayer, renamePlayer, removePlayer, saveTeamLogo, saveTeamCalendarFeedUrl, sessionToken, apiRequest } = useAuth();
+  const { team, roster, addPlayer, renamePlayer, removePlayer, saveTeamLogo, sessionToken, apiRequest } = useAuth();
   // Compo type de l'équipe (indépendante des matchs) : undefined tant qu'elle n'est pas chargée.
   const [teamLineup, setTeamLineup] = useState<CompetitionLineup | null | undefined>(undefined);
   useFocusEffect(
@@ -147,7 +147,7 @@ export default function EquipeScreen() {
 
         {!team && (
           <Link asChild href="/onboarding">
-            <TouchableOpacity style={styles.noTeamLink}>
+            <TouchableOpacity accessibilityRole="button" style={styles.noTeamLink}>
               <Text style={styles.noTeamText}>Configure d’abord ton équipe →</Text>
             </TouchableOpacity>
           </Link>
@@ -186,7 +186,7 @@ export default function EquipeScreen() {
         <View style={styles.addRow}>
           <TextInput accessibilityLabel="Prénom du joueur" onChangeText={setNewFirstName} placeholder="Prénom" style={styles.input} value={newFirstName} />
           <TextInput accessibilityLabel="Nom du joueur" onChangeText={setNewLastName} placeholder="Nom" style={styles.input} value={newLastName} />
-          <TouchableOpacity disabled={adding} onPress={submitAdd} style={styles.addButton}>
+          <TouchableOpacity accessibilityRole="button" disabled={adding} onPress={submitAdd} style={styles.addButton}>
             <Text style={styles.addButtonText}>{adding ? "Ajout…" : "Ajouter"}</Text>
           </TouchableOpacity>
         </View>
@@ -217,10 +217,10 @@ export default function EquipeScreen() {
                         value={editingLastName}
                       />
                       <View style={styles.rowActions}>
-                        <TouchableOpacity onPress={() => confirmRename(player.id)} style={styles.rowButton}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => confirmRename(player.id)} style={styles.rowButton}>
                           <Text style={styles.rowButtonText}>Enregistrer</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => setEditingId(null)} style={styles.rowButton}>
+                        <TouchableOpacity accessibilityRole="button" onPress={() => setEditingId(null)} style={styles.rowButton}>
                           <Text style={styles.rowButtonText}>Annuler</Text>
                         </TouchableOpacity>
                       </View>
@@ -249,6 +249,7 @@ export default function EquipeScreen() {
                       </TouchableOpacity>
                       <View style={styles.rowActions}>
                         <TouchableOpacity
+                          accessibilityRole="button"
                           accessibilityLabel={`Renommer ${player.name}`}
                           onPress={() => startEditing(player.id, player.firstName, player.lastName)}
                           style={styles.iconButton}
@@ -274,60 +275,173 @@ export default function EquipeScreen() {
         })}
         {roster.length === 0 && <Text style={styles.empty}>Aucun joueur pour l’instant.</Text>}
         {/* Réglage ponctuel de l'équipe : après les joueurs, qu'on consulte bien plus souvent. */}
-        {team && <TeamCalendarFeedCard calendarFeedUrl={team.calendarFeedUrl ?? null} onSave={saveTeamCalendarFeedUrl} />}
+        {team && <TeamCalendarFeeds apiRequest={apiRequest} />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-// Monté seulement une fois l'équipe chargée (voir `{team && <TeamCalendarFeedCard .../>}` ci-dessus, sous la liste des joueurs) :
-// l'état local part donc toujours de la bonne valeur initiale, sans effet pour le resynchroniser.
-function TeamCalendarFeedCard({ calendarFeedUrl, onSave }: { calendarFeedUrl: string | null; onSave: (url: string | null) => Promise<AuthResult> }) {
-  const [input, setInput] = useState(calendarFeedUrl ?? "");
-  const [current, setCurrent] = useState(calendarFeedUrl);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+interface CalendarFeed {
+  id: string;
+  name: string;
+  url: string;
+  createdAt: string;
+  lastSyncedAt: string | null;
+  lastError: string | null;
+  upcomingMatchCount: number;
+}
 
-  async function save(url: string | null) {
-    setBusy(true);
+const feedDateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
+async function errorOf(response: Response | null, fallback: string): Promise<string> {
+  const body = await response?.json().catch(() => null);
+  return typeof body?.error === "string" ? body.error : fallback;
+}
+
+// Calendriers abonnés de l'équipe (FFF, ligue, district...) : ajout par lien .ics ou webcal://, suppression avec les
+// matchs à venir qu'ils ont importés (les matchs joués sont gardés).
+function TeamCalendarFeeds({ apiRequest }: { apiRequest: (path: string, init?: Omit<RequestInit, "headers">) => Promise<Response | null> }) {
+  const [feeds, setFeeds] = useState<CalendarFeed[]>([]);
+  const [input, setInput] = useState("");
+  // « adding » ou l'id du calendrier en cours de suppression : chaque bouton montre son propre état.
+  const [pending, setPending] = useState<string | null>(null);
+  const busy = pending !== null;
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      apiRequest("/api/team/calendar-feeds")
+        .then((response) => (response?.ok ? response.json() : null))
+        .then((body) => {
+          if (!cancelled && Array.isArray(body?.feeds)) setFeeds(body.feeds);
+        })
+        .catch(() => undefined);
+      return () => {
+        cancelled = true;
+      };
+    }, [apiRequest]),
+  );
+
+  async function add() {
+    const url = input.trim();
+    if (!url || busy) return;
+    setPending("adding");
     setError("");
-    const result = await onSave(url);
-    if (result.ok) {
-      setCurrent(url);
-      setInput(url ?? "");
+    setNotice("");
+    const response = await apiRequest("/api/team/calendar-feeds", { method: "POST", body: JSON.stringify({ url }) });
+    if (response?.ok) {
+      const body = await response.json().catch(() => null);
+      if (Array.isArray(body?.feeds)) {
+        const list: CalendarFeed[] = body.feeds;
+        const added = list.find((feed) => !feeds.some((known) => known.id === feed.id));
+        setFeeds(list);
+        setNotice(added ? `« ${added.name} » ajouté : ${plural(added.upcomingMatchCount, "match")} à venir.` : "Calendrier ajouté.");
+      }
+      setInput("");
     } else {
-      setError(result.error);
+      setError(await errorOf(response, "Le calendrier n’a pas pu être ajouté."));
     }
-    setBusy(false);
+    setPending(null);
+  }
+
+  async function remove(feed: CalendarFeed) {
+    setPending(feed.id);
+    setError("");
+    setNotice("");
+    const response = await apiRequest(`/api/team/calendar-feeds/${encodeURIComponent(feed.id)}`, { method: "DELETE" });
+    if (response?.ok) {
+      const body = await response.json().catch(() => null);
+      const removed = typeof body?.removedMatches === "number" ? body.removedMatches : 0;
+      setFeeds((current) => current.filter((item) => item.id !== feed.id));
+      setNotice(removed > 0 ? `« ${feed.name} » supprimé avec ${plural(removed, "match")} à venir.` : `« ${feed.name} » supprimé.`);
+    } else {
+      setError(await errorOf(response, "Le calendrier n’a pas pu être supprimé."));
+    }
+    setPending(null);
+  }
+
+  function confirmRemove(feed: CalendarFeed) {
+    const message =
+      feed.upcomingMatchCount > 0
+        ? `Ses ${plural(feed.upcomingMatchCount, "match")} à venir seront aussi supprimés. Les matchs déjà joués sont gardés.`
+        : "Aucun match à venir n’est concerné.";
+    Alert.alert(`Supprimer « ${feed.name} » ?`, message, [
+      { text: "Annuler", style: "cancel" },
+      { text: "Supprimer", style: "destructive", onPress: () => void remove(feed) },
+    ]);
   }
 
   return (
     <View style={styles.feedCard}>
-      <Text style={styles.feedLabel}>Flux de calendrier (.ics)</Text>
+      <Text style={styles.feedLabel}>Calendriers abonnés</Text>
       <Text style={styles.feedHint}>
-        Les matchs d’un flux (ex. calendrier officiel de la ligue) sont ajoutés automatiquement, avec un repère « Flux » : leur date et leur lieu ne sont plus
-        modifiables à la main.
+        Colle le lien d’un calendrier (.ics ou webcal://, ex. calendrier FFF de l’équipe) : ses matchs sont ajoutés et mis à jour automatiquement. Supprimer un
+        calendrier retire aussi ses matchs à venir.
       </Text>
+      {feeds.length === 0 ? <Text style={styles.feedMeta}>Aucun calendrier pour l’instant.</Text> : null}
+      {feeds.map((feed) => (
+        <View key={feed.id} style={styles.feedRow}>
+          <View style={styles.feedRowText}>
+            <Text numberOfLines={1} style={styles.feedName}>
+              {feed.name}
+            </Text>
+            <Text style={styles.feedMeta}>
+              Ajouté le {feedDateFormat.format(new Date(feed.createdAt))}
+              {feed.lastError ? "" : ` · ${plural(feed.upcomingMatchCount, "match")} à venir`}
+            </Text>
+            {feed.lastError ? <Text style={styles.feedRowError}>Dernière synchro en échec : {feed.lastError}</Text> : null}
+          </View>
+          <TouchableOpacity
+            accessibilityLabel={`Supprimer ${feed.name}`}
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => confirmRemove(feed)}
+            style={[styles.iconButton, busy && styles.disabled]}
+          >
+            {pending === feed.id ? <ActivityIndicator color={colors.danger} /> : <TrashIcon color={colors.danger} />}
+          </TouchableOpacity>
+        </View>
+      ))}
       <View style={styles.addRow}>
         <TextInput
-          accessibilityLabel="URL du flux de calendrier"
+          accessibilityLabel="Lien du calendrier"
           autoCapitalize="none"
+          autoCorrect={false}
           editable={!busy}
+          keyboardType="url"
           onChangeText={setInput}
-          placeholder="https://…/calendrier.ics"
+          onSubmitEditing={() => void add()}
+          placeholder="Lien webcal:// ou .ics"
+          returnKeyType="done"
           style={styles.input}
           value={input}
         />
-        <TouchableOpacity disabled={busy} onPress={() => void save(input.trim() || null)} style={styles.addButton}>
-          <Text style={styles.addButtonText}>{busy ? "…" : "OK"}</Text>
+        <TouchableOpacity
+          accessibilityLabel="Importer le calendrier"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy || !input.trim(), busy: pending === "adding" }}
+          disabled={busy || !input.trim()}
+          onPress={() => void add()}
+          style={[styles.addButton, (busy || !input.trim()) && styles.disabled]}
+        >
+          {pending === "adding" ? <ActivityIndicator color={colors.primaryInk} /> : <Text style={styles.addButtonText}>Importer</Text>}
         </TouchableOpacity>
       </View>
-      {current ? (
-        <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void save(null)}>
-          <Text style={styles.feedRemove}>Retirer le flux</Text>
-        </TouchableOpacity>
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.fieldError}>
+          {error}
+        </Text>
+      ) : notice ? (
+        <Text accessibilityLiveRegion="polite" style={styles.feedMeta}>
+          {notice}
+        </Text>
       ) : null}
-      {error ? <Text style={styles.fieldError}>{error}</Text> : null}
     </View>
   );
 }
@@ -402,7 +516,12 @@ const styles = themedStyles(() =>
     },
     feedLabel: { fontSize: 13, fontWeight: "800", color: colors.ink },
     feedHint: { fontSize: 12, color: colors.muted, lineHeight: 16 },
-    feedRemove: { fontSize: 12, fontWeight: "800", color: colors.muted, marginTop: 2 },
+    feedRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line },
+    feedRowText: { flex: 1, gap: 2 },
+    feedName: { fontSize: 14, fontWeight: "800", color: colors.ink },
+    feedMeta: { fontSize: 12, color: colors.muted },
+    feedRowError: { fontSize: 12, color: colors.danger },
+    disabled: { opacity: 0.5 },
     noTeamLink: { marginTop: 12, padding: 12, backgroundColor: colors.primarySoft, borderRadius: radii.sm },
     noTeamText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
     label: { fontSize: 12, fontWeight: "800", color: colors.ink, marginTop: 24, marginBottom: 9 },

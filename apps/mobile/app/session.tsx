@@ -399,6 +399,7 @@ export default function SessionScreen() {
               </View>
               <View style={styles.actions}>
                 <TouchableOpacity
+                  accessibilityRole="button"
                   accessibilityLabel="Retirer 5 minutes"
                   hitSlop={8}
                   onPress={() => editSession(adjustBlockDuration(session, index, -5))}
@@ -407,6 +408,7 @@ export default function SessionScreen() {
                   <Text style={styles.actionText}>− 5 min</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                  accessibilityRole="button"
                   accessibilityLabel="Ajouter 5 minutes"
                   hitSlop={8}
                   onPress={() => editSession(adjustBlockDuration(session, index, 5))}
@@ -415,6 +417,7 @@ export default function SessionScreen() {
                   <Text style={styles.actionText}>+ 5 min</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                  accessibilityRole="button"
                   accessibilityLabel="Monter"
                   hitSlop={8}
                   disabled={index === 0}
@@ -424,6 +427,7 @@ export default function SessionScreen() {
                   <Text style={styles.actionText}>Monter</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                  accessibilityRole="button"
                   accessibilityLabel="Descendre"
                   hitSlop={8}
                   disabled={index === session.blocks.length - 1}
@@ -433,6 +437,7 @@ export default function SessionScreen() {
                   <Text style={styles.actionText}>Descendre</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                  accessibilityRole="button"
                   accessibilityLabel="Remplacer la situation"
                   accessibilityHint={canReplace ? "Affiche une autre situation compatible." : "Aucune autre situation compatible pour ce bloc."}
                   disabled={!canReplace}
@@ -496,6 +501,7 @@ export default function SessionScreen() {
         {!canValidate && <Text style={styles.warning}>La séance doit durer entre 60 et 90 minutes.</Text>}
         {saveError ? <Text style={styles.warning}>{saveError}</Text> : null}
         <TouchableOpacity
+          accessibilityRole="button"
           accessibilityLabel="Valider cette séance"
           disabled={!canValidate || saving}
           onPress={validateSession}

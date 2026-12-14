@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarEventEndTime, fixtureFromTitle, parseCalendarFile } from "./calendar-import";
+import { calendarEventEndTime, fixtureFromTitle, parseCalendarFile, parseCalendarName } from "./calendar-import";
 
 const file = [
   "BEGIN:VCALENDAR",
@@ -107,5 +107,17 @@ describe("adversaire déduit du titre", () => {
   it("garde le titre entier s'il ne reconnaît pas l'équipe", () => {
     expect(fixtureFromTitle("Tournoi de printemps", "FC Horizon")).toEqual({ opponent: "Tournoi de printemps", venue: "home" });
     expect(fixtureFromTitle("Saint-Maur - Créteil", "FC Horizon")).toEqual({ opponent: "Saint-Maur - Créteil", venue: "home" });
+  });
+});
+
+describe("nom d'un calendrier .ics", () => {
+  it("lit X-WR-CALNAME, échappements et ligne repliée compris", () => {
+    expect(parseCalendarName("BEGIN:VCALENDAR\r\nX-WR-CALNAME:U11 D1 \\, Phase 2\r\nEND:VCALENDAR")).toBe("U11 D1 , Phase 2");
+    expect(parseCalendarName("BEGIN:VCALENDAR\nX-WR-CALNAME;VALUE=TEXT:Coupe du\n  District\nEND:VCALENDAR")).toBe("Coupe du District");
+  });
+
+  it("renvoie null sans nom", () => {
+    expect(parseCalendarName("BEGIN:VCALENDAR\nX-WR-CALNAME:\nEND:VCALENDAR")).toBeNull();
+    expect(parseCalendarName("BEGIN:VCALENDAR\nEND:VCALENDAR")).toBeNull();
   });
 });

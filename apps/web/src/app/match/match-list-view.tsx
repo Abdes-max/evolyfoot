@@ -27,7 +27,7 @@ interface MatchSummary {
   location?: string | null;
   gameFormat: number;
   status: MatchStatus;
-  // Vient d'un flux de calendrier abonné (voir Team.calendarFeedUrl) : date et lieu ne sont alors
+  // Vient d'un flux de calendrier abonné (voir CalendarFeed) : date et lieu ne sont alors
   // plus modifiables (voir la fiche détail), le reste du match l'est normalement.
   fromFeed?: boolean;
   lineup: ReadonlyArray<unknown>;

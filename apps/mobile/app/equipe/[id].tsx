@@ -345,6 +345,7 @@ export default function PlayerScreen() {
                     <View key={aspect} style={styles.scoreRow}>
                       <Text style={styles.scoreLabel}>{playerEvaluationAspectLabels[aspect]}</Text>
                       <TouchableOpacity
+                        accessibilityRole="button"
                         accessibilityLabel={`Baisser ${playerEvaluationAspectLabels[aspect]}`}
                         hitSlop={8}
                         onPress={() => adjust(aspect, -1)}
@@ -354,6 +355,7 @@ export default function PlayerScreen() {
                       </TouchableOpacity>
                       <Text style={styles.score}>{scores[aspect]}</Text>
                       <TouchableOpacity
+                        accessibilityRole="button"
                         accessibilityLabel={`Monter ${playerEvaluationAspectLabels[aspect]}`}
                         hitSlop={8}
                         onPress={() => adjust(aspect, 1)}

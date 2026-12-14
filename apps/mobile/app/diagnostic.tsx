@@ -44,6 +44,7 @@ export default function DiagnosticScreen() {
             <View style={styles.rating}>
               {[1, 2, 3, 4].map((value) => (
                 <TouchableOpacity
+                  accessibilityRole="button"
                   key={value}
                   onPress={() => {
                     setScores({ ...scores, [criterion.id]: value });
@@ -60,7 +61,7 @@ export default function DiagnosticScreen() {
 
         {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
 
-        <TouchableOpacity disabled={saving} onPress={submit} style={styles.button}>
+        <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={submit} style={styles.button}>
           <Text style={styles.buttonText}>{saving ? "Enregistrement…" : "Voir mes priorités"}</Text>
         </TouchableOpacity>
         {done && (
@@ -71,7 +72,7 @@ export default function DiagnosticScreen() {
                 {item.label} · {item.theme}
               </Text>
             ))}
-            <TouchableOpacity onPress={() => router.push("/plan")} style={styles.button}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/plan")} style={styles.button}>
               <Text style={styles.buttonText}>Construire mon cycle</Text>
             </TouchableOpacity>
           </View>

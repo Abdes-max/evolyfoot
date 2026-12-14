@@ -364,7 +364,7 @@ export default function HomeScreen() {
         </Link>
 
         <Link href="/onboarding" asChild>
-          <TouchableOpacity style={styles.setupButton}>
+          <TouchableOpacity accessibilityRole="button" style={styles.setupButton}>
             <Text style={styles.setupText}>{team ? "Modifier mon équipe" : "Configurer mon équipe"}</Text>
             <Text style={styles.setupText}>→</Text>
           </TouchableOpacity>

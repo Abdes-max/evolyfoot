@@ -30,6 +30,7 @@
 }
 .sa-shell button,
 .sa-login button {
+  min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -172,4 +173,20 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.sa-table-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+}
+.sa-table-wrap .sa-table {
+  min-width: 640px;
+}
+.sa-success {
+  color: var(--good);
+}
+.sa-shell .sa-danger-button {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--paper);
+  font-weight: 800;
 }
