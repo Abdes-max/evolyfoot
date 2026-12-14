@@ -52,7 +52,7 @@ export function MatchPitch({
             <TouchableOpacity
               accessibilityLabel={
                 assignment
-                  ? `${slot.roleLabel} : ${assignment.playerName}${isCaptain ? ", capitaine" : ""}`
+                  ? `${slot.roleLabel} : ${assignment.playerName}${isCaptain ? ", capitaine" : ""}, toucher pour changer ou retirer`
                   : `${slot.roleLabel} : aucun joueur, toucher pour affecter`
               }
               accessibilityRole="button"

@@ -20,6 +20,8 @@ interface PlayerPickerProps {
   currentPlayerId?: string | null;
   onPick: (playerId: string) => void;
   onClear?: () => void;
+  // Libellé du bouton qui retire le joueur en place (« Retirer du poste », « Retirer du banc »).
+  clearLabel?: string;
   // Brassard : nommer (ou retirer) le joueur du poste comme capitaine, sans quitter la fenêtre.
   captainPlayerId?: string | null;
   onToggleCaptain?: (playerId: string) => void;
@@ -46,7 +48,19 @@ function positionLabel(position: string | null | undefined): string {
 // Fenêtre « Choisir un joueur » de la composition : recherche, puis une ligne par joueur avec sa
 // photo ou ses initiales, son poste et son numéro de maillot. Remplace l'ancien <select> natif,
 // qui ne montrait que les noms.
-export function PlayerPicker({ title, players, statusOf, currentPlayerId, onPick, onClear, onClose, captainPlayerId, onToggleCaptain }: PlayerPickerProps) {
+export function PlayerPicker({
+  title,
+  players,
+  statusOf,
+  currentPlayerId,
+  onPick,
+  onClear,
+  clearLabel = "Retirer du poste",
+  onClose,
+  captainPlayerId,
+  onToggleCaptain,
+  currentPlayerName,
+}: PlayerPickerProps & { currentPlayerName?: string }) {
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDivElement>(null);
 
@@ -60,6 +74,8 @@ export function PlayerPicker({ title, players, statusOf, currentPlayerId, onPick
   }, [onClose]);
 
   const needle = query.trim().toLocaleLowerCase("fr");
+  const current = currentPlayerId ? players.find((player) => player.id === currentPlayerId) : undefined;
+  const currentName = current?.name ?? currentPlayerName ?? "Joueur en place";
   const shown = players.filter((player) => !needle || player.name.toLocaleLowerCase("fr").includes(needle));
 
   return (
@@ -71,6 +87,25 @@ export function PlayerPicker({ title, players, statusOf, currentPlayerId, onPick
             ×
           </button>
         </div>
+        {currentPlayerId && onClear && (
+          <div className="player-picker-current">
+            <span aria-hidden="true" className="player-picker-avatar">
+              {current?.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img alt="" src={current.photo} />
+              ) : (
+                initials(currentName)
+              )}
+            </span>
+            <span className="player-picker-identity">
+              <small>En place</small>
+              <strong>{currentName}</strong>
+            </span>
+            <button className="player-picker-remove" onClick={onClear} type="button">
+              {clearLabel}
+            </button>
+          </div>
+        )}
         <input
           aria-label="Rechercher un joueur"
           className="player-picker-search"
@@ -95,13 +130,6 @@ export function PlayerPicker({ title, players, statusOf, currentPlayerId, onPick
           </button>
         )}
         <ul className="player-picker-list">
-          {currentPlayerId && onClear && (
-            <li>
-              <button className="player-picker-row player-picker-clear" onClick={onClear} type="button">
-                Laisser le poste libre
-              </button>
-            </li>
-          )}
           {shown.map((player) => {
             const status = statusOf?.(player.id) ?? null;
             return (

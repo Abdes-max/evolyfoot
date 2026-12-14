@@ -16,7 +16,7 @@ interface MatchPitchProps {
   substitutePlayerIds?: ReadonlyArray<string>;
   // Affecte (ou change) le joueur d'un poste.
   onSlotAssign?: (slotId: string, playerId: string) => void;
-  // Vide le poste (« Laisser le poste libre » ou « × » dans la liste).
+  // Vide le poste (bouton « Retirer du poste » de la fenêtre de choix).
   onSlotClear?: (slotId: string) => void;
   // Nomme (ou retire) le capitaine depuis la fenêtre de choix ; `null` retire le brassard.
   onCaptainChange?: (playerId: string | null) => void;
@@ -105,6 +105,7 @@ export function MatchPitch({
       {pickingSlot && onSlotAssign && (
         <PlayerPicker
           currentPlayerId={pickingAssignment?.playerId ?? null}
+          currentPlayerName={pickingAssignment?.playerName}
           onClear={
             onSlotClear
               ? () => {

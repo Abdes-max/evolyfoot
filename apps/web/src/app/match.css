@@ -341,10 +341,15 @@
   pointer-events: none;
 }
 
-/* Format de jeu du match, modifiable tant qu'il n'est pas joué (match-prep-view.tsx) -- change
-   aussi la liste des formations disponibles juste en dessous (.match-formation-picker). */
+/* Format de jeu et formation (match-prep-view.tsx, competition-lineup.tsx) : menus déroulants côte à côte. */
+.competition-lineup-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
 .match-game-format-picker {
   display: flex;
+  flex: 1 1 160px;
   flex-direction: column;
   gap: 5px;
   margin-bottom: 14px;
@@ -355,33 +360,14 @@
   font-weight: 700;
 }
 .match-game-format-picker select {
+  min-height: 44px;
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 8px;
   padding: 8px 10px;
   color: var(--ink);
-  font-size: 12.5px;
-}
-.match-formation-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.match-formation-picker button {
-  min-height: 44px;
-  padding: 0 13px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-}
-.match-formation-picker button.active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .match-slot-panel h2 {
@@ -1151,11 +1137,34 @@ span.match-pitch-token-face {
 .player-picker-row.current {
   background: var(--surface-2);
 }
-.player-picker-clear {
-  justify-content: center;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
+.player-picker-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.player-picker-current .player-picker-identity {
+  flex: 1;
+  min-width: 0;
+}
+.player-picker-remove {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--bad);
+  border-radius: 10px;
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-weight: 800;
+  cursor: pointer;
+}
+.player-picker-remove:hover {
+  background: var(--bad);
+  color: var(--paper);
 }
 .player-picker-avatar {
   flex: 0 0 auto;
@@ -1745,4 +1754,26 @@ span.match-pitch-token-face {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
+}
+/* Buteurs et passeurs (player-stats-editor.tsx). */
+.player-stats-editor {
+  display: grid;
+  gap: 10px;
+}
+.player-stats-editor .match-result-players td:last-child {
+  width: 52px;
+}
+.player-stats-remove {
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+.player-stats-remove:hover {
+  border-color: var(--bad);
+  color: var(--bad);
 }

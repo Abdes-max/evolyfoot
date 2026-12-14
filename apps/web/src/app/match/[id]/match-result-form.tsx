@@ -2,6 +2,7 @@
 
 import { matchResultMaxGoals, type MatchPlayerStat } from "@evolyfoot/domain";
 import { useState, type FormEvent } from "react";
+import { PlayerStatsEditor } from "../player-stats-editor";
 
 interface MatchResultFormProps {
   matchId: string;
@@ -41,7 +42,11 @@ export function MatchResultForm({ matchId, players, goalsFor, goalsAgainst, play
       const response = await fetch(`/api/matches/${matchId}/result`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ goalsFor: scoreFor, goalsAgainst: scoreAgainst, playerStats: [...stats.values()] }),
+        body: JSON.stringify({
+          goalsFor: scoreFor,
+          goalsAgainst: scoreAgainst,
+          playerStats: [...stats.values()].filter((stat) => stat.goals > 0 || stat.assists > 0),
+        }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -72,36 +77,7 @@ export function MatchResultForm({ matchId, players, goalsFor, goalsAgainst, play
           </label>
         </div>
 
-        {players.length > 0 && (
-          <table className="match-result-players">
-            <thead>
-              <tr>
-                <th scope="col">Joueur</th>
-                <th scope="col">Buts</th>
-                <th scope="col">Passes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {players.map((player) => (
-                <tr key={player.id}>
-                  <th scope="row">{player.name}</th>
-                  {(["goals", "assists"] as const).map((field) => (
-                    <td key={field}>
-                      <input
-                        aria-label={`${field === "goals" ? "Buts" : "Passes décisives"} de ${player.name}`}
-                        max={matchResultMaxGoals}
-                        min={0}
-                        onChange={(event) => updateStat(player, field, Number(event.target.value))}
-                        type="number"
-                        value={stats.get(player.id)?.[field] ?? 0}
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <PlayerStatsEditor onChange={updateStat} players={players} stats={stats} />
 
         {error && (
           <p className="field-error" role="alert">

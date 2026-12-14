@@ -38,6 +38,8 @@ export function PlayerPicker({
   statusOf,
   onPick,
   onClear,
+  clearLabel = "Retirer du poste",
+  currentPlayerName,
   onClose,
   captainPlayerId,
   onToggleCaptain,
@@ -49,6 +51,10 @@ export function PlayerPicker({
   statusOf?: (playerId: string) => string | null;
   onPick: (playerId: string) => void;
   onClear?: () => void;
+  // Libellé du bouton qui retire le joueur en place (« Retirer du poste », « Retirer du banc »).
+  clearLabel?: string;
+  // Nom du joueur en place quand il n'est pas dans `players` (banc : la liste est alors vide).
+  currentPlayerName?: string;
   onClose: () => void;
   captainPlayerId?: string | null;
   onToggleCaptain?: (playerId: string) => void;
@@ -56,6 +62,7 @@ export function PlayerPicker({
   const [query, setQuery] = useState("");
   const needle = query.trim().toLocaleLowerCase("fr");
   const shown = players.filter((player) => !needle || player.name.toLocaleLowerCase("fr").includes(needle));
+  const currentName = players.find((player) => player.id === currentPlayerId)?.name ?? currentPlayerName ?? "Joueur en place";
 
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={visible}>
@@ -67,6 +74,22 @@ export function PlayerPicker({
               <Text style={styles.closeText}>×</Text>
             </TouchableOpacity>
           </View>
+          {currentPlayerId && onClear ? (
+            <View style={styles.current}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{initials(currentName)}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.meta}>En place</Text>
+                <Text numberOfLines={1} style={styles.name}>
+                  {currentName}
+                </Text>
+              </View>
+              <TouchableOpacity accessibilityLabel={`${clearLabel} : ${currentName}`} accessibilityRole="button" onPress={onClear} style={styles.remove}>
+                <Text style={styles.removeText}>{clearLabel}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           <TextInput
             accessibilityLabel="Rechercher un joueur"
             onChangeText={setQuery}
@@ -93,11 +116,6 @@ export function PlayerPicker({
             </TouchableOpacity>
           ) : null}
           <ScrollView>
-            {currentPlayerId && onClear ? (
-              <TouchableOpacity accessibilityRole="button" onPress={onClear} style={styles.clear}>
-                <Text style={styles.clearText}>Laisser le poste libre</Text>
-              </TouchableOpacity>
-            ) : null}
             {shown.map((player) => {
               const status = statusOf?.(player.id) ?? null;
               const current = player.id === currentPlayerId;
@@ -156,8 +174,27 @@ const styles = themedStyles(() =>
       backgroundColor: colors.paper,
       color: colors.ink,
     },
-    clear: { padding: 14, alignItems: "center" },
-    clearText: { color: colors.muted, fontSize: 13, fontWeight: "800" },
+    current: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: spacing.sm,
+      padding: 10,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radii.md,
+      backgroundColor: colors.paper,
+    },
+    remove: {
+      minHeight: 44,
+      justifyContent: "center",
+      paddingHorizontal: 14,
+      borderWidth: 1,
+      borderColor: colors.danger,
+      borderRadius: radii.sm,
+      backgroundColor: colors.dangerSoft,
+    },
+    removeText: { color: colors.danger, fontSize: 13, fontWeight: "800" },
     row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: radii.sm },
     rowCurrent: { backgroundColor: colors.paper },
     avatar: {

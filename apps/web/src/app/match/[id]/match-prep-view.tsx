@@ -689,30 +689,29 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
             title="Composition"
           >
             {!locked && (
-              <label className="match-game-format-picker">
-                <span>Format de jeu</span>
-                <select onChange={(event) => changeGameFormat(Number(event.target.value) as GameFormat)} value={gameFormat}>
-                  {gameFormats.map((format) => (
-                    <option key={format} value={format}>
-                      Foot à {format}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {!locked && formations.length > 1 && (
-              <div className="match-formation-picker" role="group" aria-label="Formation">
-                {formations.map((formation) => (
-                  <button
-                    aria-pressed={formation.id === match.formationId}
-                    className={formation.id === match.formationId ? "choice active" : "choice"}
-                    key={formation.id}
-                    onClick={() => changeFormation(formation.id)}
-                    type="button"
-                  >
-                    {formation.label}
-                  </button>
-                ))}
+              <div className="competition-lineup-selects">
+                <label className="match-game-format-picker">
+                  <span>Format de jeu</span>
+                  <select onChange={(event) => changeGameFormat(Number(event.target.value) as GameFormat)} value={gameFormat}>
+                    {gameFormats.map((format) => (
+                      <option key={format} value={format}>
+                        Foot à {format}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {formations.length > 1 && (
+                  <label className="match-game-format-picker">
+                    <span>Formation</span>
+                    <select onChange={(event) => changeFormation(event.target.value)} value={match.formationId}>
+                      {formations.map((formation) => (
+                        <option key={formation.id} value={formation.id}>
+                          {formation.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
               </div>
             )}
             <div className="competition-lineup">
@@ -727,7 +726,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
                 substitutePlayerIds={match.substitutePlayerIds}
               />
             </div>
-            {!locked && <p className="match-slot-hint">Touche un poste sur le terrain pour y affecter un joueur.</p>}
+            {!locked && <p className="match-slot-hint">Touche un poste sur le terrain pour y placer un joueur, le changer ou le retirer.</p>}
 
             <section aria-labelledby="match-bench-title" className="match-bench">
               <h2 id="match-bench-title">Remplaçants {locked ? "" : `(max. ${maxSubstitutes(gameFormat)})`}</h2>
@@ -756,7 +755,9 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
                     setBenchSlot(pickingBenchIndex, playerId);
                     setPickingBenchIndex(null);
                   }}
-                  // Une place déjà occupée ne propose que « Laisser le poste libre » (voir setBenchSlot).
+                  // Une place déjà occupée ne propose que « Retirer du banc » (voir setBenchSlot).
+                  clearLabel="Retirer du banc"
+                  currentPlayerName={roster.find((candidate) => candidate.id === benchSlots[pickingBenchIndex])?.name}
                   players={benchSlots[pickingBenchIndex] ? [] : concernedRoster.filter((candidate) => !match.substitutePlayerIds.includes(candidate.id))}
                   statusOf={(playerId) => (assignedPlayerIds.has(playerId) ? "déjà titulaire" : null)}
                   title="Choisir un remplaçant"
