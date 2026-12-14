@@ -1253,6 +1253,11 @@
   box-shadow: 0 0 14px rgba(62, 198, 245, 0.45);
   text-shadow: none;
 }
+.roster-feed-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
 .roster-feed-list {
   display: grid;
   gap: 6px;
@@ -1262,6 +1267,7 @@
 }
 .roster-feed-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1270,32 +1276,33 @@
   border-radius: 10px;
   background: var(--paper);
 }
-.roster-feed-item div {
+.roster-feed-text {
   display: grid;
+  flex: 1 1 200px;
   gap: 2px;
   min-width: 0;
 }
-.roster-feed-item strong {
+.roster-feed-text strong {
   overflow: hidden;
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.roster-feed-item span {
+.roster-feed-text span,
+.roster-feed-empty {
+  margin: 0;
   color: var(--muted);
   font-size: 12px;
 }
-.roster-feed-item .roster-feed-error {
-  color: var(--danger, #d33);
+.roster-feed-text .roster-feed-error {
+  color: var(--bad);
 }
-.roster-feed-remove {
-  flex: none;
-  padding: 6px;
-  border: 0;
-  background: transparent;
+.roster-feed-notice {
+  margin: 0;
   color: var(--muted);
-  cursor: pointer;
+  font-size: 12px;
 }
-.roster-feed-remove:hover {
-  color: var(--danger, #d33);
+.roster-feed-notice:empty,
+.roster-calendar-feed .field-error:empty {
+  display: none;
 }

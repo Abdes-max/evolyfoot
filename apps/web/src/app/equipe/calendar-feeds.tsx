@@ -22,23 +22,32 @@ async function errorOf(response: Response): Promise<string> {
 }
 
 function syncStatus(feed: CalendarFeed): string {
-  if (feed.lastError) return feed.lastError;
   const upcoming = `${feed.upcomingMatchCount} match${feed.upcomingMatchCount > 1 ? "s" : ""} à venir`;
   return feed.lastSyncedAt ? `${upcoming} · synchronisé le ${dateFormat.format(new Date(feed.lastSyncedAt))}` : upcoming;
 }
 
 // Calendriers abonnés de l'équipe (FFF, ligue, district...) : ajout par lien .ics ou webcal://, suppression avec
 // les matchs à venir qu'ils ont importés (les matchs joués sont gardés).
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
 export function CalendarFeeds() {
   const [feeds, setFeeds] = useState<CalendarFeed[] | null>(null);
   const [url, setUrl] = useState("");
-  const [busy, setBusy] = useState(false);
+  // « adding » ou l'id du calendrier en cours de suppression : chaque bouton montre son propre état.
+  const [pending, setPending] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     void fetch("/api/team/calendar-feeds")
-      .then(async (response) => (response.ok ? ((await response.json()).feeds as CalendarFeed[]) : []))
+      .then(async (response) => {
+        const list: unknown = response.ok ? (await response.json()).feeds : null;
+        return Array.isArray(list) ? (list as CalendarFeed[]) : [];
+      })
       .catch(() => [])
       .then((list) => {
         if (!cancelled) setFeeds(list);
@@ -50,9 +59,10 @@ export function CalendarFeeds() {
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    if (!url.trim()) return;
-    setBusy(true);
+    if (!url.trim() || pending) return;
+    setPending("adding");
     setError("");
+    setNotice("");
     try {
       const response = await fetch("/api/team/calendar-feeds", {
         method: "POST",
@@ -63,79 +73,116 @@ export function CalendarFeeds() {
         setError(await errorOf(response));
         return;
       }
-      setFeeds((await response.json()).feeds);
+      const list: CalendarFeed[] = (await response.json()).feeds;
+      const added = list.find((feed) => !feeds?.some((known) => known.id === feed.id));
+      setFeeds(list);
       setUrl("");
+      setNotice(
+        added
+          ? `« ${added.name} » ajouté : ${plural(added.upcomingMatchCount, "match")} à venir importé${added.upcomingMatchCount > 1 ? "s" : ""}.`
+          : "Calendrier ajouté.",
+      );
     } catch {
       setError("Une erreur est survenue.");
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
 
   async function remove(feed: CalendarFeed) {
-    const matches = feed.upcomingMatchCount;
-    const question =
-      matches > 0
-        ? `Supprimer « ${feed.name} » et ses ${matches} match${matches > 1 ? "s" : ""} à venir ? Les matchs déjà joués sont gardés.`
-        : `Supprimer « ${feed.name} » ?`;
-    if (!window.confirm(question)) return;
-    setBusy(true);
+    setConfirmingId(null);
+    setPending(feed.id);
     setError("");
+    setNotice("");
     try {
       const response = await fetch(`/api/team/calendar-feeds/${encodeURIComponent(feed.id)}`, { method: "DELETE" });
       if (!response.ok) {
         setError(await errorOf(response));
         return;
       }
+      const removed: number = (await response.json()).removedMatches ?? 0;
       setFeeds((current) => current?.filter((item) => item.id !== feed.id) ?? null);
+      setNotice(removed > 0 ? `« ${feed.name} » supprimé avec ${plural(removed, "match")} à venir.` : `« ${feed.name} » supprimé.`);
     } catch {
       setError("Une erreur est survenue.");
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
 
   return (
-    <form className="roster-calendar-feed" onSubmit={add}>
-      <label htmlFor="roster-calendar-feed-url">Calendriers abonnés</label>
+    <form aria-labelledby="roster-calendar-feeds-title" className="roster-calendar-feed" onSubmit={add}>
+      <h2 className="roster-feed-title" id="roster-calendar-feeds-title">
+        Calendriers abonnés
+      </h2>
       <p className="field-hint">
         Colle le lien d’un calendrier (.ics ou webcal://, ex. calendrier FFF de l’équipe) : ses matchs sont ajoutés et mis à jour automatiquement, avec un
-        repère « Flux ». Supprimer un calendrier retire aussi ses matchs à venir.
+        repère « Flux ». Supprimer un calendrier retire aussi ses matchs à venir ; les matchs joués sont gardés.
       </p>
-      {feeds && feeds.length > 0 ? (
+      {feeds === null ? (
+        <p className="roster-feed-empty">Chargement…</p>
+      ) : feeds.length === 0 ? (
+        <p className="roster-feed-empty">Aucun calendrier pour l’instant.</p>
+      ) : (
         <ul className="roster-feed-list">
           {feeds.map((feed) => (
             <li className="roster-feed-item" key={feed.id}>
-              <div>
+              <div className="roster-feed-text">
                 <strong title={feed.url}>{feed.name}</strong>
-                <span className={feed.lastError ? "roster-feed-error" : undefined}>
-                  Ajouté le {dateFormat.format(new Date(feed.createdAt))} · {syncStatus(feed)}
+                <span>
+                  Ajouté le {dateFormat.format(new Date(feed.createdAt))}
+                  {feed.lastError ? null : ` · ${syncStatus(feed)}`}
                 </span>
+                {feed.lastError ? <span className="roster-feed-error">Dernière synchro en échec : {feed.lastError}</span> : null}
               </div>
-              <button aria-label={`Supprimer ${feed.name}`} className="roster-feed-remove" disabled={busy} onClick={() => void remove(feed)} type="button">
-                <TrashIcon />
-              </button>
+              {confirmingId === feed.id ? (
+                <div className="roster-row-confirm" role="group" aria-label={`Supprimer ${feed.name} ?`}>
+                  <span>
+                    {feed.upcomingMatchCount > 0 ? `Supprimer avec ${plural(feed.upcomingMatchCount, "match")} à venir ?` : "Supprimer ce calendrier ?"}
+                  </span>
+                  <button className="roster-remove-confirm" onClick={() => void remove(feed)} type="button">
+                    Supprimer
+                  </button>
+                  <button onClick={() => setConfirmingId(null)} type="button">
+                    Annuler
+                  </button>
+                </div>
+              ) : (
+                <div className="roster-row-actions">
+                  <button
+                    aria-label={`Supprimer ${feed.name}`}
+                    className="roster-remove"
+                    disabled={pending !== null}
+                    onClick={() => setConfirmingId(feed.id)}
+                    title="Supprimer"
+                    type="button"
+                  >
+                    {pending === feed.id ? "…" : <TrashIcon />}
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
-      ) : null}
+      )}
       <div className="roster-add-row">
         <input
-          disabled={busy}
-          id="roster-calendar-feed-url"
+          aria-label="Lien du calendrier"
+          autoComplete="off"
+          disabled={pending !== null}
+          inputMode="url"
           onChange={(event) => setUrl(event.target.value)}
-          placeholder="webcal://… ou https://…/calendrier.ics"
+          placeholder="Lien webcal:// ou .ics"
+          spellCheck={false}
           value={url}
         />
-        <button disabled={busy || !url.trim()} type="submit">
-          {busy ? "Lecture…" : "Ajouter le calendrier"}
+        <button disabled={pending !== null || !url.trim()} type="submit">
+          {pending === "adding" ? "Import…" : "Ajouter le calendrier"}
         </button>
       </div>
-      {error ? (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <p aria-live="polite" className={error ? "field-error" : "roster-feed-notice"} role={error ? "alert" : "status"}>
+        {error || notice}
+      </p>
     </form>
   );
 }

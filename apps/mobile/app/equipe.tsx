@@ -6,7 +6,7 @@ import { CollapsibleSection } from "../components/collapsible-section";
 import { CompetitionLineupEditor } from "../components/competition-lineup";
 import { PencilIcon, TrashIcon } from "../components/icons";
 import { PlayerAvatar } from "../components/player-avatar";
-import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { TeamCrest } from "../components/team-crest";
 import { useAuth } from "../lib/auth-context";
 import { useUnread } from "../lib/push";
@@ -306,8 +306,11 @@ async function errorOf(response: Response | null, fallback: string): Promise<str
 function TeamCalendarFeeds({ apiRequest }: { apiRequest: (path: string, init?: Omit<RequestInit, "headers">) => Promise<Response | null> }) {
   const [feeds, setFeeds] = useState<CalendarFeed[]>([]);
   const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
+  // « adding » ou l'id du calendrier en cours de suppression : chaque bouton montre son propre état.
+  const [pending, setPending] = useState<string | null>(null);
+  const busy = pending !== null;
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useFocusEffect(
     useCallback(() => {
@@ -326,30 +329,40 @@ function TeamCalendarFeeds({ apiRequest }: { apiRequest: (path: string, init?: O
 
   async function add() {
     const url = input.trim();
-    if (!url) return;
-    setBusy(true);
+    if (!url || busy) return;
+    setPending("adding");
     setError("");
+    setNotice("");
     const response = await apiRequest("/api/team/calendar-feeds", { method: "POST", body: JSON.stringify({ url }) });
     if (response?.ok) {
       const body = await response.json().catch(() => null);
-      if (Array.isArray(body?.feeds)) setFeeds(body.feeds);
+      if (Array.isArray(body?.feeds)) {
+        const list: CalendarFeed[] = body.feeds;
+        const added = list.find((feed) => !feeds.some((known) => known.id === feed.id));
+        setFeeds(list);
+        setNotice(added ? `« ${added.name} » ajouté : ${plural(added.upcomingMatchCount, "match")} à venir.` : "Calendrier ajouté.");
+      }
       setInput("");
     } else {
       setError(await errorOf(response, "Le calendrier n’a pas pu être ajouté."));
     }
-    setBusy(false);
+    setPending(null);
   }
 
   async function remove(feed: CalendarFeed) {
-    setBusy(true);
+    setPending(feed.id);
     setError("");
+    setNotice("");
     const response = await apiRequest(`/api/team/calendar-feeds/${encodeURIComponent(feed.id)}`, { method: "DELETE" });
     if (response?.ok) {
+      const body = await response.json().catch(() => null);
+      const removed = typeof body?.removedMatches === "number" ? body.removedMatches : 0;
       setFeeds((current) => current.filter((item) => item.id !== feed.id));
+      setNotice(removed > 0 ? `« ${feed.name} » supprimé avec ${plural(removed, "match")} à venir.` : `« ${feed.name} » supprimé.`);
     } else {
       setError(await errorOf(response, "Le calendrier n’a pas pu être supprimé."));
     }
-    setBusy(false);
+    setPending(null);
   }
 
   function confirmRemove(feed: CalendarFeed) {
@@ -370,24 +383,27 @@ function TeamCalendarFeeds({ apiRequest }: { apiRequest: (path: string, init?: O
         Colle le lien d’un calendrier (.ics ou webcal://, ex. calendrier FFF de l’équipe) : ses matchs sont ajoutés et mis à jour automatiquement. Supprimer un
         calendrier retire aussi ses matchs à venir.
       </Text>
+      {feeds.length === 0 ? <Text style={styles.feedMeta}>Aucun calendrier pour l’instant.</Text> : null}
       {feeds.map((feed) => (
         <View key={feed.id} style={styles.feedRow}>
           <View style={styles.feedRowText}>
             <Text numberOfLines={1} style={styles.feedName}>
               {feed.name}
             </Text>
-            <Text style={feed.lastError ? styles.feedRowError : styles.feedMeta}>
-              Ajouté le {feedDateFormat.format(new Date(feed.createdAt))} · {feed.lastError ?? `${plural(feed.upcomingMatchCount, "match")} à venir`}
+            <Text style={styles.feedMeta}>
+              Ajouté le {feedDateFormat.format(new Date(feed.createdAt))}
+              {feed.lastError ? "" : ` · ${plural(feed.upcomingMatchCount, "match")} à venir`}
             </Text>
+            {feed.lastError ? <Text style={styles.feedRowError}>Dernière synchro en échec : {feed.lastError}</Text> : null}
           </View>
           <TouchableOpacity
             accessibilityLabel={`Supprimer ${feed.name}`}
             accessibilityRole="button"
             disabled={busy}
             onPress={() => confirmRemove(feed)}
-            style={styles.iconButton}
+            style={[styles.iconButton, busy && styles.disabled]}
           >
-            <TrashIcon color={colors.danger} />
+            {pending === feed.id ? <ActivityIndicator color={colors.danger} /> : <TrashIcon color={colors.danger} />}
           </TouchableOpacity>
         </View>
       ))}
@@ -399,15 +415,32 @@ function TeamCalendarFeeds({ apiRequest }: { apiRequest: (path: string, init?: O
           editable={!busy}
           keyboardType="url"
           onChangeText={setInput}
-          placeholder="webcal://… ou https://…/calendrier.ics"
+          onSubmitEditing={() => void add()}
+          placeholder="Lien webcal:// ou .ics"
+          returnKeyType="done"
           style={styles.input}
           value={input}
         />
-        <TouchableOpacity disabled={busy || !input.trim()} onPress={() => void add()} style={styles.addButton}>
-          <Text style={styles.addButtonText}>{busy ? "…" : "Ajouter"}</Text>
+        <TouchableOpacity
+          accessibilityLabel="Ajouter le calendrier"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy || !input.trim(), busy: pending === "adding" }}
+          disabled={busy || !input.trim()}
+          onPress={() => void add()}
+          style={[styles.addButton, (busy || !input.trim()) && styles.disabled]}
+        >
+          {pending === "adding" ? <ActivityIndicator color={colors.primaryInk} /> : <Text style={styles.addButtonText}>Ajouter</Text>}
         </TouchableOpacity>
       </View>
-      {error ? <Text style={styles.fieldError}>{error}</Text> : null}
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.fieldError}>
+          {error}
+        </Text>
+      ) : notice ? (
+        <Text accessibilityLiveRegion="polite" style={styles.feedMeta}>
+          {notice}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -487,6 +520,7 @@ const styles = themedStyles(() =>
     feedName: { fontSize: 14, fontWeight: "800", color: colors.ink },
     feedMeta: { fontSize: 12, color: colors.muted },
     feedRowError: { fontSize: 12, color: colors.danger },
+    disabled: { opacity: 0.5 },
     noTeamLink: { marginTop: 12, padding: 12, backgroundColor: colors.primarySoft, borderRadius: radii.sm },
     noTeamText: { color: colors.primary, fontSize: 12, fontWeight: "800" },
     label: { fontSize: 12, fontWeight: "800", color: colors.ink, marginTop: 24, marginBottom: 9 },
