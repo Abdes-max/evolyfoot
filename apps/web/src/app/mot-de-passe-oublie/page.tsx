@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import "../auth-photo.css";
 import { ForgotPasswordForm } from "./forgot-password-form";
 
 export const metadata: Metadata = { title: "Mot de passe oublié — EvolyFoot", robots: { index: false } };
 
 export default function MotDePasseOubliePage() {
   return (
-    <main className="onboarding-shell">
+    <main className="onboarding-shell auth-photo">
       <section className="onboarding-intro">
         <Link className="onboarding-brand" href="/">
           <span className="brand-mark">EV</span> EvolyFoot

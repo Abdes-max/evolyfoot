@@ -18,7 +18,7 @@ function AuthGate({ children }: { children: ReactNode }) {
   usePushNotifications(sessionToken, routeForLink);
 
   useEffect(() => {
-    if (!restoring && !sessionToken && pathname !== "/connexion") {
+    if (!restoring && !sessionToken && pathname !== "/connexion" && pathname !== "/mot-de-passe-oublie") {
       router.replace("/connexion");
     }
   }, [sessionToken, pathname, restoring]);

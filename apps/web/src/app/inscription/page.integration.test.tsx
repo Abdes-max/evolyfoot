@@ -15,7 +15,7 @@ describe("inscription", () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ educator: { id: "1" } }), { status: 201 }));
     render(<InscriptionPage />);
 
-    fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Coach Test" } });
+    fireEvent.change(screen.getByLabelText("Prénom et nom"), { target: { value: "Coach Test" } });
     fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "coach@example.test" } });
     fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: "motdepasse1" } });
     fireEvent.click(screen.getByRole("button", { name: /créer mon compte/i }));
@@ -28,7 +28,7 @@ describe("inscription", () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ error: "Cette adresse e-mail est déjà utilisée." }), { status: 409 }));
     render(<InscriptionPage />);
 
-    fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Coach Test" } });
+    fireEvent.change(screen.getByLabelText("Prénom et nom"), { target: { value: "Coach Test" } });
     fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "coach@example.test" } });
     fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: "motdepasse1" } });
     fireEvent.click(screen.getByRole("button", { name: /créer mon compte/i }));

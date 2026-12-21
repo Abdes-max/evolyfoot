@@ -43,7 +43,7 @@ function subscribeInApp(): boolean {
   return inAppPurchaseAvailable();
 }
 
-const PUBLIC_ROUTES = ["/connexion", "/inscription"];
+const PUBLIC_ROUTES = ["/bienvenue", "/connexion", "/inscription", "/mot-de-passe-oublie"];
 
 // Seuls le profil et l'abonnement restent ouverts quand l'essai est terminé et que l'accès est bloqué
 // (BILLING_ENFORCED) : l'abonnement se prend dans l'appli (achat intégré Apple ou Google Play).
@@ -51,7 +51,7 @@ const BILLING_OPEN_ROUTES = ["/profil", "/abonnement", ...PUBLIC_ROUTES];
 
 // Sans en-tête : l'accueil (point de départ), la connexion/inscription et le mode terrain (qui a
 // son propre bouton « Quitter »). Partout ailleurs, un bouton Retour en haut à gauche.
-const NO_HEADER_SCREENS = ["index", "connexion", "inscription", "terrain/[id]"];
+const NO_HEADER_SCREENS = ["index", "bienvenue", "connexion", "inscription", "mot-de-passe-oublie", "terrain/[id]"];
 
 // Revient à l'écran précédent ; un onglet ouvert directement (sans historique) ramène à l'accueil.
 function BackButton() {
@@ -78,7 +78,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!restoring && !educator && !PUBLIC_ROUTES.includes(pathname)) {
-      router.replace("/connexion");
+      router.replace("/bienvenue");
     }
   }, [educator, pathname, restoring]);
 

@@ -1,20 +1,11 @@
-import { diagramTargets, trainingActivityCatalogue } from "@evolyfoot/domain";
 import Link from "next/link";
-import { TacticalDiagramView } from "../tactical-diagram";
+import "../auth-photo.css";
 import { RegisterForm } from "./register-form";
-
-// Un vrai schéma du catalogue plutôt qu'une photo de stock : ancré dans ce que le produit fait
-// réellement (le même composant que /bibliotheque et le constructeur de séance), pas un décor
-// générique. "game" pour la densité visuelle (plusieurs joueurs, zones, flèches).
-const backdropActivity = trainingActivityCatalogue.find((activity) => activity.kind === "game") ?? trainingActivityCatalogue[0];
 
 export default function InscriptionPage() {
   return (
-    <main className="onboarding-shell">
+    <main className="onboarding-shell auth-photo">
       <section className="onboarding-intro">
-        <div className="onboarding-intro-backdrop" aria-hidden="true">
-          <TacticalDiagramView diagram={backdropActivity.diagram} targets={diagramTargets(backdropActivity)} />
-        </div>
         <Link className="onboarding-brand" href="/">
           <span className="brand-mark">EV</span> EvolyFoot
         </Link>

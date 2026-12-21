@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PasswordInput } from "../../password-input";
 import { useState, type FormEvent } from "react";
 
 const minPasswordLength = 10;
@@ -81,11 +82,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
       </header>
       <label>
         Nouveau mot de passe
-        <input autoComplete="new-password" onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
+        <PasswordInput autoComplete="new-password" onChange={(event) => setPassword(event.target.value)} required value={password} />
       </label>
       <label>
         Confirme le mot de passe
-        <input autoComplete="new-password" onChange={(event) => setConfirmation(event.target.value)} required type="password" value={confirmation} />
+        <PasswordInput autoComplete="new-password" onChange={(event) => setConfirmation(event.target.value)} required value={confirmation} />
       </label>
       {error && (
         <p className="field-error" role="alert">
@@ -93,7 +94,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         </p>
       )}
       <button className="continue-button" disabled={submitting} type="submit">
-        {submitting ? "Enregistrement…" : "Enregistrer"} <span>→</span>
+        {submitting ? "Enregistrement…" : "Enregistrer"}
       </button>
     </form>
   );
