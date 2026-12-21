@@ -14,18 +14,18 @@ import { themedStyles } from "../lib/themed-styles";
 import { TeamCrest } from "./team-crest";
 
 const CARD_WIDTH = 300;
-const CARD_HEIGHT = 533;
-// Écusson dessiné dans le repère de la carte. Le halo vient de contours superposés : les ombres
+const CARD_HEIGHT = 470;
+// Écusson aux angles légèrement arrondis, dessiné dans le repère de la carte. Le halo vient de contours superposés : les ombres
 // colorées ne s'appliquent pas à une forme SVG sur Android.
 const CREST =
-  "M9.4 71.2 L16.9 61.9 Q65.6 52.5 103.1 31.9 Q110.6 27.2 116.2 24.4 Q121.9 22.5 124.7 27.2 L129.4 32.8 Q132.2 35.6 135.9 31.9 L142.5 18.8 Q150 5.6 157.5 18.8 L164.1 31.9 Q167.8 35.6 170.6 32.8 L175.3 27.2 Q178.1 22.5 183.8 24.4 Q189.4 27.2 196.9 31.9 Q234.4 52.5 283.1 61.9 L290.6 71.2 L288.8 423.8 Q287.8 440.6 271.9 450 Q200.6 474.4 165 511.9 Q150 525 135 511.9 Q99.4 474.4 28.1 450 Q12.2 440.6 11.2 423.8 Z";
+  "M12 41 Q12 34 16.9 29.1 L29.1 16.9 Q34 12 41 12 L101 12 Q108 12 113.3 16.6 L116.7 19.4 Q122 24 129 24 L171 24 Q178 24 183.3 19.4 L186.7 16.6 Q192 12 199 12 L259 12 Q266 12 270.9 16.9 L283.1 29.1 Q288 34 288 41 L288 393 Q288 400 281.5 402.7 L156.5 455.3 Q150 458 143.5 455.3 L18.5 402.7 Q12 400 12 393 Z";
 // Photo du joueur, comme sur le web : grande, en haut à droite, fondue vers le bas dans la carte.
 const PHOTO_WIDTH = 176;
 const PHOTO_HEIGHT = 172;
-const PHOTO_X = 106;
-const PHOTO_Y = 44;
-const PADDING_X = 34;
-const PADDING_TOP = 58;
+// Position de la photo dans la carte, dont le contenu commence à CARD_PADDING du bord.
+const PHOTO_X = 114;
+const PHOTO_Y = 12;
+const CARD_PADDING = 34;
 
 interface PlayerCardProps {
   name: string;
@@ -62,9 +62,9 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
             <Stop offset="1" stopColor="#07121f" stopOpacity="1" />
           </RadialGradient>
         </Defs>
-        <Path d={CREST} fill="none" stroke={colors.primary} strokeLinejoin="round" strokeOpacity={0.12} strokeWidth={18} />
+        <Path d={CREST} fill="none" stroke={colors.primary} strokeLinejoin="round" strokeOpacity={0.12} strokeWidth={22} />
         <Path d={CREST} fill="none" stroke={colors.primary} strokeLinejoin="round" strokeOpacity={0.22} strokeWidth={12} />
-        <Path d={CREST} fill="url(#top)" stroke="url(#edge)" strokeLinejoin="round" strokeWidth={2.5} />
+        <Path d={CREST} fill="url(#top)" stroke="url(#edge)" strokeWidth={2.5} />
       </Svg>
 
       <View style={styles.top}>
@@ -89,7 +89,7 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
                 <Stop offset="0" stopColor={colors.primary} stopOpacity="0.45" />
                 <Stop offset="1" stopColor={colors.primary} stopOpacity="0" />
               </RadialGradient>
-              {/* La photo ne déborde pas du bord incurvé de la carte. */}
+              {/* La photo ne déborde pas du bord de la carte. */}
               <ClipPath id="photoClip">
                 <Path d={CREST} transform={`translate(${-PHOTO_X} ${-PHOTO_Y})`} />
               </ClipPath>
@@ -149,7 +149,7 @@ const glow = (color: string) => ({ textShadowColor: color, textShadowOffset: { w
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { alignSelf: "center", width: CARD_WIDTH, height: CARD_HEIGHT, paddingHorizontal: PADDING_X, paddingTop: PADDING_TOP },
+    card: { alignSelf: "center", width: CARD_WIDTH, height: CARD_HEIGHT, paddingHorizontal: CARD_PADDING, paddingTop: CARD_PADDING },
     top: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: 150 },
     rating: { alignItems: "center", minWidth: 68, zIndex: 1 },
     overall: { color: colors.lime, fontSize: 46, lineHeight: 50, fontWeight: "900" },
@@ -167,7 +167,7 @@ const styles = themedStyles(() =>
       shadowOffset: { width: 0, height: 0 },
       elevation: 6,
     },
-    photo: { position: "absolute", top: PHOTO_Y - PADDING_TOP, left: PHOTO_X - PADDING_X },
+    photo: { position: "absolute", top: PHOTO_Y - CARD_PADDING, left: PHOTO_X - CARD_PADDING },
     initial: { color: colors.primary, fontSize: 96, lineHeight: 112, fontWeight: "900", marginRight: 22, ...glow(colors.primary) },
     name: {
       color: colors.ink,

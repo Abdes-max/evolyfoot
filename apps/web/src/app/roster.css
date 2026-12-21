@@ -509,8 +509,7 @@
   gap: 18px;
   justify-items: center;
 }
-/* Même contour que la carte de l'appli Joueur (player-card.tsx), étiré à la taille de la carte.
-   Le masque couperait une ombre posée sur le même élément : le halo vit sur le parent, le
+/* Écusson aux angles légèrement arrondis. Le masque couperait une ombre posée sur le même élément : le halo vit sur le parent, le
    liseré sur .player-card-border, et la carte reprend la même découpe 2px plus à l'intérieur. */
 .player-card-frame {
   width: 100%;
@@ -526,22 +525,18 @@
 }
 .player-card-border,
 .player-card {
-  --player-card-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='9.4 12 281.2 507' preserveAspectRatio='none'%3E%3Cpath d='M9.4 71.2 L16.9 61.9 Q65.6 52.5 103.1 31.9 Q110.6 27.2 116.2 24.4 Q121.9 22.5 124.7 27.2 L129.4 32.8 Q132.2 35.6 135.9 31.9 L142.5 18.8 Q150 5.6 157.5 18.8 L164.1 31.9 Q167.8 35.6 170.6 32.8 L175.3 27.2 Q178.1 22.5 183.8 24.4 Q189.4 27.2 196.9 31.9 Q234.4 52.5 283.1 61.9 L290.6 71.2 L288.8 423.8 Q287.8 440.6 271.9 450 Q200.6 474.4 165 511.9 Q150 525 135 511.9 Q99.4 474.4 28.1 450 Q12.2 440.6 11.2 423.8 Z'/%3E%3C/svg%3E");
+  --player-card-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 310 490' preserveAspectRatio='none'%3E%3Cpath d='M0 41.3 Q0 34.3 3.7 28.4 L18 5.9 Q21.7 0 28.7 0 L104.6 0 Q111.6 0 117.2 4.2 L121.5 7.5 Q127.1 11.8 134.1 11.8 L175.9 11.8 Q182.9 11.8 188.5 7.5 L192.8 4.2 Q198.4 0 205.4 0 L281.3 0 Q288.3 0 292 5.9 L306.3 28.4 Q310 34.3 310 41.3 L310 419.3 Q310 426.3 303.5 429 L161.5 487.3 Q155 490 148.5 487.3 L6.5 429 Q0 426.3 0 419.3 Z'/%3E%3C/svg%3E");
   -webkit-mask: var(--player-card-shape) center / 100% 100% no-repeat;
   mask: var(--player-card-shape) center / 100% 100% no-repeat;
 }
 .player-card-border {
-  display: grid;
-  /* Proportions du contour, mais la carte grandit si le contenu (nom long, tendance) le demande. */
-  grid-auto-rows: minmax(min-content, 1fr);
-  aspect-ratio: 281 / 507;
   padding: 2px;
   background: linear-gradient(165deg, #d7f7ff, var(--accent) 26%, var(--volt) 62%, var(--accent));
 }
 .player-card {
   position: relative;
   overflow: hidden;
-  padding: 52px 28px 92px;
+  padding: 30px 22px 58px;
   background:
     radial-gradient(240px 190px at 70% 16%, rgba(62, 198, 245, 0.5), transparent 72%),
     radial-gradient(280px 150px at 50% 104%, rgba(198, 255, 61, 0.34), transparent 72%),
