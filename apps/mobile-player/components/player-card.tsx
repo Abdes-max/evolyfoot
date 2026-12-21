@@ -9,18 +9,23 @@ import {
   type PlayerSeasonTotals,
 } from "@evolyfoot/domain";
 import { StyleSheet, Text, View } from "react-native";
-import Svg, { Defs, Image as SvgImage, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { ClipPath, Defs, G, Image as SvgImage, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { themedStyles } from "../lib/themed-styles";
 import { TeamCrest } from "./team-crest";
 
 const CARD_WIDTH = 300;
-const CARD_HEIGHT = 470;
+const CARD_HEIGHT = 533;
 // Écusson dessiné dans le repère de la carte. Le halo vient de contours superposés : les ombres
 // colorées ne s'appliquent pas à une forme SVG sur Android.
-const CREST = "M12 34 L34 12 H108 L122 24 H178 L192 12 H266 L288 34 V400 L150 458 L12 400 Z";
+const CREST =
+  "M9.4 71.2 L16.9 61.9 Q65.6 52.5 103.1 31.9 Q110.6 27.2 116.2 24.4 Q121.9 22.5 124.7 27.2 L129.4 32.8 Q132.2 35.6 135.9 31.9 L142.5 18.8 Q150 5.6 157.5 18.8 L164.1 31.9 Q167.8 35.6 170.6 32.8 L175.3 27.2 Q178.1 22.5 183.8 24.4 Q189.4 27.2 196.9 31.9 Q234.4 52.5 283.1 61.9 L290.6 71.2 L288.8 423.8 Q287.8 440.6 271.9 450 Q200.6 474.4 165 511.9 Q150 525 135 511.9 Q99.4 474.4 28.1 450 Q12.2 440.6 11.2 423.8 Z";
 // Photo du joueur, comme sur le web : grande, en haut à droite, fondue vers le bas dans la carte.
 const PHOTO_WIDTH = 176;
 const PHOTO_HEIGHT = 172;
+const PHOTO_X = 106;
+const PHOTO_Y = 44;
+const PADDING_X = 34;
+const PADDING_TOP = 58;
 
 interface PlayerCardProps {
   name: string;
@@ -57,9 +62,9 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
             <Stop offset="1" stopColor="#07121f" stopOpacity="1" />
           </RadialGradient>
         </Defs>
-        <Path d={CREST} fill="none" stroke={colors.primary} strokeOpacity={0.12} strokeWidth={22} />
-        <Path d={CREST} fill="none" stroke={colors.primary} strokeOpacity={0.22} strokeWidth={12} />
-        <Path d={CREST} fill="url(#top)" stroke="url(#edge)" strokeWidth={2.5} />
+        <Path d={CREST} fill="none" stroke={colors.primary} strokeLinejoin="round" strokeOpacity={0.12} strokeWidth={18} />
+        <Path d={CREST} fill="none" stroke={colors.primary} strokeLinejoin="round" strokeOpacity={0.22} strokeWidth={12} />
+        <Path d={CREST} fill="url(#top)" stroke="url(#edge)" strokeLinejoin="round" strokeWidth={2.5} />
       </Svg>
 
       <View style={styles.top}>
@@ -84,12 +89,18 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
                 <Stop offset="0" stopColor={colors.primary} stopOpacity="0.45" />
                 <Stop offset="1" stopColor={colors.primary} stopOpacity="0" />
               </RadialGradient>
+              {/* La photo ne déborde pas du bord incurvé de la carte. */}
+              <ClipPath id="photoClip">
+                <Path d={CREST} transform={`translate(${-PHOTO_X} ${-PHOTO_Y})`} />
+              </ClipPath>
               <Mask id="photoMask">
                 <Rect fill="url(#photoFade)" height={PHOTO_HEIGHT} width={PHOTO_WIDTH} />
               </Mask>
             </Defs>
-            <Rect fill="url(#photoGlow)" height={PHOTO_HEIGHT} width={PHOTO_WIDTH} />
-            <SvgImage height={PHOTO_HEIGHT} href={{ uri: photo }} mask="url(#photoMask)" preserveAspectRatio="xMidYMin slice" width={PHOTO_WIDTH} />
+            <G clipPath="url(#photoClip)">
+              <Rect fill="url(#photoGlow)" height={PHOTO_HEIGHT} width={PHOTO_WIDTH} />
+              <SvgImage height={PHOTO_HEIGHT} href={{ uri: photo }} mask="url(#photoMask)" preserveAspectRatio="xMidYMin slice" width={PHOTO_WIDTH} />
+            </G>
           </Svg>
         ) : (
           <Text style={styles.initial}>{name.trim().slice(0, 1).toUpperCase() || "?"}</Text>
@@ -138,10 +149,10 @@ const glow = (color: string) => ({ textShadowColor: color, textShadowOffset: { w
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { alignSelf: "center", width: CARD_WIDTH, height: CARD_HEIGHT, paddingHorizontal: 34, paddingTop: 34 },
+    card: { alignSelf: "center", width: CARD_WIDTH, height: CARD_HEIGHT, paddingHorizontal: PADDING_X, paddingTop: PADDING_TOP },
     top: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: 150 },
     rating: { alignItems: "center", minWidth: 68, zIndex: 1 },
-    overall: { color: colors.lime, fontSize: 46, lineHeight: 50, fontWeight: "900", ...glow(colors.lime) },
+    overall: { color: colors.lime, fontSize: 46, lineHeight: 50, fontWeight: "900" },
     position: { color: colors.primary, fontSize: 20, fontWeight: "900", ...glow(colors.primary) },
     jersey: { color: colors.ink, fontSize: 12, fontWeight: "800", marginTop: 2 },
     // Écusson cerclé de l'accent avec un halo, comme les contours de la carte.
@@ -156,7 +167,7 @@ const styles = themedStyles(() =>
       shadowOffset: { width: 0, height: 0 },
       elevation: 6,
     },
-    photo: { position: "absolute", top: -22, right: -24 },
+    photo: { position: "absolute", top: PHOTO_Y - PADDING_TOP, left: PHOTO_X - PADDING_X },
     initial: { color: colors.primary, fontSize: 96, lineHeight: 112, fontWeight: "900", marginRight: 22, ...glow(colors.primary) },
     name: {
       color: colors.ink,
@@ -175,7 +186,7 @@ const styles = themedStyles(() =>
     stat: { flexDirection: "row", alignItems: "baseline", gap: 6 },
     statValue: { color: colors.lime, fontSize: 18, lineHeight: 23, fontWeight: "900", minWidth: 16, textAlign: "right" },
     statCode: { color: colors.ink, fontSize: 14, fontWeight: "800" },
-    statTop: { color: colors.lime, ...glow(colors.lime) },
+    statTop: { color: colors.lime },
     empty: { color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 14 },
     season: { flexDirection: "row", marginTop: 8 },
     seasonItem: { flex: 1, alignItems: "center" },

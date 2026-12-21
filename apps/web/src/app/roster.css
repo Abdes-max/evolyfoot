@@ -509,7 +509,8 @@
   gap: 18px;
   justify-items: center;
 }
-/* Le clip-path couperait une ombre posée sur le même élément : le halo vit sur le parent, le
+/* Même contour que la carte de l'appli Joueur (player-card.tsx), étiré à la taille de la carte.
+   Le masque couperait une ombre posée sur le même élément : le halo vit sur le parent, le
    liseré sur .player-card-border, et la carte reprend la même découpe 2px plus à l'intérieur. */
 .player-card-frame {
   width: 100%;
@@ -525,16 +526,22 @@
 }
 .player-card-border,
 .player-card {
-  clip-path: polygon(0 7%, 7% 0, 36% 0, 41% 2.4%, 59% 2.4%, 64% 0, 93% 0, 100% 7%, 100% 87%, 50% 100%, 0 87%);
+  --player-card-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='9.4 12 281.2 507' preserveAspectRatio='none'%3E%3Cpath d='M9.4 71.2 L16.9 61.9 Q65.6 52.5 103.1 31.9 Q110.6 27.2 116.2 24.4 Q121.9 22.5 124.7 27.2 L129.4 32.8 Q132.2 35.6 135.9 31.9 L142.5 18.8 Q150 5.6 157.5 18.8 L164.1 31.9 Q167.8 35.6 170.6 32.8 L175.3 27.2 Q178.1 22.5 183.8 24.4 Q189.4 27.2 196.9 31.9 Q234.4 52.5 283.1 61.9 L290.6 71.2 L288.8 423.8 Q287.8 440.6 271.9 450 Q200.6 474.4 165 511.9 Q150 525 135 511.9 Q99.4 474.4 28.1 450 Q12.2 440.6 11.2 423.8 Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--player-card-shape) center / 100% 100% no-repeat;
+  mask: var(--player-card-shape) center / 100% 100% no-repeat;
 }
 .player-card-border {
+  display: grid;
+  /* Proportions du contour, mais la carte grandit si le contenu (nom long, tendance) le demande. */
+  grid-auto-rows: minmax(min-content, 1fr);
+  aspect-ratio: 281 / 507;
   padding: 2px;
   background: linear-gradient(165deg, #d7f7ff, var(--accent) 26%, var(--volt) 62%, var(--accent));
 }
 .player-card {
   position: relative;
   overflow: hidden;
-  padding: 30px 22px 58px;
+  padding: 52px 28px 92px;
   background:
     radial-gradient(240px 190px at 70% 16%, rgba(62, 198, 245, 0.5), transparent 72%),
     radial-gradient(280px 150px at 50% 104%, rgba(198, 255, 61, 0.34), transparent 72%),
@@ -572,7 +579,6 @@
   font-size: 54px;
   font-weight: 800;
   line-height: 1;
-  text-shadow: 0 0 16px rgba(198, 255, 61, 0.7);
 }
 .player-card-rating span {
   color: var(--accent-dark);
@@ -678,7 +684,6 @@
 .player-card-stats .top strong,
 .player-card-stats .top abbr {
   color: var(--volt);
-  text-shadow: 0 0 10px rgba(198, 255, 61, 0.85);
 }
 .player-card-season {
   display: grid;
