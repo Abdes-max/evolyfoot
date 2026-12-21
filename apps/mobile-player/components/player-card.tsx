@@ -9,7 +9,7 @@ import {
   type PlayerSeasonTotals,
 } from "@evolyfoot/domain";
 import { StyleSheet, Text, View } from "react-native";
-import Svg, { ClipPath, Defs, G, Image as SvgImage, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { ClipPath, Defs, Ellipse, G, Image as SvgImage, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { themedStyles } from "../lib/themed-styles";
 import { TeamCrest } from "./team-crest";
 
@@ -19,6 +19,20 @@ const CARD_HEIGHT = 470;
 // colorées ne s'appliquent pas à une forme SVG sur Android.
 const CREST =
   "M12 41 Q12 34 16.9 29.1 L29.1 16.9 Q34 12 41 12 L101 12 Q108 12 113.3 16.6 L116.7 19.4 Q122 24 129 24 L171 24 Q178 24 183.3 19.4 L186.7 16.6 Q192 12 199 12 L259 12 Q266 12 270.9 16.9 L283.1 29.1 Q288 34 288 41 L288 393 Q288 400 281.5 402.7 L156.5 455.3 Q150 458 143.5 455.3 L18.5 402.7 Q12 400 12 393 Z";
+// Mêmes effets que la carte du web (roster.css) : halo doux, rayures en biais, lueur bleue en haut et
+// verte en bas. HALO : marge autour de la carte, pour que le halo ne soit pas coupé.
+const HALO = 26;
+const HALO_LAYERS = [
+  [50, 0.02],
+  [42, 0.03],
+  [34, 0.04],
+  [27, 0.05],
+  [20, 0.07],
+  [14, 0.1],
+  [9, 0.16],
+  [5, 0.28],
+] as const;
+const STRIPES = Array.from({ length: 36 }, (_, index) => `M${index * 16} 0 L${index * 16 - 250} ${CARD_HEIGHT}`).join(" ");
 // Photo du joueur, comme sur le web : grande, en haut à droite, fondue vers le bas dans la carte.
 const PHOTO_WIDTH = 176;
 const PHOTO_HEIGHT = 172;
@@ -50,21 +64,47 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
 
   return (
     <View accessibilityLabel={`Carte de ${name}`} style={styles.card}>
-      <Svg height={CARD_HEIGHT} style={StyleSheet.absoluteFill} viewBox={`0 0 ${CARD_WIDTH} ${CARD_HEIGHT}`} width={CARD_WIDTH}>
+      <Svg
+        height={CARD_HEIGHT + 2 * HALO}
+        pointerEvents="none"
+        style={styles.background}
+        viewBox={`${-HALO} ${-HALO} ${CARD_WIDTH + 2 * HALO} ${CARD_HEIGHT + 2 * HALO}`}
+        width={CARD_WIDTH + 2 * HALO}
+      >
         <Defs>
-          <LinearGradient id="edge" x1="0" x2="1" y1="0" y2="1">
-            <Stop offset="0" stopColor={colors.primary} />
-            <Stop offset="0.6" stopColor={colors.lime} />
+          <LinearGradient id="edge" x1="0.37" x2="0.63" y1="0" y2="1">
+            <Stop offset="0" stopColor="#d7f7ff" />
+            <Stop offset="0.26" stopColor={colors.primary} />
+            <Stop offset="0.62" stopColor={colors.lime} />
             <Stop offset="1" stopColor={colors.primary} />
           </LinearGradient>
-          <RadialGradient cx="50%" cy="22%" id="top" r="62%">
-            <Stop offset="0" stopColor={colors.primary} stopOpacity="0.55" />
-            <Stop offset="1" stopColor="#07121f" stopOpacity="1" />
+          <LinearGradient id="fill" x1="0.46" x2="0.54" y1="0" y2="1">
+            <Stop offset="0" stopColor="#0d2438" />
+            <Stop offset="0.62" stopColor="#07121f" />
+            <Stop offset="1" stopColor="#0b1d1c" />
+          </LinearGradient>
+          <RadialGradient cx="50%" cy="50%" id="topGlow" r="50%">
+            <Stop offset="0" stopColor={colors.primary} stopOpacity="0.5" />
+            <Stop offset="1" stopColor={colors.primary} stopOpacity="0" />
           </RadialGradient>
+          <RadialGradient cx="50%" cy="50%" id="bottomGlow" r="50%">
+            <Stop offset="0" stopColor={colors.lime} stopOpacity="0.34" />
+            <Stop offset="1" stopColor={colors.lime} stopOpacity="0" />
+          </RadialGradient>
+          <ClipPath id="cardClip">
+            <Path d={CREST} />
+          </ClipPath>
         </Defs>
-        <Path d={CREST} fill="none" stroke={colors.primary} strokeLinejoin="round" strokeOpacity={0.12} strokeWidth={22} />
-        <Path d={CREST} fill="none" stroke={colors.primary} strokeLinejoin="round" strokeOpacity={0.22} strokeWidth={12} />
-        <Path d={CREST} fill="url(#top)" stroke="url(#edge)" strokeWidth={2.5} />
+        {HALO_LAYERS.map(([width, opacity]) => (
+          <Path d={CREST} fill="none" key={width} stroke={colors.primary} strokeLinejoin="round" strokeOpacity={opacity} strokeWidth={width} />
+        ))}
+        <Path d={CREST} fill="url(#fill)" />
+        <G clipPath="url(#cardClip)">
+          <Path d={STRIPES} stroke="#ffffff" strokeOpacity={0.035} strokeWidth={2} />
+          <Ellipse cx={210} cy={75} fill="url(#topGlow)" rx={173} ry={137} />
+          <Ellipse cx={150} cy={478} fill="url(#bottomGlow)" rx={202} ry={108} />
+        </G>
+        <Path d={CREST} fill="none" stroke="url(#edge)" strokeLinejoin="round" strokeWidth={2.5} />
       </Svg>
 
       <View style={styles.top}>
@@ -85,10 +125,6 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
                 <Stop offset="0.7" stopColor="#fff" stopOpacity="1" />
                 <Stop offset="1" stopColor="#fff" stopOpacity="0" />
               </LinearGradient>
-              <RadialGradient cx="50%" cy="45%" id="photoGlow" r="50%">
-                <Stop offset="0" stopColor={colors.primary} stopOpacity="0.45" />
-                <Stop offset="1" stopColor={colors.primary} stopOpacity="0" />
-              </RadialGradient>
               {/* La photo ne déborde pas du bord de la carte. */}
               <ClipPath id="photoClip">
                 <Path d={CREST} transform={`translate(${-PHOTO_X} ${-PHOTO_Y})`} />
@@ -98,7 +134,6 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
               </Mask>
             </Defs>
             <G clipPath="url(#photoClip)">
-              <Rect fill="url(#photoGlow)" height={PHOTO_HEIGHT} width={PHOTO_WIDTH} />
               <SvgImage height={PHOTO_HEIGHT} href={{ uri: photo }} mask="url(#photoMask)" preserveAspectRatio="xMidYMin slice" width={PHOTO_WIDTH} />
             </G>
           </Svg>
@@ -150,6 +185,7 @@ const glow = (color: string) => ({ textShadowColor: color, textShadowOffset: { w
 const styles = themedStyles(() =>
   StyleSheet.create({
     card: { alignSelf: "center", width: CARD_WIDTH, height: CARD_HEIGHT, paddingHorizontal: CARD_PADDING, paddingTop: CARD_PADDING },
+    background: { position: "absolute", top: -HALO, left: -HALO },
     top: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: 150 },
     rating: { alignItems: "center", minWidth: 68, zIndex: 1 },
     overall: { color: colors.lime, fontSize: 46, lineHeight: 50, fontWeight: "900" },
