@@ -509,7 +509,7 @@
   gap: 18px;
   justify-items: center;
 }
-/* Le clip-path couperait une ombre posée sur le même élément : le halo vit sur le parent, le
+/* Écusson aux angles légèrement arrondis. Le masque couperait une ombre posée sur le même élément : le halo vit sur le parent, le
    liseré sur .player-card-border, et la carte reprend la même découpe 2px plus à l'intérieur. */
 .player-card-frame {
   width: 100%;
@@ -525,7 +525,9 @@
 }
 .player-card-border,
 .player-card {
-  clip-path: polygon(0 7%, 7% 0, 36% 0, 41% 2.4%, 59% 2.4%, 64% 0, 93% 0, 100% 7%, 100% 87%, 50% 100%, 0 87%);
+  --player-card-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 310 490' preserveAspectRatio='none'%3E%3Cpath d='M0 41.3 Q0 34.3 3.7 28.4 L18 5.9 Q21.7 0 28.7 0 L104.6 0 Q111.6 0 117.2 4.2 L121.5 7.5 Q127.1 11.8 134.1 11.8 L175.9 11.8 Q182.9 11.8 188.5 7.5 L192.8 4.2 Q198.4 0 205.4 0 L281.3 0 Q288.3 0 292 5.9 L306.3 28.4 Q310 34.3 310 41.3 L310 419.3 Q310 426.3 303.5 429 L161.5 487.3 Q155 490 148.5 487.3 L6.5 429 Q0 426.3 0 419.3 Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--player-card-shape) center / 100% 100% no-repeat;
+  mask: var(--player-card-shape) center / 100% 100% no-repeat;
 }
 .player-card-border {
   padding: 2px;
@@ -572,7 +574,6 @@
   font-size: 54px;
   font-weight: 800;
   line-height: 1;
-  text-shadow: 0 0 16px rgba(198, 255, 61, 0.7);
 }
 .player-card-rating span {
   color: var(--accent-dark);
@@ -678,7 +679,6 @@
 .player-card-stats .top strong,
 .player-card-stats .top abbr {
   color: var(--volt);
-  text-shadow: 0 0 10px rgba(198, 255, 61, 0.85);
 }
 .player-card-season {
   display: grid;
