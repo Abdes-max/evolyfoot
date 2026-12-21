@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import "../../auth-photo.css";
 import { ResetPasswordForm } from "./reset-password-form";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default async function ReinitialiserMotDePassePage({ params }: { params: 
   const { token } = await params;
 
   return (
-    <main className="onboarding-shell">
+    <main className="onboarding-shell auth-photo">
       <section className="onboarding-intro">
         <Link className="onboarding-brand" href="/">
           <span className="brand-mark">EV</span> EvolyFoot

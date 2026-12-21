@@ -36,12 +36,12 @@ export function ForgotPasswordForm() {
     <form className="team-form" onSubmit={submit} noValidate>
       <header>
         <span className="eyebrow">RÉINITIALISATION</span>
-        <h2>Mot de passe oublié ?</h2>
-        <p>Indique l’adresse e-mail de ton compte, éducateur ou tuteur.</p>
+        <h2>Mot de passe oublié</h2>
+        <p>Indique l’adresse e-mail de ton compte, éducateur ou tuteur : on t’envoie un lien pour choisir un nouveau mot de passe.</p>
       </header>
       <label>
         Adresse e-mail
-        <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
+        <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} placeholder="toi@club.fr" required type="email" value={email} />
       </label>
       {error && (
         <p className="field-error" role="alert">
@@ -55,10 +55,10 @@ export function ForgotPasswordForm() {
         </div>
       )}
       <button className="continue-button" disabled={submitting} type="submit">
-        {submitting ? "Envoi…" : "Recevoir le lien"} <span>→</span>
+        {submitting ? "Envoi…" : "Recevoir le lien"}
       </button>
       <Link className="back-link" href="/connexion">
-        Retour à la connexion
+        Tu t’en souviens ? <strong>Se connecter</strong>
       </Link>
     </form>
   );

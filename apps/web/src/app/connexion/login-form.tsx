@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PasswordInput } from "../password-input";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { forgetSharedGets, sharedGet } from "../shared-get";
@@ -48,17 +49,26 @@ export function LoginForm() {
     <form className="team-form" onSubmit={submit} noValidate>
       <header>
         <span className="eyebrow">CONNEXION</span>
-        <h2>Content de te revoir.</h2>
-        <p>Connecte-toi avec l’adresse e-mail de ton compte éducateur.</p>
+        <h2>Connexion</h2>
+        <p>Retrouve ton équipe, tes séances et tes matchs.</p>
       </header>
       <label>
         Adresse e-mail
-        <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
+        <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} placeholder="toi@club.fr" required type="email" value={email} />
       </label>
       <label>
         Mot de passe
-        <input autoComplete="current-password" onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
+        <PasswordInput
+          autoComplete="current-password"
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="Ton mot de passe"
+          required
+          value={password}
+        />
       </label>
+      <Link className="back-link auth-forgot" href="/mot-de-passe-oublie">
+        Mot de passe oublié ?
+      </Link>
       {error && (
         <p className="field-error" role="alert">
           {error}
@@ -72,13 +82,10 @@ export function LoginForm() {
         </div>
       )}
       <button className="continue-button" disabled={submitting} type="submit">
-        {submitting ? "Connexion…" : "Se connecter"} <span>→</span>
+        {submitting ? "Connexion…" : "Se connecter"}
       </button>
-      <Link className="back-link" href="/mot-de-passe-oublie">
-        Mot de passe oublié ?
-      </Link>
       <Link className="back-link" href="/inscription">
-        Pas encore de compte ? Créer un compte
+        Pas encore de compte ? <strong>Créer un compte</strong>
       </Link>
     </form>
   );

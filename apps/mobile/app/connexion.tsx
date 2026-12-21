@@ -1,11 +1,8 @@
-import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, Linking } from "react-native";
-import { apiBaseUrl } from "../lib/api";
+import { AuthButton, AuthError, AuthField, AuthLink, AuthScreen, AuthSwitch, AuthTitle, closeToWelcome } from "../components/auth-screen";
 import { useAuth } from "../lib/auth-context";
 import { pickSavedLogin } from "../lib/saved-login";
-import { themedStyles } from "../lib/themed-styles";
 
 export default function ConnexionScreen() {
   const { login } = useAuth();
@@ -42,73 +39,34 @@ export default function ConnexionScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
-        <Text style={styles.step}>ESPACE ÉDUCATEUR</Text>
-        <Text style={styles.title}>Content de te revoir.</Text>
-        <Text style={styles.body}>Connecte-toi avec l’adresse e-mail de ton compte éducateur.</Text>
-
-        <Text style={styles.label}>Adresse e-mail</Text>
-        <TextInput
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="username"
-          onChangeText={setEmail}
-          style={styles.input}
-          value={email}
-        />
-        <Text style={styles.label}>Mot de passe</Text>
-        <TextInput
-          autoComplete="current-password"
-          onChangeText={setPassword}
-          secureTextEntry
-          textContentType="password"
-          style={styles.input}
-          value={password}
-        />
-
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-
-        <TouchableOpacity accessibilityRole="button" disabled={submitting} onPress={() => submit()} style={styles.button}>
-          <Text style={styles.buttonText}>{submitting ? "Connexion…" : "Se connecter"}</Text>
-          <Text style={styles.buttonText}>→</Text>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openURL(`${apiBaseUrl()}/mot-de-passe-oublie`)} style={styles.linkButton}>
-          <Text style={styles.linkText}>Mot de passe oublié ?</Text>
-        </TouchableOpacity>
-        <Link asChild href="/inscription">
-          <TouchableOpacity accessibilityRole="button" style={styles.linkButton}>
-            <Text style={styles.linkText}>Pas encore de compte ? Créer un compte</Text>
-          </TouchableOpacity>
-        </Link>
-      </ScrollView>
-    </SafeAreaView>
+    <AuthScreen onClose={closeToWelcome}>
+      <AuthTitle subtitle="Retrouve ton équipe, tes séances et tes matchs.">Connexion</AuthTitle>
+      <AuthField
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        label="Adresse e-mail"
+        onChangeText={setEmail}
+        placeholder="toi@club.fr"
+        returnKeyType="next"
+        textContentType="username"
+        value={email}
+      />
+      <AuthField
+        autoComplete="current-password"
+        label="Mot de passe"
+        onChangeText={setPassword}
+        onSubmitEditing={() => submit()}
+        placeholder="Ton mot de passe"
+        returnKeyType="go"
+        secure
+        textContentType="password"
+        value={password}
+      />
+      <AuthLink align="right" label="Mot de passe oublié ?" onPress={() => router.push("/mot-de-passe-oublie")} />
+      <AuthError>{error}</AuthError>
+      <AuthButton busy={submitting} label={submitting ? "Connexion…" : "Se connecter"} onPress={() => submit()} />
+      <AuthSwitch action="Créer un compte" onPress={() => router.replace("/inscription")} question="Pas encore de compte ?" />
+    </AuthScreen>
   );
 }
-
-const styles = themedStyles(() =>
-  StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.paper },
-    page: { padding: spacing.lg, paddingTop: 64 },
-    step: { fontSize: 12, fontWeight: "800", letterSpacing: 1.2, color: colors.primary },
-    title: { fontSize: 34, lineHeight: 39, color: colors.ink, marginTop: 12, fontFamily: fonts.display, textTransform: "uppercase" },
-    body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 10, marginBottom: 30 },
-    label: { fontSize: 12, fontWeight: "800", color: colors.ink, marginBottom: 9, marginTop: 18 },
-    input: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radii.sm, padding: 14, color: colors.ink },
-    error: { color: colors.danger, fontSize: 12, marginTop: 16 },
-    button: {
-      marginTop: 32,
-      padding: 16,
-      minHeight: 44,
-      borderRadius: radii.sm,
-      backgroundColor: colors.primary,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-    },
-    buttonText: { color: colors.primaryInk, fontSize: 12, fontWeight: "800" },
-    linkButton: { marginTop: 18, alignItems: "center" },
-    linkText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
-  }),
-);

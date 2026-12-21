@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PasswordInput } from "../password-input";
 import { useState, type FormEvent } from "react";
 import { forgetSharedGets } from "../shared-get";
 
@@ -39,15 +40,15 @@ export function RegisterForm() {
     <form className="team-form" onSubmit={submit} noValidate>
       <header>
         <span className="eyebrow">CRÉER UN COMPTE</span>
-        <h2>Bienvenue sur EvolyFoot.</h2>
-        <p>Un compte éducateur pour suivre la progression de ton équipe.</p>
+        <h2>Inscription</h2>
+        <p>14 jours d’essai gratuit, sans carte bancaire.</p>
       </header>
       <label>
-        Nom
+        Prénom et nom
         <input
           autoComplete="name"
           onChange={(event) => setDisplayName(event.target.value)}
-          placeholder="Ex. Abdes Meziane"
+          placeholder="Ex. Karim Benali"
           required
           type="text"
           value={displayName}
@@ -55,11 +56,18 @@ export function RegisterForm() {
       </label>
       <label>
         Adresse e-mail
-        <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
+        <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} placeholder="toi@club.fr" required type="email" value={email} />
       </label>
       <label>
         Mot de passe
-        <input autoComplete="new-password" minLength={10} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
+        <PasswordInput
+          autoComplete="new-password"
+          minLength={10}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="Choisis un mot de passe"
+          required
+          value={password}
+        />
         <small className="field-hint">Au moins 10 caractères.</small>
       </label>
       {error && (
@@ -75,10 +83,10 @@ export function RegisterForm() {
         </div>
       )}
       <button className="continue-button" disabled={submitting} type="submit">
-        {submitting ? "Création…" : "Créer mon compte"} <span>→</span>
+        {submitting ? "Création…" : "Créer mon compte"}
       </button>
       <Link className="back-link" href="/connexion">
-        Déjà un compte ? Se connecter
+        Déjà un compte ? <strong>Se connecter</strong>
       </Link>
     </form>
   );
