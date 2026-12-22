@@ -11,6 +11,9 @@ export const PAGE_PHOTO_HEIGHT = 360;
 const PHOTO_SHIFT = 45;
 const PHOTO_TOP = 24;
 const PHOTO_MAX_WIDTH = 480;
+// Le voile dépasse la photo à gauche : sur téléphone, l'arrondi au pixel peut les décaler et laisser
+// apparaître un trait vertical de photo non voilée.
+const VEIL_OVERLAP = 4;
 
 // Photo du terrain en haut des pages, la même que sur les écrans de connexion : fondue vers le bas dans
 // le fond de l'appli et voilée côté texte, dans la couleur de fond du thème (sombre ou clair), pour
@@ -21,15 +24,15 @@ export function PagePhoto({ height = PAGE_PHOTO_HEIGHT }: { height?: number }) {
   const light = getTheme() === "light";
   const photo = light ? dayPhoto : nightPhoto;
   const veil = light ? [0.05, 0.7, 0.88] : [0.12, 0.66, 0.85];
-  const width = Math.min(useWindowDimensions().width, PHOTO_MAX_WIDTH) * 0.78;
+  const width = Math.round(Math.min(useWindowDimensions().width, PHOTO_MAX_WIDTH) * 0.78);
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.frame, { height, backgroundColor: colors.paper }]}>
       <View style={styles.full}>
-        <Image resizeMode="cover" source={photo.source} style={[styles.photo, { width, height: width * photo.ratio, top: PHOTO_TOP }]} />
-        <Svg height="100%" preserveAspectRatio="none" style={[styles.photo, { width, height: PAGE_PHOTO_HEIGHT }]}>
+        <Image resizeMode="cover" source={photo.source} style={[styles.photo, { width, height: Math.round(width * photo.ratio), top: PHOTO_TOP }]} />
+        <Svg height="100%" preserveAspectRatio="none" style={[styles.photo, { width: width + VEIL_OVERLAP, height: PAGE_PHOTO_HEIGHT }]}>
           <Defs>
             <LinearGradient id={`${id}-down`} x1="0" x2="0" y1="0" y2="1">
-              <Stop offset="0.06" stopColor={colors.paper} stopOpacity={1} />
+              <Stop offset="0.075" stopColor={colors.paper} stopOpacity={1} />
               <Stop offset="0.2" stopColor={colors.paper} stopOpacity={veil[0]} />
               <Stop offset="0.52" stopColor={colors.paper} stopOpacity={veil[0]} />
               <Stop offset="0.66" stopColor={colors.paper} stopOpacity={veil[1]} />
@@ -37,7 +40,7 @@ export function PagePhoto({ height = PAGE_PHOTO_HEIGHT }: { height?: number }) {
               <Stop offset="1" stopColor={colors.paper} stopOpacity={1} />
             </LinearGradient>
             <LinearGradient id={`${id}-side`} x1="0" x2="1" y1="0" y2="0">
-              <Stop offset="0" stopColor={colors.paper} stopOpacity={1} />
+              <Stop offset="0.03" stopColor={colors.paper} stopOpacity={1} />
               <Stop offset="0.5" stopColor={colors.paper} stopOpacity={0} />
             </LinearGradient>
           </Defs>
