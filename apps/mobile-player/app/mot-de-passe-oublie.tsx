@@ -39,7 +39,7 @@ export default function MotDePasseOublieScreen() {
   }
 
   return (
-    <AuthScreen onClose={() => (router.canGoBack() ? router.back() : router.replace("/connexion"))}>
+    <AuthScreen align="end" onClose={() => (router.canGoBack() ? router.back() : router.replace("/connexion"))}>
       <AuthTitle subtitle="Indique l’adresse e-mail de ton compte : on t’envoie un lien pour choisir un nouveau mot de passe.">Mot de passe oublié</AuthTitle>
       {sent ? (
         <AuthNotice>

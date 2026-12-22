@@ -192,7 +192,17 @@ const styles = themedStyles(() =>
     logoutText: { color: colors.ink, fontSize: 12, fontWeight: "800" },
     note: { color: colors.muted, fontSize: 14, lineHeight: 20 },
     teamRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: spacing.sm },
-    team: { color: colors.lime, fontSize: 13, fontWeight: "800", textAlign: "center" },
+    team: {
+      color: colors.lime,
+      fontSize: 13,
+      fontWeight: "800",
+      textAlign: "center",
+      paddingVertical: 4,
+      paddingHorizontal: 12,
+      borderRadius: radii.pill,
+      backgroundColor: colors.surface,
+      overflow: "hidden",
+    },
     section: { color: colors.ink, fontSize: 22, fontWeight: "900", textTransform: "uppercase", marginTop: spacing.lg, marginBottom: spacing.sm },
   }),
 );

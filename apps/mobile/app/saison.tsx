@@ -16,6 +16,8 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } fr
 import { GuidedSeason, slotLabel } from "../components/guided-season";
 import { useAuth, type SeasonData } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
 const typeLabels: Record<SeasonEventType, string> = {
   session: "Séance",
@@ -133,6 +135,7 @@ function MonthGrid({ year, month, events, now }: { year: number; month: number; 
 }
 
 export default function SaisonScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { diagnosticScores, team, loadSeason, apiRequest } = useAuth();
   const [season, setSeason] = useState<SeasonData | null>(null);
   const [now] = useState(() => new Date());
@@ -186,7 +189,8 @@ export default function SaisonScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <Text style={styles.step}>{calendar.label.toUpperCase()}</Text>
         <Text style={styles.title}>Toute ta saison, mois par mois.</Text>
 
@@ -251,7 +255,15 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 20, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 28,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 20,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 12 },
     monthCurrent: { borderColor: colors.primary },
     cardTitle: { fontSize: 15, fontWeight: "800", color: colors.ink, marginBottom: 6 },

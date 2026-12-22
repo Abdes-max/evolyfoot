@@ -15,6 +15,8 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity
 import { useAuth } from "../lib/auth-context";
 import { kindLabels } from "../lib/exercise-labels";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
 const kindFilters: readonly (TrainingBlockKind | "all")[] = ["all", "welcome", "activation", "main", "game"];
 const themeFilters: readonly (DevelopmentTheme | "all")[] = ["all", ...developmentThemes];
@@ -94,6 +96,7 @@ interface SharedExercise extends PersonalExercise {
 }
 
 export default function BibliothequeScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { apiRequest, listPersonalExercises } = useAuth();
   const [personal, setPersonal] = useState<readonly PersonalExercise[]>([]);
   const [shared, setShared] = useState<readonly SharedExercise[]>([]);
@@ -164,7 +167,8 @@ export default function BibliothequeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} keyboardShouldPersistTaps="handled">
         <Text style={styles.step}>BIBLIOTHÈQUE</Text>
         <Text style={styles.title}>Toutes tes situations d’entraînement.</Text>
         <TextInput
@@ -236,7 +240,15 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 16, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 28,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 16,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     search: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radii.sm, padding: 12, color: colors.ink },
     chips: { gap: 6, paddingVertical: 8 },
     chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: colors.line },

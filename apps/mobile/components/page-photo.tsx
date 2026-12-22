@@ -20,7 +20,7 @@ export function PagePhoto({ height = PAGE_PHOTO_HEIGHT }: { height?: number }) {
   const id = `page-photo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const light = getTheme() === "light";
   const photo = light ? dayPhoto : nightPhoto;
-  const veil = light ? [0.05, 0.05, 0.55] : [0.12, 0.15, 0.62];
+  const veil = light ? [0.05, 0.7, 0.88] : [0.12, 0.66, 0.85];
   const width = Math.min(useWindowDimensions().width, PHOTO_MAX_WIDTH) * 0.78;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.frame, { height, backgroundColor: colors.paper }]}>
@@ -31,8 +31,9 @@ export function PagePhoto({ height = PAGE_PHOTO_HEIGHT }: { height?: number }) {
             <LinearGradient id={`${id}-down`} x1="0" x2="0" y1="0" y2="1">
               <Stop offset="0.06" stopColor={colors.paper} stopOpacity={1} />
               <Stop offset="0.2" stopColor={colors.paper} stopOpacity={veil[0]} />
-              <Stop offset="0.45" stopColor={colors.paper} stopOpacity={veil[1]} />
-              <Stop offset="0.75" stopColor={colors.paper} stopOpacity={veil[2]} />
+              <Stop offset="0.52" stopColor={colors.paper} stopOpacity={veil[0]} />
+              <Stop offset="0.66" stopColor={colors.paper} stopOpacity={veil[1]} />
+              <Stop offset="0.82" stopColor={colors.paper} stopOpacity={veil[2]} />
               <Stop offset="1" stopColor={colors.paper} stopOpacity={1} />
             </LinearGradient>
             <LinearGradient id={`${id}-side`} x1="0" x2="1" y1="0" y2="0">

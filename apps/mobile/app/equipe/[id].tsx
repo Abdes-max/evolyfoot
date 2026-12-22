@@ -24,6 +24,8 @@ import { playerReportHtml, sharePdf, type ReportPlayer } from "../../lib/pdf-exp
 import { PhotoChoice } from "../../components/photo-choice";
 import { birthDateFromIso, pickPlayerPhoto } from "../../lib/player-photo";
 import { themedStyles } from "../../lib/themed-styles";
+import { PagePhoto } from "../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
 
 interface Evaluation {
   id: string;
@@ -47,6 +49,7 @@ async function errorOf(response: Response | null, fallback: string): Promise<str
 }
 
 export default function PlayerScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { apiRequest, team } = useAuth();
   const [player, setPlayer] = useState<ReportPlayer | null>(null);
@@ -213,7 +216,8 @@ export default function PlayerScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         {status === "loading" && <Text style={styles.muted}>Chargement…</Text>}
         {status === "missing" && <Text style={styles.error}>Ce joueur est introuvable.</Text>}
         {player && (
@@ -462,7 +466,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, color: colors.ink, marginTop: 4, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 26, color: colors.ink, marginTop: 4, fontFamily: fonts.display, textTransform: "uppercase" },
     header: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 16 },
     headerText: { flex: 1 },
     avatar: {

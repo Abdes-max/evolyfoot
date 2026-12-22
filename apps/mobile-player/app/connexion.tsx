@@ -39,7 +39,7 @@ export default function ConnexionScreen() {
   }
 
   return (
-    <AuthScreen>
+    <AuthScreen align="end">
       <AuthTitle subtitle="Pour les joueurs et leurs parents. Ton compte se crée avec le lien envoyé par ton éducateur.">Connexion</AuthTitle>
       <AuthField
         autoCapitalize="none"

@@ -14,6 +14,8 @@ import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, Vi
 import { useAuth } from "../lib/auth-context";
 import { openSeasonSlot, useSeasonCycle } from "../lib/season-cycle";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
 // Diagnostic de démonstration, utilisé tant que l'éducateur connecté n'a pas encore fait le
 // sien (mobile est entièrement protégé par connexion -- voir _layout.tsx -- donc jamais utilisé
@@ -21,6 +23,7 @@ import { themedStyles } from "../lib/themed-styles";
 const demoScores: DiagnosticScores = { availability: 3, scanning: 2, progression: 4, reactionAfterLoss: 1 };
 
 export default function PlanScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { diagnosticScores, team, listSessions, startNextCycle } = useAuth();
   const [sessions, setSessions] = useState<readonly SavedTrainingSession[]>([]);
   // Avec une saison guidée : le cycle de 4 semaines de la saison en cours (voir useSeasonCycle).
@@ -53,7 +56,8 @@ export default function PlanScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <Text style={styles.step}>{currentCycle ? "MA SAISON" : "ÉTAPE 3 SUR 3"}</Text>
         <Text style={styles.title}>
           {currentCycle ? `Cycle ${currentCycle.number} sur ${currentCycle.count} de ta saison.` : "Ton premier cycle est prêt."}
@@ -102,7 +106,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary },
-    title: { fontSize: 30, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 30, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 12, lineHeight: 19, color: colors.muted, marginTop: 8, marginBottom: 24 },
     card: {
       flexDirection: "row",

@@ -18,6 +18,8 @@ import { TimeField } from "../../components/date-time-field";
 import { MeetingOffsetPicker } from "../../components/meeting-offset-picker";
 import { birthDateFromIso, birthDateToIso } from "../../lib/player-photo";
 import { themedStyles } from "../../lib/themed-styles";
+import { PagePhoto } from "../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
 
 async function readError(response: Response | null): Promise<string> {
   const body = response ? await response.json().catch(() => ({})) : {};
@@ -27,6 +29,7 @@ async function readError(response: Response | null): Promise<string> {
 // Fiche d'un tournoi ou d'un plateau, comme competition-detail-view.tsx côté web : date, lieu,
 // description, bilan et joueurs concernés modifiables, convocation et réponses, puis suppression.
 export default function CompetitionDetailScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { id, kind: kindParam } = useLocalSearchParams<{ id: string; kind: string }>();
   const kind = isCompetitionKind(kindParam) ? kindParam : "tournament";
   const { endpoint, itemKey, singular } = competitionKinds[kind];
@@ -179,7 +182,7 @@ export default function CompetitionDetailScreen() {
   if (loadError) {
     return (
       <SafeAreaView style={styles.safe}>
-        <View style={styles.page}>
+        <View style={[styles.page, { paddingTop: headerHeight }]}>
           <Text style={styles.fieldError}>{loadError}</Text>
         </View>
       </SafeAreaView>
@@ -192,7 +195,8 @@ export default function CompetitionDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} keyboardShouldPersistTaps="handled">
         <Text
           style={styles.step}
         >{`${singular.toUpperCase()}${item.cancelledAt ? "" : item.finishedAt ? " TERMINÉ" : isPastCompetition(item) ? " PASSÉ" : " À VENIR"}`}</Text>
@@ -374,7 +378,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 50 },
     back: { color: colors.primary, fontSize: 12, fontWeight: "800", marginBottom: 16 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 26, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     body: { fontSize: 13, color: colors.muted, marginTop: 6 },
     form: { marginTop: 20, padding: spacing.md, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md, backgroundColor: colors.surface },
     formTitle: { fontSize: 16, fontWeight: "800", color: colors.ink },

@@ -24,7 +24,7 @@ export default function InscriptionScreen() {
   }
 
   return (
-    <AuthScreen onClose={closeToWelcome}>
+    <AuthScreen align="end" onClose={closeToWelcome}>
       <AuthTitle subtitle="14 jours d’essai gratuit, sans carte bancaire.">Inscription</AuthTitle>
       <AuthField
         autoComplete="name"

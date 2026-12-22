@@ -1,8 +1,27 @@
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-// Onglets dont la photo de fond passe derrière l'en-tête (transparent).
-export const PHOTO_HEADER_SCREENS = ["seances", "match", "equipe", "messages/index"];
+// Écrans dont la photo de fond passe derrière l'en-tête (transparent).
+export const PHOTO_HEADER_SCREENS = [
+  "seances",
+  "match",
+  "equipe",
+  "messages/index",
+  "match/[id]",
+  "equipe/[id]",
+  "seance/[id]",
+  "competition/[id]",
+  "saison/seance/[number]",
+  "observations/[id]",
+  "bibliotheque/[id]",
+  "bibliotheque",
+  "observations",
+  "saison",
+  "statistiques",
+  "plan",
+  "profil",
+  "notifications",
+];
 
 // Largeur des titres : ils passent à la ligne avant le ballon de la photo.
 export const PHOTO_TITLE_WIDTH = 240;

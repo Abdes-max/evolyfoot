@@ -5,6 +5,8 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View, SafeAreaView } fr
 import { useAuth } from "../lib/auth-context";
 import { readUnread } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
 interface NotificationItem {
   id: string;
@@ -30,6 +32,7 @@ function routeFor(item: Pick<NotificationItem, "kind" | "link">): string | null 
 
 // Alertes du coach : messages des joueurs et de leurs parents. Toucher une alerte ouvre le fil.
 export default function NotificationsScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { apiRequest, sessionToken } = useAuth();
   const [items, setItems] = useState<NotificationItem[] | null>(null);
 
@@ -61,7 +64,8 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <View style={styles.head}>
           <Text style={styles.title}>Notifications</Text>
           {unread > 0 && (
@@ -96,7 +100,7 @@ const styles = themedStyles(() =>
     page: { width: "100%", maxWidth: 640, alignSelf: "center", padding: spacing.lg, paddingBottom: 48, gap: 10 },
     head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary },
-    title: { fontSize: 28, color: colors.ink, marginTop: 6, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 28, color: colors.ink, marginTop: 6, fontFamily: fonts.display, textTransform: "uppercase" },
     link: { fontSize: 13, fontWeight: "800", color: colors.primary },
     muted: { fontSize: 12, color: colors.muted },
     item: { width: "100%", padding: 14, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, gap: 6 },

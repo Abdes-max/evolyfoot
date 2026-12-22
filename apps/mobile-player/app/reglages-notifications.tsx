@@ -13,6 +13,7 @@ import { apiFetch } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { applyForegroundPreferences } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
 
 function Row({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (value: boolean) => void }) {
   return (
@@ -72,6 +73,7 @@ export default function NotificationSettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <PagePhoto />
       <ScrollView contentContainerStyle={styles.page}>
         <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} style={styles.back}>
           <Text style={styles.backText}>‹ Retour</Text>
@@ -134,8 +136,8 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingTop: 56, paddingBottom: 48 },
     back: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginBottom: 4 },
     backText: { color: colors.primary, fontSize: 15, fontWeight: "800" },
-    title: { fontSize: 30, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
-    body: { fontSize: 14, lineHeight: 21, color: colors.muted, marginTop: 8 },
+    title: { maxWidth: 230, fontSize: 30, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
+    body: { maxWidth: 230, fontSize: 14, lineHeight: 21, color: colors.muted, marginTop: 8 },
     section: { color: colors.muted, fontSize: 12, fontWeight: "800", textTransform: "uppercase", marginTop: 24, marginBottom: 8 },
     card: { borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
     row: {

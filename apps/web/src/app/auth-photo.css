@@ -1,11 +1,13 @@
 /* Pages de connexion, d'inscription et de mot de passe (oublié, nouveau) : la même photo de terrain
    que les applis mobiles. Sur grand écran, la photo occupe la colonne de gauche ; sur téléphone,
    elle passe en fond plein écran et le formulaire se pose dessus, sur un panneau sombre translucide.
-   Toujours sombre (texte blanc sur la photo), quel que soit le thème choisi. */
-.auth-photo {
+   Toujours sombre (texte blanc sur la photo), quel que soit le thème choisi.
+   Sélecteurs renforcés (:root, .onboarding-shell) : le thème clair et page-backgrounds.css, chargés après,
+   remplaçaient la photo par leur propre fond. */
+:root .auth-photo.onboarding-shell {
   background-color: #05080d;
 }
-.auth-photo .onboarding-intro {
+:root .auth-photo.onboarding-shell .onboarding-intro {
   min-height: 100vh;
   background:
     linear-gradient(180deg, rgba(5, 8, 13, 0.55) 0%, rgba(5, 8, 13, 0.15) 32%, rgba(5, 8, 13, 0.7) 62%, rgba(5, 8, 13, 0.95) 100%),
@@ -13,30 +15,30 @@
     #05080d;
   color: #f4f6f9;
 }
-.auth-photo .onboarding-intro h1 {
+:root .auth-photo.onboarding-shell .onboarding-intro h1 {
   color: #f4f6f9;
 }
-.auth-photo .onboarding-intro h1 em {
+:root .auth-photo.onboarding-shell .onboarding-intro h1 em {
   font-style: normal;
   color: #3ec6f5;
 }
-.auth-photo .onboarding-intro p {
+:root .auth-photo.onboarding-shell .onboarding-intro p {
   color: rgba(244, 246, 249, 0.78);
 }
-.auth-photo .onboarding-brand {
+:root .auth-photo.onboarding-shell .onboarding-brand {
   color: #f4f6f9;
 }
-.auth-photo .onboarding-panel {
+:root .auth-photo.onboarding-shell .onboarding-panel {
   background: #0a0e15;
 }
-.auth-photo .team-form {
+:root .auth-photo.onboarding-shell .team-form {
   width: min(460px, 100%);
   color: #f4f6f9;
 }
-.auth-photo .team-form header .eyebrow {
+:root .auth-photo.onboarding-shell .team-form header .eyebrow {
   display: none;
 }
-.auth-photo .team-form h2 {
+:root .auth-photo.onboarding-shell .team-form h2 {
   margin: 0;
   color: #f4f6f9;
   font-family: var(--font-display), "Arial Narrow", sans-serif;
@@ -45,19 +47,19 @@
   line-height: 1.05;
   text-transform: uppercase;
 }
-.auth-photo .team-form header p {
+:root .auth-photo.onboarding-shell .team-form header p {
   margin-top: 8px;
   color: rgba(244, 246, 249, 0.72);
   font-size: 14px;
   line-height: 1.5;
 }
-.auth-photo .team-form label {
+:root .auth-photo.onboarding-shell .team-form label {
   color: rgba(244, 246, 249, 0.75);
   font-size: 12px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
-.auth-photo .team-form input {
+:root .auth-photo.onboarding-shell .team-form input {
   min-height: 54px;
   padding: 0 18px;
   border: 1px solid rgba(244, 246, 249, 0.2);
@@ -68,28 +70,28 @@
   letter-spacing: normal;
   text-transform: none;
 }
-.auth-photo .team-form input::placeholder {
+:root .auth-photo.onboarding-shell .team-form input::placeholder {
   color: rgba(244, 246, 249, 0.4);
 }
-.auth-photo .team-form input:focus-visible {
+:root .auth-photo.onboarding-shell .team-form input:focus-visible {
   outline: 2px solid #3ec6f5;
   outline-offset: 2px;
   border-color: transparent;
 }
-.auth-photo .field-hint {
+:root .auth-photo.onboarding-shell .field-hint {
   color: rgba(244, 246, 249, 0.6);
   letter-spacing: normal;
   text-transform: none;
   font-weight: 500;
 }
-.auth-photo .continue-button {
+:root .auth-photo.onboarding-shell .continue-button {
   min-height: 56px;
   justify-content: center;
   gap: 10px;
   border-radius: 999px;
   font-size: 16px;
 }
-.auth-photo .back-link {
+:root .auth-photo.onboarding-shell .back-link {
   align-self: center;
   width: auto;
   margin-top: 0;
@@ -102,14 +104,14 @@
   color: rgba(244, 246, 249, 0.68);
   font-size: 14px;
 }
-.auth-photo .back-link:hover {
+:root .auth-photo.onboarding-shell .back-link:hover {
   color: #f4f6f9;
 }
-.auth-photo .back-link strong {
+:root .auth-photo.onboarding-shell .back-link strong {
   margin-left: 4px;
   color: #3ec6f5;
 }
-.auth-photo .auth-forgot {
+:root .auth-photo.onboarding-shell .auth-forgot {
   align-self: flex-end;
   margin-top: -12px;
   color: #3ec6f5;
@@ -144,22 +146,22 @@
 }
 
 @media (max-width: 800px) {
-  .auth-photo {
+  :root .auth-photo.onboarding-shell {
     background:
       linear-gradient(180deg, rgba(5, 8, 13, 0.5) 0%, rgba(5, 8, 13, 0.25) 22%, rgba(5, 8, 13, 0.82) 48%, rgba(5, 8, 13, 0.97) 100%),
       image-set(url("/images/auth-background.webp") type("image/webp"), url("/images/auth-background.jpg") type("image/jpeg")) center top / cover no-repeat,
       #05080d;
   }
-  .auth-photo .onboarding-intro {
+  :root .auth-photo.onboarding-shell .onboarding-intro {
     min-height: 0;
     padding: 22px 22px 0;
     background: transparent;
   }
   /* Sur téléphone, la photo parle d'elle-même : seul le logo reste en haut. */
-  .auth-photo .onboarding-intro > :not(.onboarding-brand) {
+  :root .auth-photo.onboarding-shell .onboarding-intro > :not(.onboarding-brand) {
     display: none;
   }
-  .auth-photo .onboarding-panel {
+  :root .auth-photo.onboarding-shell .onboarding-panel {
     min-height: calc(100vh - 70px);
     padding: 32vh 22px 32px;
     align-items: end;

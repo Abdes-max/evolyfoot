@@ -5,7 +5,7 @@ import { AuthButton, AuthScreen, authStyles } from "../components/auth-screen";
 // Premier écran sans compte connecté : deux chemins, créer un compte ou se connecter.
 export default function BienvenueScreen() {
   return (
-    <AuthScreen align="end">
+    <AuthScreen align="end" form={false}>
       <View>
         <Text accessibilityRole="header" style={authStyles.welcomeTitle}>
           Prépare tes séances.{"\n"}

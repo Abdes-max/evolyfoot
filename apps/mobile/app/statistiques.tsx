@@ -6,6 +6,8 @@ import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, Vi
 import { useAuth } from "../lib/auth-context";
 import { sharePdf, statsHtml } from "../lib/pdf-export";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
 function ActivityBars({ stats }: { stats: TeamStats }) {
   const data = [
@@ -53,6 +55,7 @@ function Attendance({ title, attendance }: { title: string; attendance: Attendan
 }
 
 export default function StatistiquesScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { getTeamStats, team } = useAuth();
   const [exporting, setExporting] = useState(false);
 
@@ -82,7 +85,8 @@ export default function StatistiquesScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <Text style={styles.step}>STATISTIQUES</Text>
         <Text style={styles.title}>Les chiffres de ta saison.</Text>
         {stats === undefined && <Text style={styles.muted}>Chargement…</Text>}
@@ -127,7 +131,15 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 20, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 28,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 20,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 12 },
     cardTitle: { fontSize: 15, fontWeight: "800", color: colors.ink, marginBottom: 10 },
     muted: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 6 },

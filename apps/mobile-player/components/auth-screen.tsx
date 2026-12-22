@@ -26,7 +26,19 @@ const background = require("../assets/auth-background.jpg");
 const logo = require("../assets/auth-logo.png");
 
 // `align` : formulaire calé en bas de l'écran (accueil) ou centré (connexion, inscription…).
-export function AuthScreen({ children, onClose, align = "center" }: { children: ReactNode; onClose?: () => void; align?: "center" | "end" }) {
+export function AuthScreen({
+  children,
+  onClose,
+  align = "center",
+  form = true,
+}: {
+  children: ReactNode;
+  onClose?: () => void;
+  align?: "center" | "end";
+  form?: boolean;
+}) {
+  // Un formulaire couvre le bas de la photo : elle s'assombrit plus tôt que sur l'accueil.
+  const middle = form ? 0.45 : 0.2;
   return (
     <ImageBackground imageStyle={styles.photo} resizeMode="cover" source={background} style={styles.fill}>
       <StatusBar style="light" />
@@ -34,7 +46,7 @@ export function AuthScreen({ children, onClose, align = "center" }: { children: 
         <Defs>
           <LinearGradient id="auth-shade" x1="0" x2="0" y1="0" y2="1">
             <Stop offset="0" stopColor="#05080d" stopOpacity="0.55" />
-            <Stop offset="0.35" stopColor="#05080d" stopOpacity="0.2" />
+            <Stop offset="0.35" stopColor="#05080d" stopOpacity={middle} />
             <Stop offset="0.62" stopColor="#05080d" stopOpacity="0.78" />
             <Stop offset="1" stopColor="#05080d" stopOpacity="0.96" />
           </LinearGradient>

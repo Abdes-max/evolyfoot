@@ -1,0 +1,45 @@
+name: Update Google Play listing images
+
+# Remplace les captures d'écran et l'image de présentation des fiches Google Play par celles du dépôt
+# (apps/<appli>/store-assets/google-play, générées par scripts/store-screenshots). Aucune version publiée ni
+# aucun texte n'est modifié. Côté App Store, c'est submit-ios-app-store.yml qui envoie les captures.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Fiche à mettre à jour
+        required: true
+        default: both
+        type: choice
+        options: [both, coach, player]
+      dry_run:
+        description: Vérifier les images auprès de Google sans rien publier.
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Fiche ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(inputs.app == 'both' && '["coach","player"]' || format('["{0}"]', inputs.app)) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Envoyer les images
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: ${{ matrix.app == 'player' && 'com.evolyfoot.player' || 'com.evolyfoot.coach' }}
+          ASSETS_DIR: ${{ matrix.app == 'player' && 'apps/mobile-player' || 'apps/mobile' }}/store-assets/google-play
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/play-store/update-play-listing.mjs

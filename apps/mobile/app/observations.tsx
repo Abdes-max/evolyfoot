@@ -6,8 +6,11 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } fr
 import { useAuth, type ObservationListItem } from "../lib/auth-context";
 import { eventTypeLabel, levelColor, levelLabel } from "../lib/observation-labels";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
 export default function ObservationsScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { listObservations } = useAuth();
   const [observations, setObservations] = useState<readonly ObservationListItem[] | null>(null);
   const refreshControl = usePullToRefresh(async () => setObservations(await listObservations()));
@@ -28,7 +31,8 @@ export default function ObservationsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} refreshControl={refreshControl}>
         <Text style={styles.step}>OBSERVATIONS</Text>
         <Text style={styles.title}>L’historique de tes observations.</Text>
         {observations === null && <Text style={styles.muted}>Chargement…</Text>}
@@ -62,7 +66,15 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 20, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 28,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 20,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 10 },
     badges: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     type: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 0.8 },

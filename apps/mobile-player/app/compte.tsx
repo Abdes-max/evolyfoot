@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
 
 export default function AccountScreen() {
   const { deleteAccount } = useAuth();
@@ -23,6 +24,7 @@ export default function AccountScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <PagePhoto />
       <ScrollView contentContainerStyle={styles.page}>
         <Text style={styles.title}>Supprimer mon compte</Text>
         <Text style={styles.body}>Cette action est définitive : ton compte sera supprimé. Le suivi du joueur reste chez l’éducateur.</Text>
@@ -49,8 +51,8 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingTop: 64 },
-    title: { fontSize: 30, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
-    body: { fontSize: 14, lineHeight: 21, color: colors.muted, marginTop: 10, marginBottom: 18 },
+    title: { maxWidth: 230, fontSize: 30, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
+    body: { maxWidth: 230, fontSize: 14, lineHeight: 21, color: colors.muted, marginTop: 10, marginBottom: 18 },
     label: { fontSize: 12, fontWeight: "800", color: colors.ink, marginBottom: 8 },
     input: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radii.sm, padding: 14, color: colors.ink },
     error: { color: colors.danger, fontSize: 13, marginTop: 12 },

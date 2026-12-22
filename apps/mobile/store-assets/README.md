@@ -8,13 +8,13 @@
 | `app-store/screenshots-6.5in/`     | 1242 × 2688 | iPhone 6,5" (facultatif)                       |
 | `app-store/screenshots-ipad-13in/` | 2064 × 2752 | iPad 13" (obligatoire, `supportsTablet: true`) |
 
-Cinq écrans : accueil, saison guidée, séance type avec schémas, bibliothèque, diagnostic.
+Cinq écrans : accueil, saison guidée, séance type avec schémas, bibliothèque, matchs.
 
 ## Régénérer
 
 Générés par `scripts/store-screenshots/build.mjs` : l'appli tourne dans le navigateur (Expo web),
 connectée à l'API locale sur un compte de démonstration créé à chaque lancement (équipe fictive
-« AS Les Lilas U11 »), puis chaque capture est habillée (fond de la marque, titre, cadre). Pas de
+« Les Aiglons U11 »), puis chaque capture est habillée (fond de la marque, titre, cadre). Pas de
 barre d'état simulée (guideline 2.3.10).
 
 1. API locale : `next dev -p 3100` dans `apps/web`, avec sa base PostgreSQL.

@@ -128,10 +128,7 @@ export default function MatchListScreen() {
       <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} refreshControl={refreshControl}>
         <Text style={styles.step}>MATCHS</Text>
         <Text style={styles.title}>Prépare et suis tes matchs.</Text>
-        <Text style={styles.body}>
-          Compose ton équipe, désigne un capitaine, puis observe le match une fois joué pour ajuster tes prochaines séances si nécessaire. Garde aussi une trace
-          de tes tournois et plateaux.
-        </Text>
+        <Text style={styles.body}>Compose ton équipe, puis observe le match pour ajuster tes séances.</Text>
 
         <View accessibilityRole="tablist" style={styles.sections}>
           {(
@@ -332,7 +329,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 28, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
-    body: { fontSize: 13, lineHeight: 20, color: colors.ink, marginTop: 8 },
+    body: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 13, lineHeight: 20, color: colors.ink, marginTop: 8 },
     newButton: { minHeight: 44, marginTop: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, borderRadius: radii.sm },
     newButtonText: { color: colors.primaryInk, fontSize: 12, fontWeight: "800" },
     createForm: { marginTop: 20, padding: spacing.md, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md, backgroundColor: colors.surface },

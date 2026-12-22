@@ -34,6 +34,8 @@ import { withTimes } from "../../lib/competitions";
 import { useAuth, type MobileMatch } from "../../lib/auth-context";
 import { selectionSummary } from "../../lib/selection-summary";
 import { themedStyles } from "../../lib/themed-styles";
+import { PagePhoto } from "../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
 
 const venueLabel: Record<MatchVenue, string> = { home: "Domicile", away: "Extérieur" };
 
@@ -52,6 +54,7 @@ function toMatchPlan(match: MobileMatch): MatchPlan {
 }
 
 export default function MatchDetailScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { roster, getMatch, updateMatchLineup, changeMatchFormation, markMatchPlayed, apiRequest } = useAuth();
   const [match, setMatch] = useState<MobileMatch | null>(null);
@@ -252,7 +255,7 @@ export default function MatchDetailScreen() {
   if (loadError) {
     return (
       <SafeAreaView style={styles.safe}>
-        <View style={styles.page}>
+        <View style={[styles.page, { paddingTop: headerHeight }]}>
           <Text style={styles.fieldError}>{loadError}</Text>
         </View>
       </SafeAreaView>
@@ -287,7 +290,8 @@ export default function MatchDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} ref={scrollRef}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} ref={scrollRef}>
         <Text style={styles.step}>{cancelled ? "MATCH" : match.status === "played" ? "MATCH JOUÉ" : "PRÉPARATION DU MATCH"}</Text>
         <View style={styles.titleRow}>
           <Text style={styles.title}>{match.opponent}</Text>
@@ -297,7 +301,7 @@ export default function MatchDetailScreen() {
             </View>
           ) : null}
         </View>
-        <Text style={styles.body}>
+        <Text style={[styles.body, styles.headLine]}>
           {withTimes(match.dateLabel, match.kickoffTime, match.endTime)} · {venueLabel[match.venue]} · Foot à {match.gameFormat}
         </Text>
 
@@ -640,9 +644,10 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
     titleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
-    title: { fontSize: 26, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 26, color: colors.ink, fontFamily: fonts.display, textTransform: "uppercase" },
     feedBadge: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.primary },
     feedBadgeText: { fontSize: 12, fontWeight: "800", color: colors.primary, textTransform: "uppercase" },
+    headLine: { maxWidth: PHOTO_TITLE_WIDTH, color: colors.ink },
     body: { fontSize: 12.5, color: colors.muted, marginTop: 6 },
     locationLabel: { fontSize: 12, fontWeight: "800", color: colors.muted },
     concerned: { marginTop: spacing.md, gap: spacing.sm },

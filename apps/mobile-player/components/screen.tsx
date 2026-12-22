@@ -147,7 +147,7 @@ const styles = themedStyles(() =>
       textTransform: "uppercase",
       fontFamily: fonts.display,
     },
-    horizon: { height: 2, marginTop: spacing.sm, marginBottom: spacing.lg, backgroundColor: colors.primary, opacity: 0.8 },
+    horizon: { height: 2, marginTop: spacing.sm, marginBottom: 48, backgroundColor: colors.primary, opacity: 0.8 },
     tabBar: { flexDirection: "row", borderTopWidth: 1, borderTopColor: colors.primaryDark, backgroundColor: colors.surface, paddingBottom: spacing.md },
     tab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 6 },
     tabLabel: { color: colors.muted, fontSize: 12, fontWeight: "800" },

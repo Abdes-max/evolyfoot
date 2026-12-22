@@ -11,6 +11,8 @@ import { onBillingChanged } from "../lib/billing";
 import { pickPlayerPhoto } from "../lib/player-photo";
 import { inAppPurchaseAvailable } from "../lib/purchases";
 import { themedStyles } from "../lib/themed-styles";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
 interface Profile {
   email: string;
@@ -621,6 +623,7 @@ function SeasonTab() {
 }
 
 export default function ProfilScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { educator, apiRequest, logout } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -706,7 +709,8 @@ export default function ProfilScreen() {
   const isCoach = educator?.role !== "assistant";
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.step}>MON COMPTE</Text>
@@ -885,7 +889,15 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 20, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 28,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 20,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 12 },
     sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
     cardTitle: { fontSize: 14, fontWeight: "800", color: colors.ink, textTransform: "uppercase", letterSpacing: 0.5, flexShrink: 1 },

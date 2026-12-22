@@ -17,6 +17,8 @@ import { TacticalPlayer } from "../../components/tactical-player";
 import { useAuth } from "../../lib/auth-context";
 import { kindLabels } from "../../lib/exercise-labels";
 import { themedStyles } from "../../lib/themed-styles";
+import { PagePhoto } from "../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
 
 interface Detail {
   session: TrainingSession;
@@ -40,6 +42,7 @@ function meetingLabel(iso: string): string {
 // Détail d'une séance préparée : statut, rendez-vous et situations avec leur animation, comme pendant la préparation.
 // Le mode chronomètre se lance d'ici, plutôt que d'ouvrir directement le terrain.
 export default function SeanceDetailScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { apiRequest, listPersonalExercises } = useAuth();
   const [detail, setDetail] = useState<Detail | null | undefined>(undefined);
@@ -94,7 +97,7 @@ export default function SeanceDetailScreen() {
   if (!detail) {
     return (
       <SafeAreaView style={styles.safe}>
-        <View style={styles.page}>
+        <View style={[styles.page, { paddingTop: headerHeight }]}>
           <Text style={styles.muted}>Cette séance est introuvable.</Text>
         </View>
       </SafeAreaView>
@@ -108,7 +111,8 @@ export default function SeanceDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <View style={styles.statusRow}>
           <Text style={styles.step}>SÉANCE</Text>
           {detail.cancelledAt ? null : <Text style={[styles.status, done ? styles.statusDone : styles.statusPrepared]}>{statusLabel.toUpperCase()}</Text>}
@@ -193,7 +197,7 @@ const styles = themedStyles(() =>
     },
     statusPrepared: { color: colors.primary, borderColor: colors.primary },
     statusDone: { color: colors.lime, borderColor: colors.lime },
-    title: { fontSize: 24, color: colors.ink, marginTop: 6, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 24, color: colors.ink, marginTop: 6, fontFamily: fonts.display, textTransform: "uppercase" },
     muted: { fontSize: 12, lineHeight: 17, color: colors.muted },
     primary: {
       minHeight: 52,

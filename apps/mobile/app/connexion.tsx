@@ -39,7 +39,7 @@ export default function ConnexionScreen() {
   }
 
   return (
-    <AuthScreen onClose={closeToWelcome}>
+    <AuthScreen align="end" onClose={closeToWelcome}>
       <AuthTitle subtitle="Retrouve ton équipe, tes séances et tes matchs.">Connexion</AuthTitle>
       <AuthField
         autoCapitalize="none"

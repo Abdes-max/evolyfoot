@@ -6,6 +6,8 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } fr
 import { useAuth, type ObservationDetail } from "../../lib/auth-context";
 import { eventTypeLabel, levelColor, levelLabel } from "../../lib/observation-labels";
 import { themedStyles } from "../../lib/themed-styles";
+import { PagePhoto } from "../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
 
 function criterionLabel(criterion: string): string {
   return diagnosticCriteria.find((candidate) => candidate.id === criterion)?.label ?? criterion;
@@ -21,6 +23,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function ObservationDetailScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getObservation } = useAuth();
   const [observation, setObservation] = useState<ObservationDetail | null>(null);
@@ -45,7 +48,8 @@ export default function ObservationDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!observation && !error && <Text style={styles.muted}>Chargement…</Text>}
         {observation && (
@@ -116,7 +120,7 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 26, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
     muted: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 4 },
     error: { fontSize: 12, fontWeight: "700", color: colors.danger },
     link: { fontSize: 12, fontWeight: "800", color: colors.primary, marginTop: 10 },

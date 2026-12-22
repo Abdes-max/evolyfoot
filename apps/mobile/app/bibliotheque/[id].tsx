@@ -8,6 +8,8 @@ import { useAuth } from "../../lib/auth-context";
 import { activityCategoryLabels } from "@evolyfoot/domain";
 import { kindLabels } from "../../lib/exercise-labels";
 import { themedStyles } from "../../lib/themed-styles";
+import { PagePhoto } from "../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
 
 function Block({ title, text, items }: { title: string; text?: string; items?: readonly string[] }) {
   if (!text && !items?.length) {
@@ -27,6 +29,7 @@ function Block({ title, text, items }: { title: string; text?: string; items?: r
 }
 
 export default function ExerciseScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { listPersonalExercises } = useAuth();
   const activity: TrainingActivity | undefined = findTrainingActivity(id);
@@ -52,7 +55,8 @@ export default function ExerciseScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         {personal === undefined && <Text style={styles.muted}>Chargement…</Text>}
         {personal === null && !activity && <Text style={styles.error}>Cette situation est introuvable.</Text>}
         {exercise && (
@@ -101,7 +105,15 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, color: colors.ink, marginTop: 10, marginBottom: 12, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 26,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 12,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     muted: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 4, marginBottom: 8 },
     error: { fontSize: 12, fontWeight: "700", color: colors.danger },
     facts: { flexDirection: "row", gap: 8, marginBottom: 12 },

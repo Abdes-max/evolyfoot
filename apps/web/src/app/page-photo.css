@@ -1,0 +1,126 @@
+/* Photo du terrain en haut des pages de l'appli web, la même que dans les applis mobiles : de nuit en
+   thème sombre, de jour en thème clair. Elle se fond de chaque côté dans le bandeau et reste derrière
+   le texte et les boutons. Chargé en dernier. */
+:root {
+  --page-photo: url("/images/page-photo-night.webp");
+}
+:root[data-theme="light"] {
+  --page-photo: url("/images/page-photo-day.webp");
+}
+
+.page-header::before,
+.shell > .content::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--page-photo) no-repeat;
+}
+
+/* Bandeau des pages : le ballon se place entre le titre et les boutons. */
+.page-header::before {
+  top: 0;
+  bottom: 0;
+  right: max(110px, calc((100% - 1280px) / 2 + 60px));
+  width: 380px;
+  background-size: 380px auto;
+  background-position: 0 -72px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%, #000 80%, transparent);
+}
+.page-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.page-header p {
+  max-width: min(620px, calc(100% - 320px));
+  color: var(--ink);
+}
+
+/* Vue d'ensemble : pas de bandeau, la photo passe derrière le haut du contenu. */
+.shell > .content {
+  position: relative;
+  isolation: isolate;
+}
+.shell > .content::before {
+  z-index: -1;
+  top: 0;
+  right: 60px;
+  width: 440px;
+  height: 260px;
+  background-size: 440px auto;
+  background-position: 0 -70px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 80%, transparent), linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%, #000 80%, transparent), linear-gradient(#000 45%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Espace joueur : la photo habille la carte du nom. */
+.player-space-hero {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, var(--surface) 45%, transparent 75%),
+    var(--page-photo) right 40% / 420px auto no-repeat,
+    var(--surface);
+}
+.player-space-hero h1,
+.player-space-hero .player-space-team {
+  color: var(--ink);
+}
+
+/* La carte joueur garde son fond sombre en thème clair : ses couleurs aussi, sinon notes et poste sont illisibles. */
+:root[data-theme="light"] .player-card-border,
+:root[data-theme="light"] .player-card {
+  --accent: #3ec6f5;
+  --accent-dark: #86e8ff;
+  --volt: #c6ff3d;
+}
+
+/* Téléphone : ballon à droite du titre, qui passe à la ligne avant de le toucher. */
+@media (max-width: 760px) {
+  .page-header::before {
+    right: -40px;
+    width: 280px;
+    background-size: 280px auto;
+    background-position: 0 -30px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%);
+    mask-image: linear-gradient(90deg, transparent, #000 50%);
+  }
+  .page-header > div:first-of-type {
+    max-width: calc(100% - 90px);
+  }
+  .page-header h1 {
+    white-space: normal;
+  }
+  .page-header p {
+    max-width: none;
+  }
+  .player-space-hero {
+    min-height: 120px;
+    background:
+      linear-gradient(90deg, var(--surface) 40%, transparent 85%),
+      var(--page-photo) right 40% / 280px auto no-repeat,
+      var(--surface);
+  }
+  .shell > .content::before {
+    right: -40px;
+    width: 280px;
+    height: 230px;
+    background-size: 280px auto;
+    background-position: 0 -20px;
+  }
+}
+
+@media print {
+  .page-header::before,
+  .shell > .content::before {
+    display: none;
+  }
+  .page-header p {
+    max-width: none;
+    color: #10202c;
+  }
+}

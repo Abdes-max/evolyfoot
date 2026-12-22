@@ -63,16 +63,27 @@ for (const app of APPS) {
   }
 
   const icon = await sharp(join(root, "assets", "icon.png"))
-    .resize(260, 260)
+    .resize(150, 150)
     .png()
     .toBuffer();
   const text = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500">
-  <text x="380" y="235" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800" fill="#ffffff">${app.name}</text>
-  <text x="382" y="295" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="600" fill="#9fdcf0">${app.tagline}</text>
+  <text x="60" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="800" fill="#ffffff">${app.name}</text>
+  <text x="62" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="600" fill="#9fdcf0">${app.tagline}</text>
 </svg>`);
+  // Photo du terrain de l'appli à droite, fondue dans le fond vers le texte.
+  const fade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="500"><defs><linearGradient id="f">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#fff"/></linearGradient></defs><rect width="560" height="500" fill="url(#f)"/></svg>`);
+  const photo = await sharp(join(root, "assets", "auth-background.jpg"))
+    .resize({ width: 560 })
+    .extract({ left: 0, top: 60, width: 560, height: 500 })
+    .ensureAlpha()
+    .composite([{ input: fade, blend: "dest-in" }])
+    .png()
+    .toBuffer();
   await sharp(background(1024, 500))
     .composite([
-      { input: icon, left: 80, top: 120 },
+      { input: photo, left: 464, top: 0 },
+      { input: icon, left: 60, top: 60 },
       { input: text, left: 0, top: 0 },
     ])
     .png()
