@@ -5,6 +5,8 @@ import { useCallback, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { PlayerAvatar } from "../../components/player-avatar";
 import { useAuth } from "../../lib/auth-context";
+import { PagePhoto } from "../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
 import { themedStyles } from "../../lib/themed-styles";
 
 interface MessageNotification {
@@ -22,6 +24,7 @@ function threadPlayerId(link: string): string | null {
 // Onglet Messages : un fil par joueur de l'effectif, ceux qui ont un message non lu en tête
 // (repérés par les notifications « message », dont le lien désigne le fil du joueur).
 export default function MessagesListScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { roster, apiRequest } = useAuth();
   const [unread, setUnread] = useState<ReadonlySet<string>>(new Set());
 
@@ -46,7 +49,8 @@ export default function MessagesListScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <Text style={styles.step}>MESSAGES</Text>
         <Text style={styles.title}>Tes échanges avec les joueurs et les familles.</Text>
         {players.length === 0 ? (
@@ -89,7 +93,7 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 48, gap: 10 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 24, color: colors.ink, marginBottom: spacing.sm, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 24, color: colors.ink, marginBottom: spacing.sm, fontFamily: fonts.display, textTransform: "uppercase" },
     muted: { fontSize: 12, lineHeight: 18, color: colors.muted },
     row: {
       flexDirection: "row",

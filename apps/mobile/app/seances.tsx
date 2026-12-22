@@ -19,11 +19,14 @@ import { WeekSessions } from "../components/week-sessions";
 import { useAuth } from "../lib/auth-context";
 import { useSeasonCycle } from "../lib/season-cycle";
 import { SeasonCycleList } from "../components/season-cycle-list";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 import { themedStyles } from "../lib/themed-styles";
 
 const demoScores: DiagnosticScores = { availability: 3, scanning: 2, progression: 4, reactionAfterLoss: 1 };
 
 export default function SeancesScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { team, diagnosticScores, listSessions } = useAuth();
   const [sessions, setSessions] = useState<readonly SavedTrainingSession[]>([]);
   // Vue par semaine (séances datées, convocations) ou par cycle (créneaux à préparer).
@@ -53,7 +56,8 @@ export default function SeancesScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} refreshControl={refreshControl}>
         <Text style={styles.step}>MES SÉANCES</Text>
         <Text style={styles.title}>Le cycle, séance par séance.</Text>
         <ConvocationSettings />
@@ -155,7 +159,15 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 48 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, color: colors.ink, marginTop: 10, marginBottom: 20, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 28,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 20,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     tabs: {
       flexDirection: "row",
       gap: 6,
