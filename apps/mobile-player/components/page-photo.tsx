@@ -3,8 +3,9 @@ import { useId } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-const photo = require("../assets/auth-background.jpg");
-const PHOTO_RATIO = 1920 / 1088;
+// De nuit pour le thème sombre, la même scène de jour pour le thème clair (hauteur / largeur).
+const nightPhoto = { source: require("../assets/auth-background.jpg"), ratio: 1920 / 1088 };
+const dayPhoto = { source: require("../assets/page-photo-day.jpg"), ratio: 1240 / 1088 };
 export const PAGE_PHOTO_HEIGHT = 360;
 // Photo décalée vers la droite : le ballon se place à côté du titre, jamais derrière.
 const PHOTO_SHIFT = 45;
@@ -18,12 +19,13 @@ export function PagePhoto({ height = PAGE_PHOTO_HEIGHT }: { height?: number }) {
   // Identifiant propre à chaque écran : ceux restés en mémoire sous l'écran courant ont aussi leur dégradé.
   const id = `page-photo-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const light = getTheme() === "light";
-  const veil = light ? [0.66, 0.66, 0.86] : [0.12, 0.15, 0.62];
+  const photo = light ? dayPhoto : nightPhoto;
+  const veil = light ? [0.05, 0.05, 0.55] : [0.12, 0.15, 0.62];
   const width = Math.min(useWindowDimensions().width, PHOTO_MAX_WIDTH) * 0.78;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.frame, { height, backgroundColor: colors.paper }]}>
       <View style={styles.full}>
-        <Image resizeMode="cover" source={photo} style={[styles.photo, { width, height: width * PHOTO_RATIO, top: PHOTO_TOP }]} />
+        <Image resizeMode="cover" source={photo.source} style={[styles.photo, { width, height: width * photo.ratio, top: PHOTO_TOP }]} />
         <Svg height="100%" preserveAspectRatio="none" style={[styles.photo, { width, height: PAGE_PHOTO_HEIGHT }]}>
           <Defs>
             <LinearGradient id={`${id}-down`} x1="0" x2="0" y1="0" y2="1">
