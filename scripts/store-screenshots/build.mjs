@@ -36,7 +36,7 @@ const DEVICES = {
     canvas: { width: 414, height: 896, deviceScaleFactor: 3 }, // 1242×2688 (6,5")
     outDir: join(STORE, "screenshots-6.5in"),
     frameWidth: 318,
-    radius: 44,
+    radius: 36,
   },
   iphone63: {
     phone: true,
@@ -44,7 +44,7 @@ const DEVICES = {
     canvas: { width: 402, height: 874, deviceScaleFactor: 3 }, // 1206×2622 (6,3")
     outDir: join(STORE, "screenshots-6.3in"),
     frameWidth: 308,
-    radius: 44,
+    radius: 36,
   },
   ipad: {
     phone: false,
@@ -149,7 +149,7 @@ function composeHtml(screen, device, imageDataUrl) {
   }
   .brand { font-size: ${device.phone ? 13 : 18}px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #2fd4ff; }
   h1 { margin-top: 12px; max-width: 90%; text-align: center; font: 800 ${device.phone ? 42 : 68}px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
-  p { margin-top: 12px; text-align: center; font-size: ${device.phone ? 17 : 26}px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
+  p { margin-top: 12px; padding: 0 ${device.phone ? 24 : 40}px; text-align: center; text-wrap: balance; font-size: ${device.phone ? 17 : 26}px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
   .frame {
     margin-top: ${device.phone ? 36 : 56}px;
     width: ${device.frameWidth}px;
@@ -158,13 +158,34 @@ function composeHtml(screen, device, imageDataUrl) {
     background: #05080d;
     box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(47, 212, 255, 0.18);
   }
-  .frame img { display: block; width: 100%; border-radius: ${device.radius}px; }
+  .screen { overflow: hidden; border-radius: ${device.radius}px; }
+  .screen img { display: block; width: 100%; }
 </style></head><body>
   <div class="brand">${BRAND}</div>
   <h1>${screen.title}</h1>
   <p>${screen.subtitle}</p>
-  <div class="frame"><img src="${imageDataUrl}" alt=""></div>
+  <div class="frame"><div class="screen"><img src="${imageDataUrl}" alt=""></div></div>
 </body></html>`;
+}
+
+// Marge sous la barre d'onglets, comme sur un vrai téléphone : les coins arrondis ne rognent pas les libellés.
+const PHONE_SAFE_AREA = 18;
+
+/** Dans la page : prolonge le bas de l'écran de sa propre couleur, puis réduit le téléphone pour qu'il tienne entier. */
+async function fitPhone(safeArea) {
+  const frame = document.querySelector(".frame");
+  const screen = document.querySelector(".screen");
+  const image = screen.querySelector("img");
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext("2d");
+  context.drawImage(image, image.naturalWidth / 2, image.naturalHeight - 2, 1, 1, 0, 0, 1, 1);
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  screen.style.background = `rgb(${r}, ${g}, ${b})`;
+  screen.style.paddingBottom = `${safeArea}px`;
+  const excess = frame.getBoundingClientRect().bottom - (window.innerHeight - 14);
+  if (excess > 0) frame.style.width = `${frame.offsetWidth - (excess * image.naturalWidth) / image.naturalHeight}px`;
 }
 
 async function compose(browser, device, rawFiles) {
@@ -179,6 +200,7 @@ async function compose(browser, device, rawFiles) {
     const html = join(RAW, `compose-${KIND}-${device.canvas.width}.html`);
     writeFileSync(html, composeHtml(screen, device, `data:image/png;base64,${data}`));
     await page.goto(`file://${html.replace(/\\/g, "/")}`, { waitUntil: "load" });
+    if (device.phone) await page.evaluate(fitPhone, PHONE_SAFE_AREA);
     const out = join(device.outDir, `${screen.name}.png`);
     await page.screenshot({ path: out });
     console.log(`composé ${out}`);
@@ -186,20 +208,25 @@ async function compose(browser, device, rawFiles) {
   await context.close();
 }
 
+// COMPOSE_ONLY=1 : refait les visuels à partir des dernières captures, sans l'appli ni l'API.
+const composeOnly = process.env.COMPOSE_ONLY === "1";
+
 mkdirSync(RAW, { recursive: true });
 // DEMO_COACH_TOKEN et DEMO_PLAYER_TOKEN : comptes de démonstration déjà préparés sur l'API locale (historique plus fourni).
 const { DEMO_COACH_TOKEN, DEMO_PLAYER_TOKEN } = process.env;
-const coach = DEMO_COACH_TOKEN ? { token: DEMO_COACH_TOKEN } : await createDemoCoach(API);
+const coach = composeOnly ? null : DEMO_COACH_TOKEN ? { token: DEMO_COACH_TOKEN } : await createDemoCoach(API);
 // Le compte joueur ajoute aussi les matchs de l'équipe : créé dans les deux cas, pour que l'écran Matchs du coach soit rempli.
-const player = DEMO_PLAYER_TOKEN ? { token: DEMO_PLAYER_TOKEN } : await createDemoPlayer(API, coach.token);
-const { token } = KIND === "player" ? player : coach;
+const player = composeOnly ? null : DEMO_PLAYER_TOKEN ? { token: DEMO_PLAYER_TOKEN } : await createDemoPlayer(API, coach.token);
+const token = (KIND === "player" ? player : coach)?.token;
 // CHROMIUM_PATH : navigateur déjà installé, si celui de Playwright manque.
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
   const only = process.argv[3];
   for (const [name, device] of Object.entries(DEVICES)) {
     if (only && only !== name) continue;
-    const raw = await captureRaw(browser, name, device, token);
+    const raw = composeOnly
+      ? Object.fromEntries(SCREENS.map((screen) => [screen.name, join(RAW, `${KIND}-${name}-${screen.name}.png`)]))
+      : await captureRaw(browser, name, device, token);
     await compose(browser, device, raw);
   }
 } finally {
