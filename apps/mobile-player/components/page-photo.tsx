@@ -3,10 +3,11 @@ import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 const photo = require("../assets/auth-background.jpg");
-const PHOTO_RATIO = 1461 / 828;
+const PHOTO_RATIO = 1920 / 1088;
 export const PAGE_PHOTO_HEIGHT = 360;
 // Photo décalée vers la droite : le ballon se place à côté du titre, jamais derrière.
-const PHOTO_SHIFT = 90;
+const PHOTO_SHIFT = 45;
+const PHOTO_TOP = 24;
 const PHOTO_MAX_WIDTH = 480;
 
 // Photo du terrain en haut des pages, la même que sur les écrans de connexion : fondue vers le bas dans
@@ -15,15 +16,16 @@ const PHOTO_MAX_WIDTH = 480;
 export function PagePhoto({ height = PAGE_PHOTO_HEIGHT }: { height?: number }) {
   const light = getTheme() === "light";
   const veil = light ? [0.66, 0.66, 0.86] : [0.12, 0.15, 0.62];
-  const width = Math.min(useWindowDimensions().width, PHOTO_MAX_WIDTH);
+  const width = Math.min(useWindowDimensions().width, PHOTO_MAX_WIDTH) * 0.78;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.frame, { height, backgroundColor: colors.paper }]}>
       <View style={styles.full}>
-        <Image resizeMode="cover" source={photo} style={[styles.photo, { width, height: width * PHOTO_RATIO }]} />
+        <Image resizeMode="cover" source={photo} style={[styles.photo, { width, height: width * PHOTO_RATIO, top: PHOTO_TOP }]} />
         <Svg height="100%" preserveAspectRatio="none" style={[styles.photo, { width, height: PAGE_PHOTO_HEIGHT }]}>
           <Defs>
             <LinearGradient id="page-photo-down" x1="0" x2="0" y1="0" y2="1">
-              <Stop offset="0" stopColor={colors.paper} stopOpacity={veil[0]} />
+              <Stop offset="0.06" stopColor={colors.paper} stopOpacity={1} />
+              <Stop offset="0.2" stopColor={colors.paper} stopOpacity={veil[0]} />
               <Stop offset="0.45" stopColor={colors.paper} stopOpacity={veil[1]} />
               <Stop offset="0.75" stopColor={colors.paper} stopOpacity={veil[2]} />
               <Stop offset="1" stopColor={colors.paper} stopOpacity={1} />

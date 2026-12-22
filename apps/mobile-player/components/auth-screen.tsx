@@ -28,7 +28,7 @@ const logo = require("../assets/auth-logo.png");
 // `align` : formulaire calé en bas de l'écran (accueil) ou centré (connexion, inscription…).
 export function AuthScreen({ children, onClose, align = "center" }: { children: ReactNode; onClose?: () => void; align?: "center" | "end" }) {
   return (
-    <ImageBackground resizeMode="cover" source={background} style={styles.fill}>
+    <ImageBackground imageStyle={styles.photo} resizeMode="cover" source={background} style={styles.fill}>
       <StatusBar style="light" />
       <Svg height="100%" pointerEvents="none" preserveAspectRatio="none" style={StyleSheet.absoluteFill} width="100%">
         <Defs>
@@ -194,6 +194,7 @@ export const authStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: "transparent" },
+  photo: { width: "100%", height: "100%" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
   logo: { width: 36, height: 36, borderRadius: 9 },
