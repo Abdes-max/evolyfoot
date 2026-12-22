@@ -24,6 +24,8 @@ import { PlaceInput } from "../../../components/place-input";
 import { TacticalPlayer } from "../../../components/tactical-player";
 import { useAuth } from "../../../lib/auth-context";
 import { themedStyles } from "../../../lib/themed-styles";
+import { PagePhoto } from "../../../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../../lib/photo-header";
 
 // Durée écoulée depuis l’ouverture de l’écran (indicateur MVP), rien si elle n’a pas démarré.
 function preparationSeconds(start: number | null): { preparationSeconds?: number } {
@@ -36,6 +38,7 @@ const evaluationCount = {
 } as const;
 
 export default function ProgramSessionScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { number, semaine, creneau } = useLocalSearchParams<{ number: string; semaine?: string; creneau?: string }>();
   const { apiRequest, team } = useAuth();
   const session = findProgramSession(Number(number));
@@ -152,7 +155,8 @@ export default function ProgramSessionScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <Text style={styles.step}>SÉANCE TYPE {programSessionLabelNumber(session.number)}</Text>
         <Text style={styles.title}>{title}</Text>
 
@@ -271,7 +275,15 @@ const styles = themedStyles(() =>
     page: { padding: spacing.lg, paddingBottom: 48 },
     back: { fontSize: 12, fontWeight: "800", color: colors.primary, marginBottom: 14 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 26, color: colors.ink, marginTop: 10, marginBottom: 16, fontFamily: fonts.display, textTransform: "uppercase" },
+    title: {
+      maxWidth: PHOTO_TITLE_WIDTH,
+      fontSize: 26,
+      color: colors.ink,
+      marginTop: 10,
+      marginBottom: 16,
+      fontFamily: fonts.display,
+      textTransform: "uppercase",
+    },
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 12, gap: 6 },
     cardTitle: { fontSize: 15, fontWeight: "800", color: colors.ink },
     label: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 0.6, marginTop: 6 },

@@ -25,6 +25,7 @@ const APP = process.env.MOBILE_URL ?? (KIND === "player" ? "http://localhost:808
 const API = process.env.API_URL ?? "http://localhost:3100";
 const STORE = join(REPO_ROOT, "apps", KIND === "player" ? "mobile-player" : "mobile", "store-assets", "app-store");
 const BRAND = KIND === "player" ? "EvolyFoot Player" : "EvolyFoot Coach";
+const TITLE_FONT = `data:font/ttf;base64,${readFileSync(join(REPO_ROOT, "apps", "mobile", "assets", "fonts", "BarlowCondensed-ExtraBold.ttf")).toString("base64")}`;
 const RAW = join(tmpdir(), "evolyfoot-store-raw");
 
 // Viewport de capture puis canevas final (px CSS × échelle = pixels livrés).
@@ -66,7 +67,7 @@ const COACH_SCREENS = [
     scrollTo: "Jongler à deux",
   },
   { name: "4-bibliotheque", path: "/bibliotheque", title: "Une bibliothèque d’exercices", subtitle: "Filtrée par thème et par moment de séance" },
-  { name: "5-diagnostic", path: "/diagnostic", title: "Pars de ce que voit le coach", subtitle: "Un diagnostic qui oriente tout le plan" },
+  { name: "5-matchs", path: "/match", title: "Tes matchs, de la convocation au score", subtitle: "Composition, réponses des joueurs et résultats" },
 ];
 
 const PLAYER_SCREENS = [
@@ -103,6 +104,7 @@ async function captureRaw(browser, name, device, token) {
     hasTouch: true,
     colorScheme: "dark",
     locale: "fr-FR",
+    timezoneId: "Europe/Paris",
   });
   await context.addInitScript((value) => localStorage.setItem("evolyfoot.session-token", value), token);
   await routeApi(context);
@@ -115,7 +117,9 @@ async function captureRaw(browser, name, device, token) {
       await page.getByText(screen.scrollTo, { exact: true }).evaluate((el) => el.scrollIntoView({ block: "start" }));
     }
     await page.waitForTimeout(2000);
-    const file = join(RAW, `${name}-${screen.name}.png`);
+    // Bouton des outils de développement d'Expo.
+    await page.addStyleTag({ content: "body > *:not(#root) { display: none !important; }" });
+    const file = join(RAW, `${KIND}-${name}-${screen.name}.png`);
     await page.screenshot({ path: file });
     files[screen.name] = file;
     console.log(`capturé ${file}`);
@@ -127,6 +131,7 @@ async function captureRaw(browser, name, device, token) {
 function composeHtml(screen, device, imageDataUrl) {
   return `<!doctype html><html><head><meta charset="utf-8">
 <style>
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("${TITLE_FONT}"); }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: ${device.canvas.width}px; height: ${device.canvas.height}px; }
   body {
@@ -143,7 +148,7 @@ function composeHtml(screen, device, imageDataUrl) {
     padding-top: ${device.phone ? 64 : 90}px;
   }
   .brand { font-size: ${device.phone ? 13 : 18}px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #2fd4ff; }
-  h1 { margin-top: 12px; max-width: 90%; text-align: center; font-size: ${device.phone ? 32 : 52}px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+  h1 { margin-top: 12px; max-width: 90%; text-align: center; font: 800 ${device.phone ? 42 : 68}px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
   p { margin-top: 12px; text-align: center; font-size: ${device.phone ? 17 : 26}px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
   .frame {
     margin-top: ${device.phone ? 36 : 56}px;
@@ -171,7 +176,7 @@ async function compose(browser, device, rawFiles) {
   const page = await context.newPage();
   for (const screen of SCREENS) {
     const data = readFileSync(rawFiles[screen.name]).toString("base64");
-    const html = join(RAW, "compose.html");
+    const html = join(RAW, `compose-${KIND}-${device.canvas.width}.html`);
     writeFileSync(html, composeHtml(screen, device, `data:image/png;base64,${data}`));
     await page.goto(`file://${html.replace(/\\/g, "/")}`, { waitUntil: "load" });
     const out = join(device.outDir, `${screen.name}.png`);
@@ -182,9 +187,14 @@ async function compose(browser, device, rawFiles) {
 }
 
 mkdirSync(RAW, { recursive: true });
-const coach = await createDemoCoach(API);
-const { token } = KIND === "player" ? await createDemoPlayer(API, coach.token) : coach;
-const browser = await chromium.launch();
+// DEMO_COACH_TOKEN et DEMO_PLAYER_TOKEN : comptes de démonstration déjà préparés sur l'API locale (historique plus fourni).
+const { DEMO_COACH_TOKEN, DEMO_PLAYER_TOKEN } = process.env;
+const coach = DEMO_COACH_TOKEN ? { token: DEMO_COACH_TOKEN } : await createDemoCoach(API);
+// Le compte joueur ajoute aussi les matchs de l'équipe : créé dans les deux cas, pour que l'écran Matchs du coach soit rempli.
+const player = DEMO_PLAYER_TOKEN ? { token: DEMO_PLAYER_TOKEN } : await createDemoPlayer(API, coach.token);
+const { token } = KIND === "player" ? player : coach;
+// CHROMIUM_PATH : navigateur déjà installé, si celui de Playwright manque.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
   const only = process.argv[3];
   for (const [name, device] of Object.entries(DEVICES)) {

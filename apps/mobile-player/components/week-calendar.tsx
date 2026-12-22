@@ -1,4 +1,4 @@
-import { colors, radii, spacing } from "@evolyfoot/design-tokens";
+import { colors, getTheme, radii, spacing } from "@evolyfoot/design-tokens";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import type { Dashboard } from "../lib/dashboard";
@@ -119,7 +119,7 @@ const styles = themedStyles(() =>
     title: { color: colors.ink, fontSize: 12, fontWeight: "900", letterSpacing: 0.5, textTransform: "uppercase" },
     grid: { flexDirection: "row", gap: 6 },
     day: { flex: 1, alignItems: "center", gap: 7, minWidth: 0 },
-    dayLabel: { color: "#86e8ff", fontSize: 12, fontWeight: "800", letterSpacing: 0.4 },
+    dayLabel: { color: getTheme() === "light" ? colors.primary : "#86e8ff", fontSize: 12, fontWeight: "800", letterSpacing: 0.4 },
     dayLabelToday: { color: colors.primaryInk, backgroundColor: colors.primary, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1, overflow: "hidden" },
     cell: {
       width: "100%",

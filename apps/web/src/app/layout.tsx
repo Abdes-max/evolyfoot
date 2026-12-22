@@ -23,6 +23,7 @@ import "./messaging.css";
 import "./page-backgrounds.css";
 import "./exercise-sheet.css";
 import "./design-impact.css";
+import "./page-photo.css";
 import { AuthGate } from "./auth-gate";
 import { InstallAppBanner } from "./install-app-banner";
 import { themeInitScript } from "./theme";

@@ -22,6 +22,7 @@ import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, Vi
 import { Link, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { CardGlow } from "../components/card-glow";
+import { PagePhoto } from "../components/page-photo";
 import { CalendarIcon, ClockIcon, PinIcon } from "../components/icons";
 import { TeamCrest } from "../components/team-crest";
 import { ThemeToggle } from "../components/theme-toggle";
@@ -181,9 +182,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View pointerEvents="none" style={styles.pageGlow}>
-        <CardGlow variant="page" />
-      </View>
+      <PagePhoto />
       <ScrollView contentContainerStyle={styles.page}>
         {/* Écusson et actions sur une ligne, salutation en pleine largeur dessous : le prénom n'est plus coupé
             par la cloche, le thème et l'avatar sur un écran de téléphone. */}
@@ -442,7 +441,6 @@ const styles = themedStyles(() =>
     },
     primaryButton: { backgroundColor: colors.primaryInk },
     primaryButtonText: { fontSize: 12, fontWeight: "800", color: getTheme() === "light" ? colors.primary : "#ffffff" },
-    pageGlow: { position: "absolute", top: 0, left: 0, right: 0, height: 320 },
     focusTitle: { fontSize: 23, lineHeight: 29, fontWeight: "800", color: colors.ink, marginTop: 24 },
     focusBody: { fontSize: 12, lineHeight: 19, color: colors.muted, marginTop: 10 },
     progress: { height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,.08)", marginTop: 24, overflow: "hidden" },

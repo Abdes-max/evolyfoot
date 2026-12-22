@@ -15,6 +15,8 @@ import { withTimes } from "../lib/competitions";
 import { PlaceInput } from "../components/place-input";
 import { MeetingOffsetPicker } from "../components/meeting-offset-picker";
 import { useAuth, type MobileMatch } from "../lib/auth-context";
+import { PagePhoto } from "../components/page-photo";
+import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 import { themedStyles } from "../lib/themed-styles";
 
 const statusLabel: Record<MatchStatus, string> = { scheduled: "À venir", played: "Joué" };
@@ -34,6 +36,7 @@ function MatchScore({ match }: { match: MobileMatch }) {
 }
 
 export default function MatchListScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { team, roster, listMatches, createMatch } = useAuth();
   const [matches, setMatches] = useState<MobileMatch[]>([]);
   // Filtre À venir / Passés : s'applique aux matchs, tournois et plateaux.
@@ -121,13 +124,11 @@ export default function MatchListScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]} refreshControl={refreshControl}>
         <Text style={styles.step}>MATCHS</Text>
         <Text style={styles.title}>Prépare et suis tes matchs.</Text>
-        <Text style={styles.body}>
-          Compose ton équipe, désigne un capitaine, puis observe le match une fois joué pour ajuster tes prochaines séances si nécessaire. Garde aussi une trace
-          de tes tournois et plateaux.
-        </Text>
+        <Text style={styles.body}>Compose ton équipe, puis observe le match pour ajuster tes séances.</Text>
 
         <View accessibilityRole="tablist" style={styles.sections}>
           {(
@@ -327,8 +328,8 @@ const styles = themedStyles(() =>
     safe: { flex: 1, backgroundColor: colors.paper },
     page: { padding: spacing.lg, paddingBottom: 50 },
     step: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 1.1 },
-    title: { fontSize: 28, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
-    body: { fontSize: 13, lineHeight: 20, color: colors.muted, marginTop: 8 },
+    title: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 28, color: colors.ink, marginTop: 10, fontFamily: fonts.display, textTransform: "uppercase" },
+    body: { maxWidth: PHOTO_TITLE_WIDTH, fontSize: 13, lineHeight: 20, color: colors.ink, marginTop: 8 },
     newButton: { minHeight: 44, marginTop: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, borderRadius: radii.sm },
     newButtonText: { color: colors.primaryInk, fontSize: 12, fontWeight: "800" },
     createForm: { marginTop: 20, padding: spacing.md, borderWidth: 1, borderColor: colors.line, borderRadius: radii.md, backgroundColor: colors.surface },

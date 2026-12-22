@@ -11,12 +11,15 @@ import { TeamCrest } from "../components/team-crest";
 import { useAuth } from "../lib/auth-context";
 import { useUnread } from "../lib/push";
 import { pickTeamLogo } from "../lib/team-logo";
+import { PagePhoto } from "../components/page-photo";
+import { usePhotoHeaderHeight } from "../lib/photo-header";
 import { themedStyles } from "../lib/themed-styles";
 
 // Même regroupement que la page Équipe du web : par poste, dans l’ordre du terrain, puis par numéro.
 const positionGroups = [...playerPositions.map((position) => ({ key: position as string, label: position as string })), { key: "", label: "Sans poste" }];
 
 export default function EquipeScreen() {
+  const headerHeight = usePhotoHeaderHeight();
   const { team, roster, addPlayer, renamePlayer, removePlayer, saveTeamLogo, sessionToken, apiRequest } = useAuth();
   // Compo type de l'équipe (indépendante des matchs) : undefined tant qu'elle n'est pas chargée.
   const [teamLineup, setTeamLineup] = useState<CompetitionLineup | null | undefined>(undefined);
@@ -117,7 +120,8 @@ export default function EquipeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <PagePhoto />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: headerHeight }]}>
         <Text style={styles.step}>MON ÉQUIPE</Text>
         <Text style={styles.title}>Ton équipe.</Text>
         {team && (

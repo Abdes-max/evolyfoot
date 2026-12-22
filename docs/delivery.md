@@ -264,6 +264,7 @@ Lancement manuel : choisir l'appli (`apps`) et décocher « Envoyer sur TestFlig
 Même méthode qu'arena-pulse (TournArena), sans EAS ni Fastlane :
 
 - `.github/workflows/deploy-android.yml` construit Coach et Player sur un runner Linux à chaque merge qui touche le mobile (seulement les applis concernées). `expo prebuild` régénère `android/`, le `versionCode` est le numéro de run, l'App Bundle est signé avec la clé d'upload puis envoyé sur la **piste de test interne** (jamais la production). L'App Bundle reste aussi dans les artefacts du run.
+- `.github/workflows/update-play-listing.yml` (manuel) remplace les captures et l'image de présentation des fiches Google Play par celles de `apps/<appli>/store-assets/google-play` (`scripts/play-store/update-play-listing.mjs`), sans toucher aux versions. Côté App Store, les captures partent avec `submit-ios-app-store.yml`.
 - `.github/workflows/promote-android-production.yml` (manuel) promeut une release déjà testée sur la piste interne vers la production ou le test fermé (`alpha`), sans reconstruire (`scripts/play-store/promote-android-release.mjs`). Le suivi quotidien (section suivante) fait cette promotion tout seul.
 
 À faire une seule fois :

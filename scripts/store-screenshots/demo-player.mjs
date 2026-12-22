@@ -25,6 +25,8 @@ const isoIn = (days, hour) => {
   return date.toISOString();
 };
 
+const label = (days) => new Date(isoIn(days, 12)).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
 /** Prépare l'équipe du coach de démonstration (matchs, tournoi, séance convoquée) et renvoie la session d'un joueur. */
 export async function createDemoPlayer(api, coachToken) {
   const roster = await call(api, "/api/roster", { token: coachToken });
@@ -50,12 +52,14 @@ export async function createDemoPlayer(api, coachToken) {
     method: "POST",
     body: {
       opponent: "US Vallée",
-      dateLabel: "Samedi",
+      dateLabel: label(4),
       venue: "home",
       gameFormat: 8,
       formationId: "3-3-1",
       date: isoIn(4, 14),
-      location: "Stade Marius Requier",
+      endTime: "16:15",
+      meetingOffsetMinutes: 45,
+      location: "Stade des Tilleuls",
       selectedPlayerIds: null,
     },
   });
@@ -66,7 +70,7 @@ export async function createDemoPlayer(api, coachToken) {
     method: "POST",
     body: {
       opponent: "FC Horizon",
-      dateLabel: "Samedi dernier",
+      dateLabel: label(-6),
       venue: "away",
       gameFormat: 8,
       formationId: "3-3-1",
@@ -92,7 +96,7 @@ export async function createDemoPlayer(api, coachToken) {
   await call(api, "/api/tournaments", {
     token: coachToken,
     method: "POST",
-    body: { name: "Tournoi de la Saint-Martin", dateLabel: "Dimanche", date: isoIn(11, 9), location: "Gymnase Jean Moulin" },
+    body: { name: "Tournoi de la Saint-Martin", dateLabel: label(11), date: isoIn(11, 9), location: "Complexe des Tilleuls" },
   }).catch(() => undefined);
 
   // Compte joueur lié à ce joueur, par invitation.

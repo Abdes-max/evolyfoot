@@ -7,9 +7,11 @@ import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CoachTabBar } from "../components/coach-tab-bar";
 import { SetupGuide } from "../components/setup-guide";
 import { NotificationBell } from "../components/notification-bell";
+import { PagePhoto } from "../components/page-photo";
 import { AuthProvider, useAuth } from "../lib/auth-context";
 import { fetchBilling, onBillingChanged, type BillingState } from "../lib/billing";
 import { inAppPurchaseAvailable } from "../lib/purchases";
+import { PHOTO_HEADER_SCREENS, useHeaderBandHeight } from "../lib/photo-header";
 import { usePushNotifications } from "../lib/push";
 import { ThemeProvider, useTheme } from "../lib/theme";
 
@@ -129,6 +131,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 function Navigation() {
   const { educator } = useAuth();
   const pathname = usePathname();
+  const bandHeight = useHeaderBandHeight();
   const showTabs = Boolean(educator) && !PUBLIC_ROUTES.includes(pathname) && pathname !== "/onboarding" && !pathname.startsWith("/terrain/");
 
   return (
@@ -147,6 +150,9 @@ function Navigation() {
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.paper },
             headerShadowVisible: false,
+            ...(PHOTO_HEADER_SCREENS.includes(route.name)
+              ? { headerTransparent: true, headerStyle: { backgroundColor: "transparent" }, headerBackground: () => <PagePhoto height={bandHeight} /> }
+              : {}),
             contentStyle: { backgroundColor: colors.paper },
           })}
         />

@@ -46,7 +46,7 @@ export async function createDemoCoach(api, today = new Date()) {
   await call(api, "/api/team", {
     token,
     method: "PUT",
-    body: { name: "AS Les Lilas U11", ageGroup: "U11", gameFormat: 8, playerCount: PLAYERS.length, sessionsPerWeek: 2, trainingDays: ["Mardi", "Jeudi"] },
+    body: { name: "Les Aiglons U11", ageGroup: "U11", gameFormat: 8, playerCount: PLAYERS.length, sessionsPerWeek: 2, trainingDays: ["Mardi", "Jeudi"] },
   });
   for (const [firstName, lastName] of PLAYERS) {
     await call(api, "/api/roster", { token, method: "POST", body: { firstName, lastName } });
@@ -66,6 +66,9 @@ export async function createDemoCoach(api, today = new Date()) {
     method: "PUT",
     body: { priorities: ["Récupérer rapidement", "Progresser ensemble"], startDate },
   });
+
+  // La pastille « Guide de configuration » n'a pas sa place sur une capture de store.
+  await call(api, "/api/setup-guide/dismiss", { token, method: "POST" });
 
   return { token };
 }

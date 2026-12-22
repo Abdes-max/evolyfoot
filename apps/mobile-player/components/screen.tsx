@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { ChildSwitcher } from "./child-switcher";
+import { PagePhoto } from "./page-photo";
 import { pendingResponses, useDashboard } from "../lib/dashboard";
 import { useUnread } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
@@ -83,6 +84,7 @@ export function Screen({
   const [childVersion, setChildVersion] = useState(0);
   return (
     <SafeAreaView style={styles.safe}>
+      <PagePhoto />
       {/* Le clavier pousse le contenu vers le haut : le champ de saisie (messages) reste visible sur iPhone. */}
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.keyboard}>
         <ScrollView
@@ -143,12 +145,9 @@ const styles = themedStyles(() =>
       color: colors.ink,
       fontSize: 30,
       textTransform: "uppercase",
-      textShadowColor: colors.primary,
-      textShadowOffset: { width: 0, height: 0 },
       fontFamily: fonts.display,
-      textShadowRadius: 12,
     },
-    horizon: { height: 2, marginTop: spacing.sm, marginBottom: spacing.lg, backgroundColor: colors.primary, opacity: 0.8 },
+    horizon: { height: 2, marginTop: spacing.sm, marginBottom: 48, backgroundColor: colors.primary, opacity: 0.8 },
     tabBar: { flexDirection: "row", borderTopWidth: 1, borderTopColor: colors.primaryDark, backgroundColor: colors.surface, paddingBottom: spacing.md },
     tab: { flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 6 },
     tabLabel: { color: colors.muted, fontSize: 12, fontWeight: "800" },
