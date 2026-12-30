@@ -1,5 +1,6 @@
 import {
   convocationFeedback,
+  activityKindLabel,
   adjustBlockDuration,
   buildDevelopmentPlan,
   canReplaceSessionActivity,
@@ -13,7 +14,9 @@ import {
   getSessionDuration,
   moveSessionBlock,
   rehydrateTrainingSession,
+  removeSkillBlock,
   replaceSessionActivity,
+  sessionDurationError,
   suggestedMeetingAt,
   summarizeDiagnostic,
   type AttendanceEntry,
@@ -25,6 +28,7 @@ import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { TacticalDiagramView } from "../components/tactical-diagram";
+import { SessionTools } from "../components/session-tools";
 import { TacticalPlayer } from "../components/tactical-player";
 import { DateTimeField } from "../components/date-time-field";
 import { PlaceInput } from "../components/place-input";
@@ -34,8 +38,6 @@ import { CancelledBanner } from "../components/cancel-event-panel";
 import { useAuth } from "../lib/auth-context";
 import { sessionHtml, sharePdf } from "../lib/pdf-export";
 import { themedStyles } from "../lib/themed-styles";
-
-const kindLabels = { welcome: "Accueil", activation: "Activation", main: "Situation principale", game: "Jeu" } as const;
 
 // Diagnostic et équipe de démonstration, utilisés tant que l'éducateur connecté n'a pas encore
 // fait son diagnostic ou son équipe (mobile est entièrement protégé par connexion -- voir
@@ -360,6 +362,8 @@ export default function SessionScreen() {
           </Text>
         </View>
 
+        <SessionTools onChange={editSession} session={session} />
+
         {session.blocks.map((block, index) => {
           const canReplace = canReplaceSessionActivity(session, index);
           return (
@@ -368,7 +372,7 @@ export default function SessionScreen() {
                 <View style={styles.cardTitleWrap}>
                   <Text style={styles.blockNumber}>{index + 1}</Text>
                   <View style={styles.cardContent}>
-                    <Text style={styles.kind}>{kindLabels[block.activity.kind]}</Text>
+                    <Text style={styles.kind}>{activityKindLabel(block.activity)}</Text>
                     <Text style={styles.cardTitle}>{block.activity.title}</Text>
                   </View>
                 </View>
@@ -447,6 +451,17 @@ export default function SessionScreen() {
                 >
                   <Text style={styles.actionText}>Remplacer</Text>
                 </TouchableOpacity>
+                {block.activity.skill ? (
+                  <TouchableOpacity
+                    accessibilityLabel={`Retirer ${block.activity.title}`}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    onPress={() => editSession(removeSkillBlock(session, block.id))}
+                    style={styles.action}
+                  >
+                    <Text style={styles.actionText}>Retirer</Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
             </View>
           );
@@ -498,7 +513,7 @@ export default function SessionScreen() {
           <Text style={styles.actionText}>Exporter la séance en PDF</Text>
         </TouchableOpacity>
 
-        {!canValidate && <Text style={styles.warning}>La séance doit durer entre 60 et 90 minutes.</Text>}
+        {!canValidate && <Text style={styles.warning}>{sessionDurationError}</Text>}
         {saveError ? <Text style={styles.warning}>{saveError}</Text> : null}
         <TouchableOpacity
           accessibilityRole="button"

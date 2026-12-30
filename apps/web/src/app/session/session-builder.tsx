@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  activityKindLabel,
+  addSkillBlock,
   adjustBlockDuration,
   canReplaceSessionActivity,
   canValidateSession,
@@ -9,10 +11,17 @@ import {
   isPersonalActivityId,
   moveSessionBlock,
   personalExerciseToActivity,
+  removeSkillBlock,
   replaceBlockActivity,
   replaceSessionActivity,
+  sessionDurationError,
+  sessionDurations,
+  sessionSkillActivities,
+  setSessionDuration,
+  skillFocusLabels,
   type AttendanceEntry,
   type PersonalExercise,
+  type SkillFocus,
   type TrainingSession,
 } from "@evolyfoot/domain";
 import Link from "next/link";
@@ -54,12 +63,7 @@ interface SessionBuilderProps {
   mode?: "create" | "edit";
 }
 
-const kindLabels = {
-  welcome: "Accueil",
-  activation: "Activation",
-  main: "Situation principale",
-  game: "Jeu",
-} as const;
+const skillFocuses: readonly SkillFocus[] = ["motricite", "coordination"];
 
 type SaveState = "idle" | "pending" | "success" | "error" | "auth-required";
 
@@ -104,6 +108,10 @@ export function SessionBuilder({
   const openBlock = openIndex >= 0 ? session.blocks[openIndex] : undefined;
   const openReason = blockReasons.find((candidate) => candidate.blockId === openBlockId)?.reason;
   const duration = getSessionDuration(session);
+  const skillChoices = skillFocuses.flatMap((focus) => [
+    ...sessionSkillActivities(session, focus),
+    ...personalExercises.filter((exercise) => exercise.skill === focus).map(personalExerciseToActivity),
+  ]);
 
   // La liste et la fiche n'ont pas la même hauteur : on repart du haut de l'exercice ouvert.
   useEffect(() => {
@@ -213,7 +221,7 @@ export function SessionBuilder({
       {printing ? (
         session.blocks.map((block) => (
           <article className="session-print-sheet" key={block.id}>
-            <span className="session-exercise-kind">{kindLabels[block.activity.kind]}</span>
+            <span className="session-exercise-kind">{activityKindLabel(block.activity)}</span>
             <h2 className="session-exercise-title">{block.activity.title}</h2>
             <ExerciseSheet activity={block.activity} durationMinutes={block.durationMinutes} playerCount={session.playerCount} />
           </article>
@@ -247,7 +255,7 @@ export function SessionBuilder({
             </div>
           </div>
           <span className="session-exercise-kind">
-            {kindLabels[openBlock.activity.kind]} · {openBlock.durationMinutes} min
+            {activityKindLabel(openBlock.activity)} · {openBlock.durationMinutes} min
           </span>
           <h2 className="session-exercise-title">{openBlock.activity.title}</h2>
           {openReason && <p className="session-exercise-reason">{openReason}</p>}
@@ -260,91 +268,135 @@ export function SessionBuilder({
           </ExerciseSheet>
         </section>
       ) : (
-        <ol className="session-run" aria-label="Les temps de la séance">
-          {session.blocks.map((block, index) => {
-            const canReplace = canReplaceSessionActivity(session, index);
-            const replacementHintId = `${block.id}-replacement-hint`;
-            return (
-              <li className="session-run-item" key={block.id}>
-                <div className="session-run-thumb">
-                  {block.activity.photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img alt={`Schéma de ${block.activity.title}`} src={block.activity.photo} />
-                  ) : (
-                    <TacticalDiagramView diagram={block.activity.diagram} targets={diagramTargets(block.activity)} />
-                  )}
-                </div>
-                <div className="session-run-body">
-                  <span className="session-run-kind">
-                    <strong>{kindLabels[block.activity.kind]}</strong> · {block.durationMinutes} min
-                  </span>
-                  <h3>
-                    <button className="session-run-open" onClick={() => setOpenBlockId(block.id)} type="button">
-                      {block.activity.title}
-                    </button>
-                  </h3>
-                </div>
-                <span aria-hidden="true" className="session-run-chevron">
-                  ›
-                </span>
-                <div className="session-run-actions">
-                  <button aria-label="Retirer 5 minutes" onClick={() => editSession(adjustBlockDuration(session, index, -5))} type="button">
-                    − 5 min
-                  </button>
-                  <button aria-label="Ajouter 5 minutes" onClick={() => editSession(adjustBlockDuration(session, index, 5))} type="button">
-                    + 5 min
-                  </button>
-                  <button aria-label="Monter" disabled={index === 0} onClick={() => editSession(moveSessionBlock(session, index, index - 1))} type="button">
-                    ↑
-                  </button>
-                  <button
-                    aria-label="Descendre"
-                    disabled={index === session.blocks.length - 1}
-                    onClick={() => editSession(moveSessionBlock(session, index, index + 1))}
-                    type="button"
-                  >
-                    ↓
-                  </button>
-                  <button
-                    aria-describedby={!canReplace ? replacementHintId : undefined}
-                    aria-label="Remplacer la situation"
-                    disabled={!canReplace}
-                    onClick={() => editSession(replaceSessionActivity(session, index))}
-                    type="button"
-                  >
-                    Remplacer
-                  </button>
-                  {personalExercises.some((exercise) => exercise.kind === block.activity.kind) && (
-                    <select
-                      aria-label="Utiliser un de mes exercices"
-                      onChange={(event) => {
-                        const exercise = personalExercises.find((candidate) => candidate.id === event.target.value);
-                        if (exercise) {
-                          editSession(replaceBlockActivity(session, index, personalExerciseToActivity(exercise)));
-                        }
-                      }}
-                      value=""
-                    >
-                      <option value="">Mes exercices…</option>
-                      {personalExercises
-                        .filter((exercise) => exercise.kind === block.activity.kind)
-                        .map((exercise) => (
-                          <option key={exercise.id} value={exercise.id}>
-                            {exercise.title}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-                  {!canReplace && (
-                    <span className="visually-hidden" id={replacementHintId}>
-                      Aucune autre situation compatible pour ce bloc.
+        <>
+          <div className="session-tools">
+            <label>
+              <span>Durée de la séance</span>
+              <select onChange={(event) => editSession(setSessionDuration(session, Number(event.target.value)))} value={duration}>
+                {[...new Set([...sessionDurations, duration])]
+                  .sort((a, b) => a - b)
+                  .map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {minutes} min
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label>
+              <span>Motricité / Coordination</span>
+              <select
+                onChange={(event) => {
+                  const activity = skillChoices.find((candidate) => candidate.id === event.target.value);
+                  if (activity) editSession(addSkillBlock(session, activity));
+                }}
+                value=""
+              >
+                <option value="">+ Ajouter un exercice…</option>
+                {skillFocuses.map((focus) => (
+                  <optgroup key={focus} label={skillFocusLabels[focus]}>
+                    {skillChoices
+                      .filter((activity) => activity.skill === focus)
+                      .map((activity) => (
+                        <option key={activity.id} value={activity.id}>
+                          {activity.title}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </div>
+          <ol className="session-run" aria-label="Les temps de la séance">
+            {session.blocks.map((block, index) => {
+              const canReplace = canReplaceSessionActivity(session, index);
+              const replacementHintId = `${block.id}-replacement-hint`;
+              return (
+                <li className="session-run-item" key={block.id}>
+                  <div className="session-run-thumb">
+                    {block.activity.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img alt={`Schéma de ${block.activity.title}`} src={block.activity.photo} />
+                    ) : (
+                      <TacticalDiagramView diagram={block.activity.diagram} targets={diagramTargets(block.activity)} />
+                    )}
+                  </div>
+                  <div className="session-run-body">
+                    <span className="session-run-kind">
+                      <strong>{activityKindLabel(block.activity)}</strong> · {block.durationMinutes} min
                     </span>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                    <h3>
+                      <button className="session-run-open" onClick={() => setOpenBlockId(block.id)} type="button">
+                        {block.activity.title}
+                      </button>
+                    </h3>
+                  </div>
+                  <span aria-hidden="true" className="session-run-chevron">
+                    ›
+                  </span>
+                  <div className="session-run-actions">
+                    <button aria-label="Retirer 5 minutes" onClick={() => editSession(adjustBlockDuration(session, index, -5))} type="button">
+                      − 5 min
+                    </button>
+                    <button aria-label="Ajouter 5 minutes" onClick={() => editSession(adjustBlockDuration(session, index, 5))} type="button">
+                      + 5 min
+                    </button>
+                    <button aria-label="Monter" disabled={index === 0} onClick={() => editSession(moveSessionBlock(session, index, index - 1))} type="button">
+                      ↑
+                    </button>
+                    <button
+                      aria-label="Descendre"
+                      disabled={index === session.blocks.length - 1}
+                      onClick={() => editSession(moveSessionBlock(session, index, index + 1))}
+                      type="button"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      aria-describedby={!canReplace ? replacementHintId : undefined}
+                      aria-label="Remplacer la situation"
+                      disabled={!canReplace}
+                      onClick={() => editSession(replaceSessionActivity(session, index))}
+                      type="button"
+                    >
+                      Remplacer
+                    </button>
+                    {block.activity.skill && session.blocks.length > 1 && (
+                      <button aria-label={`Retirer ${block.activity.title}`} onClick={() => editSession(removeSkillBlock(session, block.id))} type="button">
+                        Retirer
+                      </button>
+                    )}
+                    {personalExercises.some((exercise) => (exercise.skill ?? exercise.kind) === (block.activity.skill ?? block.activity.kind)) && (
+                      <select
+                        aria-label="Utiliser un de mes exercices"
+                        onChange={(event) => {
+                          const exercise = personalExercises.find((candidate) => candidate.id === event.target.value);
+                          if (exercise) {
+                            editSession(replaceBlockActivity(session, index, personalExerciseToActivity(exercise)));
+                          }
+                        }}
+                        value=""
+                      >
+                        <option value="">Mes exercices…</option>
+                        {personalExercises
+                          .filter((exercise) => (exercise.skill ?? exercise.kind) === (block.activity.skill ?? block.activity.kind))
+                          .map((exercise) => (
+                            <option key={exercise.id} value={exercise.id}>
+                              {exercise.title}
+                            </option>
+                          ))}
+                      </select>
+                    )}
+                    {!canReplace && (
+                      <span className="visually-hidden" id={replacementHintId}>
+                        Aucune autre situation compatible pour ce bloc.
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </>
       )}
 
       <label className="session-meeting-at">
@@ -374,7 +426,7 @@ export function SessionBuilder({
 
       {!isValid && (
         <p className="session-validation-error" role="alert">
-          La séance doit durer entre 60 et 90 minutes.
+          {canValidateSession(session) ? "Indique la date et l’heure de la séance." : sessionDurationError}
         </p>
       )}
       <div className="session-validation">

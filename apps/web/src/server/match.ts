@@ -1,5 +1,6 @@
 import { EducatorNotFoundError, MatchNotFoundError } from "@evolyfoot/database";
 import { createSetAttendanceHandler } from "./set-attendance";
+import { parseLineupAssignment } from "@evolyfoot/domain";
 import type { AttendanceEntry, MatchLineupAssignment, MatchPlayerStat, MatchResult, MatchStatus, MatchVenue } from "@evolyfoot/domain";
 import type { PublicEducator } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
@@ -110,14 +111,6 @@ async function readJsonBody(request: Request): Promise<Record<string, unknown> |
   } catch {
     return null;
   }
-}
-
-function isLineupAssignmentShaped(value: unknown): value is MatchLineupAssignment {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const assignment = value as Record<string, unknown>;
-  return typeof assignment.slotId === "string" && typeof assignment.playerId === "string" && typeof assignment.playerName === "string";
 }
 
 function isAttendanceEntryShaped(value: unknown): value is AttendanceEntry {
@@ -245,7 +238,8 @@ export function createUpdateLineupHandler(
     }
 
     const body = await readJsonBody(request);
-    const lineup = Array.isArray(body?.lineup) && body.lineup.every(isLineupAssignmentShaped) ? (body.lineup as MatchLineupAssignment[]) : null;
+    const parsed = Array.isArray(body?.lineup) ? body.lineup.map(parseLineupAssignment) : [null];
+    const lineup = parsed.every((assignment) => assignment !== null) ? parsed : null;
     const captainPlayerId = body?.captainPlayerId === null || typeof body?.captainPlayerId === "string" ? (body.captainPlayerId as string | null) : undefined;
     // Optionnel côté requête (rétrocompatible avec un client qui n'envoie pas encore ce champ) :
     // absent -> le service garde le banc déjà enregistré, voir MatchService.updateLineup.

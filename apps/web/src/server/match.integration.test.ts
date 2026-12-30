@@ -188,7 +188,7 @@ describe("createUpdateLineupHandler", () => {
       },
     };
     const handler = createUpdateLineupHandler(authenticated, gateway, () => undefined);
-    const lineup = [{ slotId: "goalkeeper-1", playerId: "p1", playerName: "Lina" }];
+    const lineup = [{ slotId: "goalkeeper-1", playerId: "p1", playerName: "Lina", x: 120, y: 400 }];
 
     const response = await handler(jsonRequest("PUT", { lineup, captainPlayerId: "p1" }), "match-1");
 

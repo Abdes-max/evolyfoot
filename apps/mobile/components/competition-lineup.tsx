@@ -155,6 +155,7 @@ export function CompetitionLineupEditor({
       <MatchPitch
         captainPlayerId={value.captainPlayerId}
         lineup={value.lineup}
+        onLineupMove={readOnly ? undefined : (lineup) => void persist({ ...value, lineup })}
         numberOf={(playerId) => players.find((player) => player.id === playerId)?.jerseyNumber || null}
         onSlotTap={readOnly ? undefined : setPickerSlotId}
         slots={slots}

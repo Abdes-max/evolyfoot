@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildDiagramAnimation, diagramAnimationStepCount, diagramTargets, exerciseScenario, targetGeometry } from "./diagram-animation";
-import { trainingActivityCatalogue, type TrainingActivity } from "./training-session";
+import { trainingActivityCatalogue as catalogue, type TrainingActivity } from "./training-session";
+
+// Les parcours de motricité et de coordination ont leurs propres vérifications (skill-activities.test.ts).
+const trainingActivityCatalogue = catalogue.filter((activity) => !activity.skill);
 
 function exercise(title: string): TrainingActivity {
   const found = trainingActivityCatalogue.find((activity) => activity.title === title);

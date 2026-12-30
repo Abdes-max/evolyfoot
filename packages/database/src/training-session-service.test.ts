@@ -191,7 +191,7 @@ describe("TrainingSessionService.save", () => {
       blocks: validInput.blocks.map((block) => ({ ...block, durationMinutes: 5 })),
     };
 
-    await expect(service.save("educator-1", tooShort)).rejects.toThrow("La séance doit durer entre 60 et 90 minutes.");
+    await expect(service.save("educator-1", tooShort)).rejects.toThrow("La séance doit durer entre 60 et 120 minutes.");
     expect(trainingSessionRepository.created).toHaveLength(0);
   });
 
@@ -284,6 +284,17 @@ describe("TrainingSessionService.prepareFromSeason", () => {
     expect(session.blocks.map((block) => block.durationMinutes)).toEqual(reference.blocks.map((block) => block.durationMinutes));
     await expect(service.prepareFromSeason("educator-1", { ...input, activityIds: ids.slice(1) })).rejects.toBeInstanceOf(ValidationError);
     await expect(service.prepareFromSeason("educator-1", { ...input, activityIds: ids.map(() => "inconnu") })).rejects.toThrow("exercice choisi est inconnu");
+  });
+
+  it("ajoute la routine en tête et tient la durée choisie", async () => {
+    const repository = new InMemoryTrainingSessionRepository();
+    const service = new TrainingSessionService(new InMemoryEducatorRepository(["educator-1"]), repository);
+
+    const session = await service.prepareFromSeason("educator-1", { ...input, durationMinutes: 90, routine: { focus: "motricite", minutes: 10 } });
+
+    expect(session.blocks[0].activityId).toMatch(/^motri-u10-/);
+    expect(session.blocks[0].durationMinutes).toBe(10);
+    expect(session.blocks.reduce((sum, block) => sum + block.durationMinutes, 0)).toBe(90);
   });
 
   it("prépare une séance U12-U13 pour une équipe U12 et refuse une séance d'une autre catégorie", async () => {

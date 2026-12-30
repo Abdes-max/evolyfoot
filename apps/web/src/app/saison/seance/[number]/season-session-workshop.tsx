@@ -2,10 +2,12 @@
 
 import {
   activityCategoryLabels,
+  activityKindLabel,
   findProgramSituation,
   findTrainingActivity,
   isActivityForBand,
   programBandOfSession,
+  seasonSessionBlocks,
   situationKindLabels,
   situationMinutes,
   trainingActivityCatalogue,
@@ -13,10 +15,9 @@ import {
 } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useState } from "react";
+import type { SessionSettings } from "../../../session-settings";
 import { ExerciseSheet } from "../../../exercise-sheet";
 import { PrepareSeasonSession } from "./prepare-season-session";
-
-const kindLabels: Record<TrainingActivity["kind"], string> = { welcome: "Accueil", activation: "Activation", main: "Situation principale", game: "Jeu" };
 
 interface SeasonSessionWorkshopProps {
   sessionNumber: number;
@@ -30,7 +31,7 @@ interface SeasonSessionWorkshopProps {
 function alternativesTo(activity: TrainingActivity, sessionNumber: number): TrainingActivity[] {
   const band = programBandOfSession(sessionNumber);
   return trainingActivityCatalogue.filter(
-    (candidate) => candidate.kind === activity.kind && candidate.id !== activity.id && isActivityForBand(candidate.id, band),
+    (candidate) => candidate.kind === activity.kind && !candidate.skill && candidate.id !== activity.id && isActivityForBand(candidate.id, band),
   );
 }
 
@@ -38,6 +39,9 @@ function alternativesTo(activity: TrainingActivity, sessionNumber: number): Trai
 // exercices avant de préparer la séance, qui reprend alors ses choix.
 export function SeasonSessionWorkshop({ sessionNumber, situationIds, preparable }: SeasonSessionWorkshopProps) {
   const [chosen, setChosen] = useState<string[]>([...situationIds]);
+  const [settings, setSettings] = useState<SessionSettings>({});
+  const blocks = seasonSessionBlocks({ sessionNumber, week: preparable?.week ?? 1, slot: preparable?.slot ?? 0, activityIds: chosen, ...settings });
+  const routine = blocks.filter((block) => block.situation === null);
   const changedCount = chosen.filter((id, index) => id !== situationIds[index]).length;
 
   function choose(index: number, id: string) {
@@ -47,7 +51,13 @@ export function SeasonSessionWorkshop({ sessionNumber, situationIds, preparable 
   return (
     <>
       {preparable && (
-        <PrepareSeasonSession activityIds={changedCount > 0 ? chosen : undefined} sessionNumber={sessionNumber} slot={preparable.slot} week={preparable.week} />
+        <PrepareSeasonSession
+          onSettings={setSettings}
+          activityIds={changedCount > 0 ? chosen : undefined}
+          sessionNumber={sessionNumber}
+          slot={preparable.slot}
+          week={preparable.week}
+        />
       )}
       {changedCount > 0 && (
         <p className="seances-hint" role="status">
@@ -55,19 +65,34 @@ export function SeasonSessionWorkshop({ sessionNumber, situationIds, preparable 
         </p>
       )}
       <ol className="program-session-situations">
+        {routine.map((block) => {
+          const activity = findTrainingActivity(block.activityId)!;
+          return (
+            <li className="program-situation" key={activity.id}>
+              <span className="program-situation-meta">
+                Routine · {activityKindLabel(activity)} · {activity.fieldSize} · {block.durationMinutes} min
+              </span>
+              <h2>{activity.title}</h2>
+              <ExerciseSheet activity={activity} durationMinutes={block.durationMinutes} />
+            </li>
+          );
+        })}
         {chosen.map((id, index) => {
+          const planned = blocks.find((block) => block.situation === index);
           const activity = findTrainingActivity(id)!;
           const original = findProgramSituation(situationIds[index]!);
           const situation = id === situationIds[index] ? original : undefined;
           const alternatives = alternativesTo(activity, sessionNumber);
           return (
-            <li className="program-situation" key={`${situationIds[index]}-${index}`}>
+            <li className={planned ? "program-situation" : "program-situation is-removed"} key={`${situationIds[index]}-${index}`}>
               <span className="program-situation-meta">
                 {index + 1}.{" "}
                 {situation
                   ? `${situationKindLabels[situation.kind]} · ${situation.sequences.count} × ${situation.sequences.minutes} min · ${situation.fieldSize}`
-                  : `${kindLabels[activity.kind]} · ${activity.fieldSize}`}
-                {original ? ` · ${situationMinutes(original)} min prévues` : ""}
+                  : `${activityKindLabel(activity)} · ${activity.fieldSize}`}
+                {planned
+                  ? ` · ${preparable ? planned.durationMinutes : original ? situationMinutes(original) : planned.durationMinutes} min prévues`
+                  : " · retirée pour tenir la durée choisie"}
               </span>
               <h2>{activity.title}</h2>
               {activity.category ? <span className="activity-category-tag">{activityCategoryLabels[activity.category]}</span> : null}

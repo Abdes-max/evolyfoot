@@ -8,9 +8,14 @@ import {
   createMatchPlan,
   defaultFormationId,
   formationSlots,
+  hasFreePositions,
   isLineupComplete,
+  lineupPosition,
   listFormations,
+  moveOnPitch,
+  parseLineupAssignment,
   removeSubstitute,
+  resetPositions,
   setCaptain,
   transferLineup,
   validateMatchPlan,
@@ -235,5 +240,33 @@ describe("addSubstitute / removeSubstitute", () => {
     let plan = addSubstitute(createMatchPlan("US Vallée", "Samedi", "home", 4), player);
     plan = removeSubstitute(plan, "player-1");
     expect(plan.substitutePlayerIds).toEqual([]);
+  });
+});
+
+describe("positions libres", () => {
+  const slot = formationSlots(8)[1]!;
+  const lineup = [{ slotId: slot.id, playerId: "p1", playerName: "Lina" }];
+
+  it("déplace un joueur sans changer son poste, en restant sur le terrain", () => {
+    expect(lineupPosition(slot, lineup[0])).toEqual({ x: slot.x, y: slot.y });
+    const moved = moveOnPitch(lineup, slot.id, { x: 120.4, y: 999 });
+    expect(moved).toEqual([{ ...lineup[0], x: 120, y: 438 }]);
+    expect(lineupPosition(slot, moved[0])).toEqual({ x: 120, y: 438 });
+    expect(hasFreePositions(moved)).toBe(true);
+    expect(resetPositions(moved)).toEqual(lineup);
+  });
+
+  it("garde la place quand on change le joueur du poste, l'oublie quand on change de formation", () => {
+    const plan = { ...createMatchPlan("FC Test", "Samedi", "home", 8), lineup: moveOnPitch(lineup, slot.id, { x: 120, y: 200 }) };
+    expect(assignPlayerToSlot(plan, slot.id, { id: "p2", name: "Noé" }).lineup).toEqual([
+      { slotId: slot.id, playerId: "p2", playerName: "Noé", x: 120, y: 200 },
+    ]);
+    expect(hasFreePositions(changeFormation(plan, listFormations(8)[1]!.id).lineup)).toBe(false);
+  });
+
+  it("ignore une place incomplète et ramène une place hors du terrain", () => {
+    expect(parseLineupAssignment({ ...lineup[0], x: 40 })).toEqual(lineup[0]);
+    expect(parseLineupAssignment({ ...lineup[0], x: -50, y: 100, autre: 1 })).toEqual({ ...lineup[0], x: 22, y: 100 });
+    expect(parseLineupAssignment({ slotId: slot.id })).toBeNull();
   });
 });

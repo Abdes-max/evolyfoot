@@ -463,6 +463,7 @@ export default function MatchDetailScreen() {
               <MatchPitch
                 captainPlayerId={match.captainPlayerId}
                 lineup={match.lineup}
+                onLineupMove={locked ? undefined : (lineup) => persist({ ...match, lineup })}
                 numberOf={(playerId) => roster.find((player) => player.id === playerId)?.jerseyNumber || null}
                 onSlotTap={
                   locked

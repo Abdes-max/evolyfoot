@@ -1,12 +1,11 @@
 "use client";
 
-import { analyzeMatchup, formationSlots, listFormations, type GameFormat, type LineBalance } from "@evolyfoot/domain";
+import { analyzeMatchup, formationSlots, listFormations, pitchSize, pitchView, projectPitch, type GameFormat, type LineBalance } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useState } from "react";
+import { PitchTurf } from "../pitch-turf";
 
 const balanceLabels: Record<LineBalance, string> = { advantage: "Surnombre", even: "Égalité", disadvantage: "Infériorité" };
-const pitchWidth = 300;
-const pitchHeight = 460;
 
 interface MatchAnalysisProps {
   matchId: string;
@@ -81,18 +80,16 @@ export function MatchAnalysis({ matchId, gameFormat, formationId, opponentFormat
 
           {analysis && (
             <div className="match-analysis-body">
-              <svg aria-label={`Ton ${formationId} face au ${opponent}`} role="img" viewBox={`0 0 ${pitchWidth} ${pitchHeight}`}>
-                <rect className="match-pitch-turf" height={pitchHeight - 4} rx="12" width={pitchWidth - 4} x="2" y="2" />
-                <line className="match-pitch-line" x1="2" x2={pitchWidth - 2} y1={pitchHeight / 2} y2={pitchHeight / 2} />
-                <circle className="match-pitch-line" cx={pitchWidth / 2} cy={pitchHeight / 2} fill="none" r="38" />
-                <rect className="match-pitch-line" fill="none" height="56" width="140" x="80" y="2" />
-                <rect className="match-pitch-line" fill="none" height="56" width="140" x="80" y={pitchHeight - 58} />
-                {formationSlots(gameFormat, formationId).map((slot) => (
-                  <circle className="match-analysis-ours" cx={slot.x} cy={pitchHeight / 2 + slot.y / 2} key={slot.id} r="13" />
-                ))}
-                {formationSlots(gameFormat, opponent).map((slot) => (
-                  <circle className="match-analysis-theirs" cx={pitchWidth - slot.x} cy={pitchHeight / 2 - slot.y / 2} key={slot.id} r="13" />
-                ))}
+              <svg aria-label={`Ton ${formationId} face au ${opponent}`} role="img" viewBox={`0 0 ${pitchView.width} ${pitchView.height}`}>
+                <PitchTurf />
+                {formationSlots(gameFormat, formationId).map((slot) => {
+                  const { x, y } = projectPitch({ x: slot.x, y: (pitchSize.height + slot.y) / 2 });
+                  return <circle className="match-analysis-ours" cx={x} cy={y} key={slot.id} r="13" />;
+                })}
+                {formationSlots(gameFormat, opponent).map((slot) => {
+                  const { x, y } = projectPitch({ x: pitchSize.width - slot.x, y: (pitchSize.height - slot.y) / 2 });
+                  return <circle className="match-analysis-theirs" cx={x} cy={y} key={slot.id} r="13" />;
+                })}
               </svg>
               <p className="match-analysis-legend">
                 <span className="ours">Ton équipe</span> <span className="theirs">Adversaire</span>

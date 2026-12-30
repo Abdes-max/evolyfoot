@@ -1,9 +1,10 @@
 import { colors, radii, spacing } from "@evolyfoot/design-tokens";
-import { defaultTrainingTime, sortTrainingDays, type TrainingDay, type TrainingSlotSchedule } from "@evolyfoot/domain";
+import { defaultTrainingTime, scheduleSettingsLabel, sortTrainingDays, type TrainingDay, type TrainingSlotSchedule } from "@evolyfoot/domain";
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { PlaceInput } from "./place-input";
+import { SessionSettingsFields } from "./session-settings";
 import { themedStyles } from "../lib/themed-styles";
 
 // Une ligne par jour d'entraînement : heure (HH:MM) et lieu repris par toutes les séances de ce jour
@@ -45,6 +46,7 @@ export function TrainingScheduleFields({
               />
             </View>
             <PlaceInput onChange={(location) => update(day, { location })} value={entry.location} />
+            <SessionSettingsFields onChange={(settings) => update(day, settings)} value={entry} />
           </View>
         );
       })}
@@ -66,11 +68,13 @@ export function TrainingScheduleBlock({
   const { apiRequest } = useAuth();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<TrainingSlotSchedule[]>([...schedule]);
+  // La durée et la routine valent pour les prochaines séances préparées ; pour celles qui le sont déjà, le coach choisit.
+  const [applyToPrepared, setApplyToPrepared] = useState(false);
   const [error, setError] = useState("");
 
   async function save() {
     setError("");
-    const response = await apiRequest("/api/season-program/schedule", { method: "PUT", body: JSON.stringify({ schedule: draft }) });
+    const response = await apiRequest("/api/season-program/schedule", { method: "PUT", body: JSON.stringify({ schedule: draft, applyToPrepared }) });
     const body = await response?.json().catch(() => null);
     if (!response?.ok || !body?.program) {
       setError(body?.error ?? "Les créneaux n’ont pas été enregistrés.");
@@ -90,6 +94,7 @@ export function TrainingScheduleBlock({
             hitSlop={8}
             onPress={() => {
               setDraft([...schedule]);
+              setApplyToPrepared(false);
               setEditing(true);
             }}
           >
@@ -101,6 +106,15 @@ export function TrainingScheduleBlock({
         <>
           <TrainingScheduleFields onChange={setDraft} trainingDays={trainingDays} value={draft} />
           <Text style={styles.muted}>Les séances déjà préparées et à venir prendront ces horaires et ces lieux.</Text>
+          <View style={styles.apply}>
+            <Text style={styles.applyText}>Appliquer aussi la durée et la routine aux séances à venir déjà préparées</Text>
+            <Switch
+              accessibilityLabel="Appliquer aussi la durée et la routine aux séances à venir déjà préparées"
+              onValueChange={setApplyToPrepared}
+              trackColor={{ true: colors.primary, false: colors.line }}
+              value={applyToPrepared}
+            />
+          </View>
           <TouchableOpacity accessibilityRole="button" onPress={() => void save()} style={styles.primary}>
             <Text style={styles.primaryText}>Enregistrer mes créneaux</Text>
           </TouchableOpacity>
@@ -118,6 +132,7 @@ export function TrainingScheduleBlock({
             <Text key={day} style={styles.summary}>
               <Text style={styles.day}>{day}</Text> · {entry.time}
               {entry.location ? ` · ${entry.location}` : ""}
+              {scheduleSettingsLabel(entry) ? ` · ${scheduleSettingsLabel(entry)}` : ""}
             </Text>
           );
         })
@@ -156,6 +171,8 @@ const styles = themedStyles(() =>
     },
     blockHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     title: { color: colors.ink, fontSize: 15, fontWeight: "900" },
+    apply: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 },
+    applyText: { flex: 1, color: colors.ink, fontSize: 13 },
     summary: { color: colors.muted, fontSize: 13 },
     muted: { color: colors.muted, fontSize: 12.5 },
     link: { color: colors.primary, fontSize: 13, fontWeight: "800" },

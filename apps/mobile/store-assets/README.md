@@ -8,7 +8,7 @@
 | `app-store/screenshots-6.5in/`     | 1242 × 2688 | iPhone 6,5" (facultatif)                       |
 | `app-store/screenshots-ipad-13in/` | 2064 × 2752 | iPad 13" (obligatoire, `supportsTablet: true`) |
 
-Cinq écrans : accueil, saison guidée, séance type avec schémas, bibliothèque, matchs.
+Huit écrans : accueil, saison guidée, séance type avec schémas, bibliothèque, matchs, composition, puis accueil et séance en thème clair.
 
 ## Régénérer
 

@@ -116,26 +116,24 @@ describe("training session editing", () => {
     expect(replaceSessionActivity(session, 0).blocks[0].activity.id).not.toBe(session.blocks[0].activity.id);
   });
 
-  it("valide uniquement une durée totale entre 60 et 90 minutes", () => {
+  it("valide uniquement une durée totale entre 60 et 120 minutes", () => {
     const sixty = adjustBlockDuration(session, 2, -15);
-    const ninety = adjustBlockDuration(session, 2, 15);
-    const belowSixty = adjustBlockDuration(sixty, 0, -5);
-    const aboveNinety = adjustBlockDuration(ninety, 0, 5);
+    const longest = adjustBlockDuration(session, 2, 45);
 
     expect(getSessionDuration(sixty)).toBe(60);
-    expect(getSessionDuration(ninety)).toBe(90);
+    expect(getSessionDuration(longest)).toBe(120);
     expect(canValidateSession(sixty)).toBe(true);
-    expect(canValidateSession(ninety)).toBe(true);
-    expect(canValidateSession(belowSixty)).toBe(false);
-    expect(canValidateSession(aboveNinety)).toBe(false);
+    expect(canValidateSession(longest)).toBe(true);
+    expect(canValidateSession(adjustBlockDuration(sixty, 0, -5))).toBe(false);
+    expect(canValidateSession(adjustBlockDuration(longest, 0, 5))).toBe(false);
   });
 });
 
 describe("bibliothèque d'exercices", () => {
   it("expose les activités maison et celles de la programmation, chacune avec un schéma tactique et un contenu de coaching complet", () => {
-    expect(trainingActivityCatalogue).toHaveLength(216);
-    expect(new Set(trainingActivityCatalogue.map((activity) => activity.id)).size).toBe(216);
-    expect(new Set(trainingActivityCatalogue.map((activity) => activity.title)).size).toBe(216);
+    expect(trainingActivityCatalogue).toHaveLength(242);
+    expect(new Set(trainingActivityCatalogue.map((activity) => activity.id)).size).toBe(242);
+    expect(new Set(trainingActivityCatalogue.map((activity) => activity.title)).size).toBe(242);
 
     for (const activity of trainingActivityCatalogue) {
       expect(activity.rules.length).toBeGreaterThan(0);

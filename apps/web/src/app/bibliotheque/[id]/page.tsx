@@ -1,16 +1,9 @@
-import { activityCategoryLabels, findTrainingActivity, trainingActivityCatalogue, type TrainingBlockKind } from "@evolyfoot/domain";
+import { activityCategoryLabels, activityKindLabel, findTrainingActivity, trainingActivityCatalogue } from "@evolyfoot/domain";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExerciseSheet } from "../../exercise-sheet";
 import { ExerciseFeedback } from "./exercise-feedback";
 import { SidebarNav } from "../../sidebar-nav";
-
-const kindLabels: Record<TrainingBlockKind, string> = {
-  welcome: "Accueil",
-  activation: "Activation",
-  main: "Situation principale",
-  game: "Jeu",
-};
 
 interface ExercisePageProps {
   params: Promise<{ id: string }>;
@@ -46,7 +39,7 @@ export default async function ExercisePage({ params }: ExercisePageProps) {
         </header>
 
         <div className="exercise-heading">
-          <span className="session-exercise-kind">{kindLabels[activity.kind]}</span>
+          <span className="session-exercise-kind">{activityKindLabel(activity)}</span>
           <h1 className="session-exercise-title">{activity.title}</h1>
           {activity.category ? <span className="activity-category-tag">Catégorie : {activityCategoryLabels[activity.category]}</span> : null}
         </div>

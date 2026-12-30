@@ -1,10 +1,19 @@
 "use client";
 
-import { scheduleForSlot, seasonSlotDate, sortTrainingDays, type AgeGroup, type TrainingDay, type TrainingSlotSchedule } from "@evolyfoot/domain";
+import {
+  programSessionPlan,
+  scheduleForSlot,
+  seasonSlotDate,
+  sortTrainingDays,
+  type AgeGroup,
+  type TrainingDay,
+  type TrainingSlotSchedule,
+} from "@evolyfoot/domain";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PlaceInput } from "../../../place-input";
+import { SessionSettingsFields, type SessionSettings } from "../../../session-settings";
 
 interface PrepareSeasonSessionProps {
   sessionNumber: number;
@@ -12,6 +21,8 @@ interface PrepareSeasonSessionProps {
   slot: number;
   // Exercices choisis à la place de ceux du programme (un par situation), `undefined` : ceux du programme.
   activityIds?: readonly string[];
+  // Durée et routine choisies, pour montrer la séance qui sera préparée.
+  onSettings?: (settings: SessionSettings) => void;
 }
 
 function pad(value: number): string {
@@ -30,7 +41,7 @@ function toTimeInput(date: Date): string {
 // « Préparer cette séance » : date du jour d'entraînement de la semaine, heure et lieu de son créneau
 // récurrent. Avec un créneau défini, ils se règlent sur le créneau uniquement (bloc « Mes créneaux »
 // de la saison) ; sans créneau, les champs restent à remplir.
-export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds }: PrepareSeasonSessionProps) {
+export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds, onSettings }: PrepareSeasonSessionProps) {
   const router = useRouter();
   const [team, setTeam] = useState<{ ageGroup: AgeGroup; playerCount: number } | null>(null);
   const [date, setDate] = useState("");
@@ -38,6 +49,9 @@ export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds }:
   const [location, setLocation] = useState("");
   // Créneau récurrent du jour de cette séance (null : pas encore défini, champs modifiables).
   const [recurring, setRecurring] = useState<(TrainingSlotSchedule & { dayLabel: string }) | null>(null);
+  // Durée et routine : celles du créneau, modifiables pour cette séance.
+  const [settings, setSettings] = useState<SessionSettings>({});
+  const programMinutes = programSessionPlan(sessionNumber)?.blocks.reduce((sum, block) => sum + block.durationMinutes, 0) ?? 75;
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState("");
   // Début de la préparation (ouverture de l'écran), pour l'indicateur « première séance en moins de 10 minutes ».
@@ -73,6 +87,7 @@ export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds }:
         setTime(fromSchedule.time);
         if (fromSchedule.location) setLocation(fromSchedule.location);
         setRecurring({ ...entry, dayLabel: day! });
+        setSettings({ durationMinutes: entry.durationMinutes, routine: entry.routine });
         return;
       }
       const sessions: Array<{ location: string | null; createdAt: string }> = sessionsBody?.sessions ?? [];
@@ -83,6 +98,8 @@ export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds }:
       cancelled = true;
     };
   }, [week, slot]);
+
+  useEffect(() => onSettings?.(settings), [onSettings, settings]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -108,6 +125,8 @@ export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds }:
         playerCount: team.playerCount,
         meetingAt: new Date(`${date}T${time}`).toISOString(),
         location,
+        ...(settings.durationMinutes !== undefined ? { durationMinutes: settings.durationMinutes } : {}),
+        ...(settings.routine ? { routine: settings.routine } : {}),
         ...(activityIds ? { activityIds } : {}),
         ...(preparationStart.current !== null ? { preparationSeconds: Math.round((Date.now() - preparationStart.current) / 1000) } : {}),
       }),
@@ -160,6 +179,7 @@ export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds }:
           </p>
         </>
       )}
+      <SessionSettingsFields onChange={setSettings} programMinutes={programMinutes} value={settings} />
       <button className="primary-button" disabled={state === "saving" || !date} type="submit">
         {state === "saving" ? "Préparation…" : "Préparer cette séance"}
       </button>

@@ -2,29 +2,28 @@
 
 import {
   activityCategoryLabels,
+  activityKindLabel,
   developmentThemes,
   type DevelopmentTheme,
   diagramTargets,
   type TrainingActivity,
   trainingActivityCatalogue,
+  type SkillFocus,
   type TrainingBlockKind,
 } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { TacticalDiagramView } from "../tactical-diagram";
 
-const kindLabels: Record<TrainingBlockKind, string> = {
-  welcome: "Accueil",
-  activation: "Activation",
-  main: "Situation principale",
-  game: "Jeu",
-};
-const kindFilters: ReadonlyArray<{ value: TrainingBlockKind | "all"; label: string }> = [
+type KindFilter = TrainingBlockKind | SkillFocus | "all";
+const kindFilters: ReadonlyArray<{ value: KindFilter; label: string }> = [
   { value: "all", label: "Toutes" },
   { value: "welcome", label: "Accueil" },
   { value: "activation", label: "Activation" },
   { value: "main", label: "Situation principale" },
   { value: "game", label: "Jeu" },
+  { value: "motricite", label: "Motricité" },
+  { value: "coordination", label: "Coordination" },
 ];
 
 const themeFilters: ReadonlyArray<DevelopmentTheme | "all"> = ["all", ...developmentThemes];
@@ -48,8 +47,11 @@ function matchesQuery(activity: TrainingActivity, query: string) {
 
 export function BibliothequeBrowser() {
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<TrainingBlockKind | "all">("all");
-  const [theme, setTheme] = useState<DevelopmentTheme | "all">("all");
+  const [kind, setKind] = useState<KindFilter>("all");
+  const [chosenTheme, setTheme] = useState<DevelopmentTheme | "all">("all");
+  // Les exercices de motricité et de coordination ne dépendent pas d’un thème de jeu.
+  const isSkill = kind === "motricite" || kind === "coordination";
+  const theme = isSkill ? "all" : chosenTheme;
   // Tout le catalogue par défaut ; le filtre garde une catégorie (et les exercices communs).
   const [category, setCategory] = useState<CategoryFilter>("all");
 
@@ -57,7 +59,7 @@ export function BibliothequeBrowser() {
     () =>
       trainingActivityCatalogue.filter(
         (activity) =>
-          (kind === "all" || activity.kind === kind) &&
+          (kind === "all" || (activity.skill ?? activity.kind) === kind) &&
           (theme === "all" || activity.compatibleThemes.includes(theme)) &&
           inCategory(activity, category) &&
           matchesQuery(activity, query),
@@ -102,13 +104,15 @@ export function BibliothequeBrowser() {
             </button>
           ))}
         </div>
-        <div className="bibliotheque-filters" role="group" aria-label="Filtrer par thème">
-          {themeFilters.map((filter) => (
-            <button aria-pressed={theme === filter} className={theme === filter ? "active" : ""} key={filter} onClick={() => setTheme(filter)} type="button">
-              {filter === "all" ? "Tous les thèmes" : filter}
-            </button>
-          ))}
-        </div>
+        {!isSkill && (
+          <div className="bibliotheque-filters" role="group" aria-label="Filtrer par thème">
+            {themeFilters.map((filter) => (
+              <button aria-pressed={theme === filter} className={theme === filter ? "active" : ""} key={filter} onClick={() => setTheme(filter)} type="button">
+                {filter === "all" ? "Tous les thèmes" : filter}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {activities.length === 0 ? (
@@ -122,7 +126,7 @@ export function BibliothequeBrowser() {
               </div>
               <div className="bibliotheque-card-body">
                 <div className="bibliotheque-card-meta">
-                  <span>{kindLabels[activity.kind]}</span>
+                  <span>{activityKindLabel(activity)}</span>
                   <span>{activity.fieldSize}</span>
                 </div>
                 {activity.category ? <span className="activity-category-tag">{activityCategoryLabels[activity.category]}</span> : null}

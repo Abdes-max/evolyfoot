@@ -1,4 +1,4 @@
-import { defaultFormationId, formationSlots, listFormations, maxSubstitutes, transferLineup, type MatchLineupAssignment } from "./match";
+import { defaultFormationId, formationSlots, listFormations, maxSubstitutes, parseLineupAssignment, transferLineup, type MatchLineupAssignment } from "./match";
 import { gameFormats, type GameFormat } from "./team";
 
 // Composition d'un tournoi ou d'un plateau : une seule feuille pour la journée (format de jeu,
@@ -27,20 +27,11 @@ export function parseCompetitionLineup(value: unknown): CompetitionLineup | null
   if (typeof value !== "object" || value === null) return null;
   const raw = value as Record<string, unknown>;
   if (!isGameFormat(raw.gameFormat) || typeof raw.formationId !== "string") return null;
-  const lineup = Array.isArray(raw.lineup)
-    ? raw.lineup.filter(
-        (entry): entry is MatchLineupAssignment =>
-          typeof entry === "object" &&
-          entry !== null &&
-          typeof (entry as MatchLineupAssignment).slotId === "string" &&
-          typeof (entry as MatchLineupAssignment).playerId === "string" &&
-          typeof (entry as MatchLineupAssignment).playerName === "string",
-      )
-    : [];
+  const lineup = (Array.isArray(raw.lineup) ? raw.lineup : []).map(parseLineupAssignment).filter((entry) => entry !== null);
   return {
     gameFormat: raw.gameFormat,
     formationId: raw.formationId,
-    lineup: lineup.map(({ slotId, playerId, playerName }) => ({ slotId, playerId, playerName })),
+    lineup,
     captainPlayerId: typeof raw.captainPlayerId === "string" ? raw.captainPlayerId : null,
     substitutePlayerIds: Array.isArray(raw.substitutePlayerIds) ? raw.substitutePlayerIds.filter((id): id is string => typeof id === "string") : [],
   };

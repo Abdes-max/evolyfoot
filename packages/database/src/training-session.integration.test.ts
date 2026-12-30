@@ -108,14 +108,14 @@ describe("PostgreSQL training session persistence", () => {
     await expect(database.prisma.trainingSessionRecord.count({ where: { educatorId: educator.id } })).resolves.toBe(0);
   });
 
-  it("does not create a record for a session outside 60-90 minutes", async () => {
+  it("does not create a record for a session outside 60-120 minutes", async () => {
     const educator = await createEducator("invalid-duration");
     const tooShort: TrainingSessionInput = {
       ...validInput,
       blocks: validInput.blocks.map((block) => ({ ...block, durationMinutes: 5 })),
     };
 
-    await expect(service.save(educator.id, tooShort)).rejects.toThrow("La séance doit durer entre 60 et 90 minutes.");
+    await expect(service.save(educator.id, tooShort)).rejects.toThrow("La séance doit durer entre 60 et 120 minutes.");
     await expect(database.prisma.trainingSessionRecord.count({ where: { educatorId: educator.id } })).resolves.toBe(0);
   });
 

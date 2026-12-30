@@ -33,7 +33,7 @@ import { ConvocationActions } from "../../convocation-actions";
 import { MatchConvocationPlanning } from "./match-convocation-planning";
 import { selectionSummary } from "../../selection-summary";
 import { parseDatetimeInputValue, toDatetimeInputValue, withTimes } from "../../date-format";
-import { initials, MatchPitch } from "../match-pitch";
+import { firstName, initials, MatchPitch } from "../match-pitch";
 import { PlayerPicker } from "../player-picker";
 import { ConcernedPlayersPicker } from "../../concerned-players-picker";
 import { PlaceInput } from "../../place-input";
@@ -740,6 +740,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
               <MatchPitch
                 captainPlayerId={match.captainPlayerId}
                 lineup={match.lineup}
+                onLineupMove={locked ? undefined : (lineup) => persistLineup({ ...toPlan(match), lineup })}
                 onSlotAssign={locked ? undefined : assignSlot}
                 onCaptainChange={locked ? undefined : (playerId) => setCaptainPlayer(playerId ?? "")}
                 onSlotClear={locked ? undefined : (slotId) => assignSlot(slotId, "")}
@@ -761,6 +762,9 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
                     <div aria-label={label} className={`match-pitch-token ${player ? "filled" : "empty"}`} key={index}>
                       {!locked && <button aria-label={label} className="match-pitch-token-hit" onClick={() => setPickingBenchIndex(index)} type="button" />}
                       <span aria-hidden="true">{player ? initials(player.name) : "+"}</span>
+                      <span aria-hidden="true" className="match-pitch-token-name">
+                        {player ? firstName(player.name) : "Libre"}
+                      </span>
                     </div>
                   );
                 })}

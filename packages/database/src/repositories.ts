@@ -378,12 +378,13 @@ export interface TrainingSessionRepository {
   advanceCycle(educatorId: string): Promise<number>;
   findById(id: string, educatorId: string): Promise<PersistedTrainingSession | null>;
   // `updateMany` (filtre sur educatorId dans la même requête, voir PrismaMatchRepository.update
-  // pour le même principe) -- réservé aux détails (rendez-vous/lieu/description) et à la présence,
-  // jamais au contenu pédagogique de la séance (blocs), reconstruit uniquement via `create`.
+  // pour le même principe) -- détails (rendez-vous/lieu/description), présence, et blocs quand le coach
+  // applique la durée et la routine d'un créneau à ses séances déjà préparées.
   update(
     id: string,
     educatorId: string,
     input: {
+      blocks?: PersistedTrainingSessionBlock[];
       meetingAt?: Date | null;
       location?: string | null;
       description?: string | null;

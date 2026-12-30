@@ -1,10 +1,20 @@
 "use client";
 
-import { ballFrame, buildDiagramAnimation, diagramTargets, type AnimatedExercise, type AnimationPoint } from "@evolyfoot/domain";
+import {
+  ballFrame,
+  buildDiagramAnimation,
+  defaultStepSeconds,
+  diagramTargets,
+  stepFootprints,
+  stepMovement,
+  stepPose,
+  type AnimatedExercise,
+} from "@evolyfoot/domain";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { CourseShapes, LookMark } from "./course-shapes";
 import { DiagramTargetShape } from "./diagram-target";
+import { DiagramTurf } from "./match/pitch-turf";
 
-const stepSeconds = 1.7;
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 function subscribeToMotion(onChange: () => void): () => void {
@@ -20,14 +30,6 @@ function useReducedMotion(): boolean {
     () => window.matchMedia?.(reducedMotionQuery).matches ?? false,
     () => true,
   );
-}
-
-function easeInOut(value: number): number {
-  return value < 0.5 ? 2 * value * value : 1 - (-2 * value + 2) ** 2 / 2;
-}
-
-function mix(from: AnimationPoint, to: AnimationPoint, ratio: number): AnimationPoint {
-  return { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
 }
 
 export function TacticalPlayer({ exercise, seed }: { exercise: AnimatedExercise; seed: string }) {
@@ -55,19 +57,22 @@ export function TacticalPlayer({ exercise, seed }: { exercise: AnimatedExercise;
     const tick = (now: number) => {
       const elapsed = previous === null ? 0 : (now - previous) / 1000;
       previous = now;
-      setTime((current) => (current + (elapsed * speedRef.current) / stepSeconds) % steps.length);
+      setTime((current) => {
+        const seconds = steps[Math.min(Math.floor(current), steps.length - 1)]!.seconds ?? defaultStepSeconds;
+        return (current + (elapsed * speedRef.current) / seconds) % steps.length;
+      });
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, steps.length]);
+  }, [playing, steps]);
 
   const stepIndex = Math.min(Math.floor(time), steps.length - 1);
   const step = steps[stepIndex]!;
   const progress = time - stepIndex;
-  const movement = easeInOut(Math.min(progress / 0.85, 1));
+  const movement = stepMovement(progress);
   const passing = Math.max(0, Math.min((progress - 0.2) / 0.5, 1));
-  const at = (id: string): AnimationPoint => mix(step.from[id]!, step.to[id]!, movement);
+  const at = (id: string) => stepPose(step, id, progress);
   const active = new Set(step.activeIds);
 
   function goTo(index: number) {
@@ -84,15 +89,19 @@ export function TacticalPlayer({ exercise, seed }: { exercise: AnimatedExercise;
           role="img"
           viewBox={`0 0 ${diagram.width} ${diagram.height}`}
         >
-          <rect className="tactical-diagram-pitch" height={diagram.height - 8} rx="14" width={diagram.width - 8} x="4" y="4" />
+          <DiagramTurf diagram={diagram} />
           {diagram.marks?.map((mark, index) => (
             <rect className="tactical-diagram-mark" height={mark.height} key={`m-${index}`} rx="4" width={mark.width} x={mark.x} y={mark.y} />
           ))}
           {diagram.zones.map((zone, index) => (
             <rect className="tactical-diagram-zone" height={zone.height} key={index} rx="8" width={zone.width} x={zone.x} y={zone.y} />
           ))}
+          <CourseShapes diagram={diagram} />
           {targets.map((target, index) => (
             <DiagramTargetShape key={index} target={target} />
+          ))}
+          {stepFootprints(step, progress).map((print, index) => (
+            <circle className="course-footprint" cx={print.x} cy={print.y} key={`f-${index}`} opacity={print.strength} r="4" />
           ))}
           {step.pressers.map((press) => {
             const from = at(press.id);
@@ -105,7 +114,7 @@ export function TacticalPlayer({ exercise, seed }: { exercise: AnimatedExercise;
               trail && (
                 <line
                   className={`tactical-player-pass ${ball.kind}`}
-                  key={`${ball.kind}-${ball.fromId}`}
+                  key={`${ball.kind}-${ball.fromId}-${ball.toId}`}
                   x1={trail.from.x}
                   x2={trail.to.x}
                   y1={trail.from.y}
@@ -120,9 +129,10 @@ export function TacticalPlayer({ exercise, seed }: { exercise: AnimatedExercise;
               <g
                 className={active.has(token.id) ? "tactical-player-token" : "tactical-player-token idle"}
                 key={token.id}
-                transform={`translate(${point.x} ${point.y})`}
+                transform={`translate(${point.x} ${point.y - point.lift * 6})`}
               >
-                <circle className={`tactical-diagram-token ${token.role}`} r="13" />
+                <LookMark pose={point} />
+                <circle className={`tactical-diagram-token ${token.role}`} r={13 + point.lift * 1.5} />
                 <text className={`tactical-diagram-label ${token.role}`} textAnchor="middle" y="4">
                   {token.label}
                 </text>
@@ -136,7 +146,7 @@ export function TacticalPlayer({ exercise, seed }: { exercise: AnimatedExercise;
           {step.balls.map((ball) => {
             const frame = ballFrame(ball, at, passing);
             return (
-              <g key={`${ball.kind}-${ball.fromId}`}>
+              <g key={`${ball.kind}-${ball.fromId}-${ball.toId}`}>
                 {frame.holder && <circle className="tactical-player-ring" cx={frame.holder.x} cy={frame.holder.y} r="18" />}
                 <circle className="tactical-player-ball" cx={frame.ball.x + 9} cy={frame.ball.y - 9} r="4.5" />
               </g>

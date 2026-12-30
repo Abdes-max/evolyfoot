@@ -42,6 +42,9 @@ function readInput(body: unknown): PersonalExerciseInput | null {
   if (value.photo !== null && typeof value.photo !== "string") {
     return null;
   }
+  if (value.skill !== undefined && value.skill !== null && typeof value.skill !== "string") {
+    return null;
+  }
   return value as unknown as PersonalExerciseInput;
 }
 

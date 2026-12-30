@@ -1,11 +1,14 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   activityCategoryLabels,
+  activityKindLabel,
+  skillFocusLabels,
   developmentThemes,
   trainingActivityCatalogue,
   type ActivityCategory,
   type DevelopmentTheme,
   type PersonalExercise,
+  type SkillFocus,
   type TrainingActivity,
   type TrainingBlockKind,
 } from "@evolyfoot/domain";
@@ -18,7 +21,13 @@ import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 
-const kindFilters: readonly (TrainingBlockKind | "all")[] = ["all", "welcome", "activation", "main", "game"];
+type KindFilter = TrainingBlockKind | SkillFocus | "all";
+const kindFilters: readonly KindFilter[] = ["all", "welcome", "activation", "main", "game", "motricite", "coordination"];
+
+function kindFilterLabel(value: KindFilter): string {
+  if (value === "all") return "Toutes";
+  return value === "motricite" || value === "coordination" ? skillFocusLabels[value] : kindLabels[value];
+}
 const themeFilters: readonly (DevelopmentTheme | "all")[] = ["all", ...developmentThemes];
 
 // « U10-U11 » garde aussi les exercices communs aux quatre catégories, « U12-U13 » de même.
@@ -64,6 +73,7 @@ function Chips<Value extends string>({
 function Card({
   id,
   kind,
+  skill,
   meta,
   title,
   objective,
@@ -71,6 +81,7 @@ function Card({
 }: {
   id: string;
   kind: TrainingBlockKind;
+  skill?: SkillFocus | null;
   meta: string;
   title: string;
   objective: string;
@@ -79,7 +90,7 @@ function Card({
   return (
     <TouchableOpacity accessibilityRole="button" onPress={() => router.push(`/bibliotheque/${id}`)} style={styles.card}>
       <Text style={styles.meta}>
-        {kindLabels[kind].toUpperCase()} · {meta}
+        {activityKindLabel({ kind, skill }).toUpperCase()} · {meta}
       </Text>
       {category ? <Text style={styles.categoryTag}>{activityCategoryLabels[category]}</Text> : null}
       <Text style={styles.cardTitle}>{title}</Text>
@@ -103,8 +114,11 @@ export default function BibliothequeScreen() {
   const [copied, setCopied] = useState<readonly string[]>([]);
   const [copyError, setCopyError] = useState("");
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<TrainingBlockKind | "all">("all");
-  const [theme, setTheme] = useState<DevelopmentTheme | "all">("all");
+  const [kind, setKind] = useState<KindFilter>("all");
+  const [chosenTheme, setTheme] = useState<DevelopmentTheme | "all">("all");
+  // Les exercices de motricité et de coordination ne dépendent pas d’un thème de jeu.
+  const isSkill = kind === "motricite" || kind === "coordination";
+  const theme = isSkill ? "all" : chosenTheme;
   // Tout le catalogue par défaut ; le filtre garde une catégorie (et les exercices communs).
   const [category, setCategory] = useState<CategoryFilter>("all");
 
@@ -133,10 +147,10 @@ export default function BibliothequeScreen() {
 
   async function copy(exercise: SharedExercise) {
     setCopyError("");
-    const { kind, theme, title, objective, organization, instruction, observable, photo } = exercise;
+    const { kind, theme, title, objective, organization, instruction, observable, photo, skill } = exercise;
     const response = await apiRequest("/api/personal-exercises", {
       method: "POST",
-      body: JSON.stringify({ kind, theme, title, objective, organization, instruction, observable, photo }),
+      body: JSON.stringify({ kind, theme, title, objective, organization, instruction, observable, photo, skill }),
     });
     if (!response?.ok) {
       const body = await response?.json().catch(() => null);
@@ -151,7 +165,7 @@ export default function BibliothequeScreen() {
     () =>
       trainingActivityCatalogue.filter(
         (activity) =>
-          (kind === "all" || activity.kind === kind) &&
+          (kind === "all" || (activity.skill ?? activity.kind) === kind) &&
           (theme === "all" || activity.compatibleThemes.includes(theme)) &&
           inCategory(activity, category) &&
           matches(activity, query),
@@ -159,10 +173,10 @@ export default function BibliothequeScreen() {
     [category, kind, query, theme],
   );
   const mine = personal.filter(
-    (exercise) => (kind === "all" || exercise.kind === kind) && (theme === "all" || exercise.theme === theme) && matches(exercise, query),
+    (exercise) => (kind === "all" || (exercise.skill ?? exercise.kind) === kind) && (theme === "all" || exercise.theme === theme) && matches(exercise, query),
   );
   const fromClub = shared.filter(
-    (exercise) => (kind === "all" || exercise.kind === kind) && (theme === "all" || exercise.theme === theme) && matches(exercise, query),
+    (exercise) => (kind === "all" || (exercise.skill ?? exercise.kind) === kind) && (theme === "all" || exercise.theme === theme) && matches(exercise, query),
   );
 
   return (
@@ -180,14 +194,22 @@ export default function BibliothequeScreen() {
           value={query}
         />
         <Chips active={category} label={(value) => (value === "all" ? "Toutes catégories" : value)} onChange={setCategory} values={categoryFilters} />
-        <Chips active={kind} label={(value) => (value === "all" ? "Toutes" : kindLabels[value])} onChange={setKind} values={kindFilters} />
-        <Chips active={theme} label={(value) => (value === "all" ? "Tous les thèmes" : value)} onChange={setTheme} values={themeFilters} />
+        <Chips active={kind} label={kindFilterLabel} onChange={setKind} values={kindFilters} />
+        {!isSkill && <Chips active={theme} label={(value) => (value === "all" ? "Tous les thèmes" : value)} onChange={setTheme} values={themeFilters} />}
 
         {mine.length > 0 && (
           <>
             <Text style={styles.section}>Mes exercices</Text>
             {mine.map((exercise) => (
-              <Card id={exercise.id} key={exercise.id} kind={exercise.kind} meta={exercise.theme} objective={exercise.objective} title={exercise.title} />
+              <Card
+                id={exercise.id}
+                key={exercise.id}
+                kind={exercise.kind}
+                skill={exercise.skill}
+                meta={exercise.theme}
+                objective={exercise.objective}
+                title={exercise.title}
+              />
             ))}
           </>
         )}
@@ -197,7 +219,7 @@ export default function BibliothequeScreen() {
             {fromClub.map((exercise) => (
               <View key={exercise.id} style={styles.card}>
                 <Text style={styles.meta}>
-                  {kindLabels[exercise.kind].toUpperCase()} · {exercise.authorName}
+                  {activityKindLabel(exercise).toUpperCase()} · {exercise.authorName}
                 </Text>
                 <Text style={styles.cardTitle}>{exercise.title}</Text>
                 <Text numberOfLines={3} style={styles.muted}>
@@ -224,6 +246,7 @@ export default function BibliothequeScreen() {
             id={activity.id}
             key={activity.id}
             kind={activity.kind}
+            skill={activity.skill}
             meta={activity.fieldSize}
             objective={activity.objective}
             title={activity.title}

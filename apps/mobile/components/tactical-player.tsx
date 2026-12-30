@@ -1,26 +1,35 @@
 import { colors, radii } from "@evolyfoot/design-tokens";
-import { ballFrame, buildDiagramAnimation, diagramTargets, type AnimatedExercise, type AnimationPoint, type DiagramTokenRole } from "@evolyfoot/domain";
+import {
+  ballFrame,
+  buildDiagramAnimation,
+  courseColors,
+  defaultStepSeconds,
+  diagramColors,
+  diagramTargets,
+  stepFootprints,
+  stepMovement,
+  stepPose,
+  type AnimatedExercise,
+  type DiagramTokenRole,
+} from "@evolyfoot/domain";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Svg, { Circle, G, Line, Rect, Text as SvgText } from "react-native-svg";
+import { CourseShapes, LookMark } from "./course-shapes";
 import { DiagramTargetShape } from "./diagram-target";
+import { DiagramTurf } from "./pitch-turf";
 import { themedStyles } from "../lib/themed-styles";
 
 // Portage de la lecture anim√©e du web (apps/web/src/app/tactical-player.tsx) : m√™mes √©tapes
 // (buildDiagramAnimation), m√™me rythme et m√™mes couleurs que le sch√©ma fixe.
-const stepSeconds = 1.7;
-const pitch = { fill: "#152a22", stroke: "#2c463b" };
-const pressColor = "#ff8f7a";
-const tokenFill: Record<DiagramTokenRole, string> = { attacker: colors.primary, defender: pressColor, goalkeeper: "#ffffff" };
+const pressColor = diagramColors.press;
+const tokenFill: Record<DiagramTokenRole, string> = { attacker: colors.primary, defender: "#ff8f7a", goalkeeper: "#ffffff" };
+const tokenStroke: Record<DiagramTokenRole, string> = {
+  attacker: diagramColors.outline,
+  defender: diagramColors.outline,
+  goalkeeper: diagramColors.goalkeeperOutline,
+};
 const labelFill: Record<DiagramTokenRole, string> = { attacker: colors.primaryInk, defender: "#3a140c", goalkeeper: "#152a22" };
-
-function easeInOut(value: number): number {
-  return value < 0.5 ? 2 * value * value : 1 - (-2 * value + 2) ** 2 / 2;
-}
-
-function mix(from: AnimationPoint, to: AnimationPoint, ratio: number): AnimationPoint {
-  return { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio };
-}
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
@@ -65,19 +74,22 @@ export function TacticalPlayer({ exercise, seed, label = "Sch√©ma tactique anim√
     const tick = (now: number) => {
       const elapsed = previous === null ? 0 : (now - previous) / 1000;
       previous = now;
-      setTime((current) => (current + (elapsed * speedRef.current) / stepSeconds) % steps.length);
+      setTime((current) => {
+        const seconds = steps[Math.min(Math.floor(current), steps.length - 1)]!.seconds ?? defaultStepSeconds;
+        return (current + (elapsed * speedRef.current) / seconds) % steps.length;
+      });
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, steps.length]);
+  }, [playing, steps]);
 
   const stepIndex = Math.min(Math.floor(time), steps.length - 1);
   const step = steps[stepIndex]!;
   const progress = time - stepIndex;
-  const movement = easeInOut(Math.min(progress / 0.85, 1));
+  const movement = stepMovement(progress);
   const passing = Math.max(0, Math.min((progress - 0.2) / 0.5, 1));
-  const at = (id: string): AnimationPoint => mix(step.from[id]!, step.to[id]!, movement);
+  const at = (id: string) => stepPose(step, id, progress);
   const active = new Set(step.activeIds);
 
   function goTo(index: number) {
@@ -93,9 +105,9 @@ export function TacticalPlayer({ exercise, seed, label = "Sch√©ma tactique anim√
         style={[styles.frame, { aspectRatio: diagram.width / diagram.height }]}
       >
         <Svg height="100%" preserveAspectRatio="xMidYMid meet" viewBox={`0 0 ${diagram.width} ${diagram.height}`} width="100%">
-          <Rect fill={pitch.fill} height={diagram.height - 8} rx={14} stroke={pitch.stroke} strokeWidth={2} width={diagram.width - 8} x={4} y={4} />
+          <DiagramTurf diagram={diagram} />
           {diagram.marks?.map((mark, index) => (
-            <Rect fill="#5b8def" fillOpacity={0.22} height={mark.height} key={`m-${index}`} rx={4} width={mark.width} x={mark.x} y={mark.y} />
+            <Rect fill={diagramColors.mark} fillOpacity={0.2} height={mark.height} key={`m-${index}`} rx={4} width={mark.width} x={mark.x} y={mark.y} />
           ))}
           {diagram.zones.map((zone, index) => (
             <Rect
@@ -103,7 +115,7 @@ export function TacticalPlayer({ exercise, seed, label = "Sch√©ma tactique anim√
               height={zone.height}
               key={index}
               rx={8}
-              stroke={pitch.stroke}
+              stroke={diagramColors.zone}
               strokeDasharray="5 5"
               strokeWidth={1.5}
               width={zone.width}
@@ -111,24 +123,18 @@ export function TacticalPlayer({ exercise, seed, label = "Sch√©ma tactique anim√
               y={zone.y}
             />
           ))}
+          <CourseShapes diagram={diagram} />
           {targets.map((target, index) => (
             <DiagramTargetShape key={`t-${index}`} target={target} />
+          ))}
+          {stepFootprints(step, progress).map((print, index) => (
+            <Circle cx={print.x} cy={print.y} fill={courseColors.footprint} key={`f-${index}`} opacity={print.strength} r={4} />
           ))}
           {step.pressers.map((press) => {
             const from = at(press.id);
             const to = at(press.targetId);
             return (
-              <Line
-                key={`p-${press.id}`}
-                opacity={0.8}
-                stroke={pressColor}
-                strokeDasharray="4 5"
-                strokeWidth={1.4}
-                x1={from.x}
-                x2={to.x}
-                y1={from.y}
-                y2={to.y}
-              />
+              <Line key={`p-${press.id}`} opacity={0.8} stroke={pressColor} strokeDasharray="4 5" strokeWidth={2} x1={from.x} x2={to.x} y1={from.y} y2={to.y} />
             );
           })}
           {step.balls.map((ball) => {
@@ -136,11 +142,11 @@ export function TacticalPlayer({ exercise, seed, label = "Sch√©ma tactique anim√
             return (
               trail && (
                 <Line
-                  key={`l-${ball.kind}-${ball.fromId}`}
-                  opacity={0.75}
-                  stroke={ball.kind === "shot" ? colors.lime : "#ffffff"}
+                  key={`l-${ball.kind}-${ball.fromId}-${ball.toId}`}
+                  opacity={0.95}
+                  stroke={ball.kind === "shot" ? diagramColors.highlight : "#ffffff"}
                   strokeDasharray="5 5"
-                  strokeWidth={ball.kind === "shot" ? 2.2 : 1.6}
+                  strokeWidth={ball.kind === "shot" ? 2.4 : 2}
                   x1={trail.from.x}
                   x2={trail.to.x}
                   y1={trail.from.y}
@@ -152,8 +158,14 @@ export function TacticalPlayer({ exercise, seed, label = "Sch√©ma tactique anim√
           {diagram.tokens.map((token) => {
             const point = at(token.id);
             return (
-              <G key={token.id} opacity={active.has(token.id) ? 1 : 0.5} x={point.x} y={point.y}>
-                <Circle fill={tokenFill[token.role]} r={token.role === "goalkeeper" ? 12 : 13} />
+              <G key={token.id} opacity={active.has(token.id) ? 1 : 0.75} x={point.x} y={point.y - point.lift * 6}>
+                <LookMark pose={point} />
+                <Circle
+                  fill={tokenFill[token.role]}
+                  r={(token.role === "goalkeeper" ? 12 : 13) + point.lift * 1.5}
+                  stroke={tokenStroke[token.role]}
+                  strokeWidth={1.5}
+                />
                 <SvgText fill={labelFill[token.role]} fontSize={9} fontWeight="800" textAnchor="middle" y={4}>
                   {token.label}
                 </SvgText>
@@ -167,8 +179,8 @@ export function TacticalPlayer({ exercise, seed, label = "Sch√©ma tactique anim√
           {step.balls.map((ball) => {
             const frame = ballFrame(ball, at, passing);
             return (
-              <G key={`b-${ball.kind}-${ball.fromId}`}>
-                {frame.holder && <Circle cx={frame.holder.x} cy={frame.holder.y} fill="none" r={18} stroke={colors.lime} strokeWidth={2} />}
+              <G key={`b-${ball.kind}-${ball.fromId}-${ball.toId}`}>
+                {frame.holder && <Circle cx={frame.holder.x} cy={frame.holder.y} fill="none" r={18} stroke={diagramColors.highlight} strokeWidth={2} />}
                 <Circle cx={frame.ball.x + 9} cy={frame.ball.y - 9} fill="#ffffff" r={4.5} stroke="#0b131e" strokeWidth={1.2} />
               </G>
             );

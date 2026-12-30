@@ -1,4 +1,12 @@
-import { guidedSeasonCycle, parseTrainingSchedule, sortTrainingDays, validateSeasonPriorities } from "@evolyfoot/domain";
+import {
+  applyScheduleToBlocks,
+  guidedSeasonCycle,
+  keepScheduleSettings,
+  parseTrainingSchedule,
+  programBandOf,
+  sortTrainingDays,
+  validateSeasonPriorities,
+} from "@evolyfoot/domain";
 import { EducatorNotFoundError, ValidationError } from "./errors";
 import type { EducatorRepository, PersistedSeasonProgram, SeasonProgramRepository, TeamRepository, TrainingSessionRepository } from "./repositories";
 
@@ -46,13 +54,16 @@ export class SeasonProgramService {
       throw new EducatorNotFoundError();
     }
     const existing = await this.seasonProgramRepository.findForEducator(educatorId);
-    return this.seasonProgramRepository.upsertForEducator(educatorId, themes, existing?.startDate ?? now, parsedSchedule);
+    const nextSchedule = parsedSchedule && keepScheduleSettings(parsedSchedule, existing?.schedule ?? []);
+    return this.seasonProgramRepository.upsertForEducator(educatorId, themes, existing?.startDate ?? now, nextSchedule);
   }
 
   // Heure et lieu se règlent sur le créneau récurrent uniquement : les séances de la saison déjà
-  // préparées et à venir suivent le nouveau réglage de leur jour.
-  async saveSchedule(educatorId: string, schedule: unknown, now = new Date()): Promise<PersistedSeasonProgram> {
-    const parsed = readSchedule(schedule) ?? [];
+  // préparées et à venir suivent le nouveau réglage de leur jour. La durée et la routine ne changent
+  // ces séances que si le coach le demande (`applyToPrepared`).
+  async saveSchedule(educatorId: string, schedule: unknown, now = new Date(), applyToPrepared = false): Promise<PersistedSeasonProgram> {
+    const existing = await this.seasonProgramRepository.findForEducator(educatorId);
+    const parsed = keepScheduleSettings(readSchedule(schedule) ?? [], existing?.schedule ?? []);
     const program = await this.seasonProgramRepository.saveSchedule(educatorId, parsed);
     if (!program) {
       throw new ValidationError("Lance d’abord ta saison.");
@@ -68,6 +79,9 @@ export class SeasonProgramService {
         await this.trainingSessionRepository.update(session.id, educatorId, {
           meetingAt: atClubTime(session.meetingAt, entry.time),
           ...(entry.location ? { location: entry.location } : {}),
+          ...(applyToPrepared && !session.cancelledAt && (entry.durationMinutes !== undefined || entry.routine !== undefined)
+            ? { blocks: applyScheduleToBlocks(session.blocks, entry, { band: programBandOf(session.ageGroup), week: session.weekNumber, slot: session.slot }) }
+            : {}),
         });
       }
     }

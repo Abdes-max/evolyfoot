@@ -22,6 +22,9 @@ export interface MatchLineupAssignment {
   readonly slotId: string;
   readonly playerId: string;
   readonly playerName: string;
+  // Place choisie à la main (terrain débloqué), dans le même repère que MatchLineupSlot ; absente : celle de la formation.
+  readonly x?: number;
+  readonly y?: number;
 }
 
 export interface Formation {
@@ -199,6 +202,53 @@ export function createMatchPlan(opponent: string, dateLabel: string, venue: Matc
   };
 }
 
+export const pitchSize = { width: 300, height: 460 } as const;
+// Marge autour du terrain, pour qu'une pastille reste entière et attrapable.
+const pitchMargin = 22;
+
+export interface PitchPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+export function clampToPitch(point: PitchPoint): PitchPoint {
+  const clamp = (value: number, size: number) => Math.round(Math.min(size - pitchMargin, Math.max(pitchMargin, value)));
+  return { x: clamp(point.x, pitchSize.width), y: clamp(point.y, pitchSize.height) };
+}
+
+// Place d'un poste sur le terrain : celle choisie à la main pour son joueur, sinon celle de la formation.
+export function lineupPosition(slot: MatchLineupSlot, assignment?: MatchLineupAssignment): PitchPoint {
+  return assignment?.x !== undefined && assignment.y !== undefined ? { x: assignment.x, y: assignment.y } : { x: slot.x, y: slot.y };
+}
+
+// Déplace librement le joueur d'un poste : il garde son poste, seule sa place sur le terrain change.
+export function moveOnPitch(lineup: readonly MatchLineupAssignment[], slotId: string, point: PitchPoint): MatchLineupAssignment[] {
+  return lineup.map((assignment) => (assignment.slotId === slotId ? { ...assignment, ...clampToPitch(point) } : assignment));
+}
+
+function withoutPosition({ slotId, playerId, playerName }: MatchLineupAssignment): MatchLineupAssignment {
+  return { slotId, playerId, playerName };
+}
+
+export function hasFreePositions(lineup: readonly MatchLineupAssignment[]): boolean {
+  return lineup.some((assignment) => assignment.x !== undefined);
+}
+
+// Remet chaque joueur à la place prévue par la formation.
+export function resetPositions(lineup: readonly MatchLineupAssignment[]): MatchLineupAssignment[] {
+  return lineup.map(withoutPosition);
+}
+
+// Affectation reçue d'un client ou relue en base : champs connus seulement, place ramenée dans le terrain et ignorée si
+// elle est incomplète. `null` si la valeur n'a pas la forme attendue.
+export function parseLineupAssignment(value: unknown): MatchLineupAssignment | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { slotId, playerId, playerName, x, y } = value as Record<string, unknown>;
+  if (typeof slotId !== "string" || typeof playerId !== "string" || typeof playerName !== "string") return null;
+  const placed = typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y);
+  return { slotId, playerId, playerName, ...(placed ? clampToPitch({ x, y }) : {}) };
+}
+
 function withoutSlotAndPlayer(lineup: ReadonlyArray<MatchLineupAssignment>, slotId: string, playerId: string): MatchLineupAssignment[] {
   // Un joueur ne peut occuper qu'un seul poste à la fois : retire aussi toute affectation
   // précédente de ce même joueur ailleurs sur le terrain avant de le replacer sur `slotId`.
@@ -206,7 +256,9 @@ function withoutSlotAndPlayer(lineup: ReadonlyArray<MatchLineupAssignment>, slot
 }
 
 export function assignPlayerToSlot(plan: MatchPlan, slotId: string, player: { id: string; name: string }): MatchPlan {
-  const lineup = [...withoutSlotAndPlayer(plan.lineup, slotId, player.id), { slotId, playerId: player.id, playerName: player.name }];
+  // Le remplaçant d'un poste déplacé à la main prend la place de celui qu'il remplace.
+  const replaced = plan.lineup.find((assignment) => assignment.slotId === slotId);
+  const lineup = [...withoutSlotAndPlayer(plan.lineup, slotId, player.id), { ...replaced, slotId, playerId: player.id, playerName: player.name }];
   // Un joueur passe titulaire en quittant le banc, le cas échéant.
   const substitutePlayerIds = plan.substitutePlayerIds.filter((id) => id !== player.id);
   return { ...plan, lineup, substitutePlayerIds };
@@ -250,7 +302,8 @@ const roleOrder: readonly LineupRole[] = ["goalkeeper", "defender", "midfielder"
 // Reporte une composition sur d'autres postes (nouvelle formation ou nouveau format de jeu) : chaque
 // joueur garde son poste s'il existe encore, sinon prend le poste libre le plus proche de la même
 // ligne, sinon le plus proche sur le terrain (jamais les cages pour un joueur de champ). Les joueurs
-// sans place (moins de postes) sont rendus dans `leftOver`, dans l'ordre de la composition.
+// sans place (moins de postes) sont rendus dans `leftOver`, dans l'ordre de la composition. Les places choisies à la main
+// sont oubliées : la nouvelle formation s'affiche telle quelle.
 export function transferLineup(
   lineup: readonly MatchLineupAssignment[],
   fromSlots: readonly MatchLineupSlot[],
@@ -262,7 +315,7 @@ export function transferLineup(
   const fromById = new Map(fromSlots.map((slot) => [slot.id, slot]));
   const take = (assignment: MatchLineupAssignment, slot: MatchLineupSlot) => {
     free.splice(free.indexOf(slot), 1);
-    placed.push({ ...assignment, slotId: slot.id });
+    placed.push({ ...withoutPosition(assignment), slotId: slot.id });
   };
   const distance = (a: MatchLineupSlot, b: MatchLineupSlot) => Math.hypot(a.x - b.x, a.y - b.y);
   const nearest = (from: MatchLineupSlot, candidates: readonly MatchLineupSlot[]) => [...candidates].sort((a, b) => distance(from, a) - distance(from, b))[0];

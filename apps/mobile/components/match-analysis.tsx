@@ -1,16 +1,15 @@
 import { colors, radii } from "@evolyfoot/design-tokens";
-import { analyzeMatchup, formationSlots, listFormations, type GameFormat, type LineBalance } from "@evolyfoot/domain";
+import { analyzeMatchup, formationSlots, listFormations, pitchSize, pitchView, projectPitch, type GameFormat, type LineBalance } from "@evolyfoot/domain";
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Svg, { Circle, Line, Rect } from "react-native-svg";
+import Svg, { Circle } from "react-native-svg";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { PitchTurf } from "./pitch-turf";
 
 const balanceLabels: Record<LineBalance, string> = { advantage: "Surnombre", even: "Égalité", disadvantage: "Infériorité" };
 const balanceColors: Record<LineBalance, string> = { advantage: colors.primary, even: colors.muted, disadvantage: colors.danger };
-const pitchWidth = 300;
-const pitchHeight = 460;
 const theirColor = "#ff8f7a";
 
 interface MatchAnalysisProps {
@@ -73,15 +72,16 @@ export function MatchAnalysis({ matchId, gameFormat, formationId, opponentFormat
           {analysis && (
             <>
               <View accessibilityLabel={`Ton ${formationId} face au ${opponent}`} accessibilityRole="image" style={styles.pitch}>
-                <Svg height="100%" viewBox={`0 0 ${pitchWidth} ${pitchHeight}`} width="100%">
-                  <Rect fill="#152a22" height={pitchHeight - 4} rx={10} stroke="#2c463b" strokeWidth={2} width={pitchWidth - 4} x={2} y={2} />
-                  <Line stroke="#2c463b" strokeWidth={2} x1={2} x2={pitchWidth - 2} y1={pitchHeight / 2} y2={pitchHeight / 2} />
-                  {formationSlots(gameFormat, formationId).map((slot) => (
-                    <Circle cx={slot.x} cy={pitchHeight / 2 + slot.y / 2} fill={colors.primary} key={`o-${slot.id}`} r={10} />
-                  ))}
-                  {formationSlots(gameFormat, opponent).map((slot) => (
-                    <Circle cx={pitchWidth - slot.x} cy={pitchHeight / 2 - slot.y / 2} fill={theirColor} key={`t-${slot.id}`} r={10} />
-                  ))}
+                <Svg height="100%" viewBox={`0 0 ${pitchView.width} ${pitchView.height}`} width="100%">
+                  <PitchTurf />
+                  {formationSlots(gameFormat, formationId).map((slot) => {
+                    const { x, y } = projectPitch({ x: slot.x, y: (pitchSize.height + slot.y) / 2 });
+                    return <Circle cx={x} cy={y} fill={colors.primary} key={`o-${slot.id}`} r={12} stroke="#ffffff" strokeWidth={2} />;
+                  })}
+                  {formationSlots(gameFormat, opponent).map((slot) => {
+                    const { x, y } = projectPitch({ x: pitchSize.width - slot.x, y: (pitchSize.height - slot.y) / 2 });
+                    return <Circle cx={x} cy={y} fill={theirColor} key={`t-${slot.id}`} r={12} stroke="#ffffff" strokeWidth={2} />;
+                  })}
                 </Svg>
               </View>
               <View style={styles.legend}>
@@ -136,7 +136,7 @@ const styles = themedStyles(() =>
     choiceText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
     choiceTextActive: { color: theirColor },
     error: { color: colors.danger, fontSize: 12, marginTop: 8 },
-    pitch: { width: "70%", alignSelf: "center", aspectRatio: pitchWidth / pitchHeight, marginTop: 16 },
+    pitch: { width: "70%", alignSelf: "center", aspectRatio: pitchView.width / pitchView.height, borderRadius: radii.lg, overflow: "hidden", marginTop: 16 },
     legend: { flexDirection: "row", justifyContent: "center", gap: 16, marginTop: 8 },
     legendItem: { fontSize: 12, fontWeight: "800" },
     summary: { fontSize: 13, lineHeight: 19, color: colors.ink, marginTop: 12, marginBottom: 6 },

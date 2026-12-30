@@ -9,7 +9,8 @@
   text-align: center;
   font-size: 12px;
   font-weight: 800;
-  color: var(--ink);
+  color: #fff;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
   z-index: 1;
 }
 .tactical-diagram svg {
@@ -17,33 +18,30 @@
   width: 100%;
 }
 
-.tactical-diagram-pitch {
-  fill: #152a22;
-  stroke: #2c463b;
-  stroke-width: 2;
-}
+/* Couleurs posées sur la pelouse claire : les mêmes que diagramColors (packages/domain/src/pitch-view.ts). */
 .tactical-diagram-mark {
-  fill: #5b8def;
-  opacity: 0.22;
+  fill: #fff;
+  opacity: 0.2;
 }
 
 .tactical-diagram-zone {
   fill: none;
-  stroke: #2c463b;
+  stroke: #fff;
   stroke-width: 1.5;
   stroke-dasharray: 5 5;
 }
 .tactical-diagram-arrow {
-  stroke: var(--accent);
+  stroke: #fff;
   stroke-width: 2.2;
   fill: none;
 }
 .tactical-diagram-arrowhead {
-  fill: var(--accent);
+  fill: #fff;
 }
 
 .tactical-diagram-token {
-  stroke: none;
+  stroke: #fff;
+  stroke-width: 1.5;
 }
 .tactical-diagram-token.attacker {
   fill: var(--accent);
@@ -53,6 +51,7 @@
 }
 .tactical-diagram-token.goalkeeper {
   fill: #ffffff;
+  stroke: #152a22;
 }
 
 .tactical-diagram-label {

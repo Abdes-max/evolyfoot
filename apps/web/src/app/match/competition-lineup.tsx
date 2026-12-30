@@ -17,7 +17,7 @@ import {
   type MatchPlan,
 } from "@evolyfoot/domain";
 import { useState } from "react";
-import { initials, MatchPitch } from "./match-pitch";
+import { firstName, initials, MatchPitch } from "./match-pitch";
 import { PlayerPicker, type PickablePlayer } from "./player-picker";
 
 // Les opérations de composition du domaine travaillent sur un MatchPlan : seuls les champs de la feuille comptent ici.
@@ -168,6 +168,7 @@ export function CompetitionLineupEditor({
         captainPlayerId={value.captainPlayerId}
         lineup={value.lineup}
         onCaptainChange={readOnly ? undefined : (playerId) => void persist({ ...value, captainPlayerId: playerId })}
+        onLineupMove={readOnly ? undefined : (lineup) => void persist({ ...value, lineup })}
         onSlotAssign={readOnly ? undefined : assignSlot}
         onSlotClear={readOnly ? undefined : (slotId) => void persist(fromPlan(value, clearSlot(asPlan(value), slotId)))}
         roster={players}
@@ -185,6 +186,9 @@ export function CompetitionLineupEditor({
               <div aria-label={label} className={`match-pitch-token ${playerId ? "filled" : "empty"}`} key={index}>
                 {!readOnly && <button aria-label={label} className="match-pitch-token-hit" onClick={() => setPickingBenchIndex(index)} type="button" />}
                 <span aria-hidden="true">{playerId ? initials(nameOf(playerId)) : "+"}</span>
+                <span aria-hidden="true" className="match-pitch-token-name">
+                  {playerId ? firstName(nameOf(playerId)) : "Libre"}
+                </span>
               </div>
             );
           })}

@@ -765,6 +765,8 @@ model PersonalExerciseRecord {
   instruction  String
   observable   String
   photo        String?
+  // « motricite » ou « coordination » ; vide pour un exercice de jeu.
+  skill        String?
   createdAt    DateTime @default(now()) @map("created_at")
 
   @@index([educatorId])
