@@ -3,6 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, SafeAreaView } from "react-native";
 import { useAuth } from "../lib/auth-context";
+import { eventRouteForLink } from "../lib/event-link";
 import { readUnread } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
@@ -20,6 +21,8 @@ interface NotificationItem {
 
 function routeFor(item: Pick<NotificationItem, "kind" | "link">): string | null {
   const link = item.link;
+  const event = eventRouteForLink(link);
+  if (event) return event;
   // Demande d’accès d’un tuteur : la fiche du joueur, où l’accepter ou la refuser.
   if (item.kind === "tutor-request") {
     const player = link.match(/^\/equipe\/([^/?#]+)/)?.[1];
@@ -30,7 +33,7 @@ function routeFor(item: Pick<NotificationItem, "kind" | "link">): string | null 
   return player ? `/messages/${player}` : null;
 }
 
-// Alertes du coach : messages des joueurs et de leurs parents. Toucher une alerte ouvre le fil.
+// Alertes du coach : messages des joueurs et de leurs parents, réponses aux convocations. Toucher une alerte ouvre le fil ou la fiche.
 export default function NotificationsScreen() {
   const headerHeight = usePhotoHeaderHeight();
   const { apiRequest, sessionToken } = useAuth();

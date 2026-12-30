@@ -3,7 +3,7 @@ export const notificationCategories = ["messages", "evaluations", "requests"] as
 export type NotificationCategory = (typeof notificationCategories)[number];
 
 export const notificationCategoryLabels: Record<NotificationCategory, { label: string; hint: string }> = {
-  messages: { label: "Messages", hint: "Un message du coach, d’un joueur ou d’un parent." },
+  messages: { label: "Messages", hint: "Un message du coach, d’un joueur ou d’un parent, convocations comprises." },
   evaluations: { label: "Évaluations", hint: "Une nouvelle évaluation de ton coach." },
   requests: { label: "Demandes de suivi", hint: "Un compte demande à suivre un joueur." },
 };
@@ -47,6 +47,8 @@ const categoryOfKind: Readonly<Record<string, NotificationCategory>> = {
   message: "messages",
   evaluation: "evaluations",
   "tutor-request": "requests",
+  // Réponse d’un joueur à une convocation : même réglage que les messages, « convocations comprises ».
+  "convocation-reply": "messages",
 };
 
 // Faut-il prévenir par push pour ce type de notification ? Un type inconnu prévient toujours.

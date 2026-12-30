@@ -1,9 +1,10 @@
 import { EducatorNotFoundError, ValidationError } from "@evolyfoot/database";
-import type { CompetitionKind } from "@evolyfoot/database";
+import type { CompetitionKind, ConvocationReplyNotice } from "@evolyfoot/database";
 import { attendanceStatuses } from "@evolyfoot/domain";
 import type { AttendanceStatus } from "@evolyfoot/domain";
 import type { PublicAccount } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
+import { notificationServiceFor } from "./notifications";
 
 export interface PlayerRsvpGateway {
   respondToMatch(playerAccountId: string, matchId: string, status: AttendanceStatus, comment?: string | null): Promise<void>;
@@ -158,20 +159,27 @@ export async function createPlayerRsvpGateway(): Promise<{ gateway: PlayerRsvpGa
   const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const educatorRepository = new PrismaEducatorRepository(database.prisma);
   const playerRepository = new PrismaPlayerRepository(database.prisma);
+  const notifications = await notificationServiceFor(database);
+  const onReply = (notice: ConvocationReplyNotice) => notifications.onConvocationReply(notice);
   const service = new PlayerRsvpService(
     educatorRepository,
     playerRepository,
     new PrismaMatchRepository(database.prisma),
     new PrismaTrainingSessionRepository(database.prisma),
     new PrismaTrainingConvocationRepository(database.prisma),
+    onReply,
+    console.error,
   );
-  // Répondre n'envoie aucun message : le dépôt des messages n'est là que pour le constructeur.
+  // Répondre n'envoie aucun message (le coach reçoit une notification) : le dépôt des messages n'est là que pour le constructeur.
   const competitions = new CompetitionConvocationService(
     educatorRepository,
     playerRepository,
     new PrismaTournamentRepository(database.prisma),
     new PrismaPlateauRepository(database.prisma),
     new PrismaMessageRepository(database.prisma),
+    undefined,
+    onReply,
+    console.error,
   );
 
   return {

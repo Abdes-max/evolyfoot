@@ -817,7 +817,7 @@ export interface PersistedMessage {
   createdAt: Date;
 }
 
-export type NotificationKind = "message" | "evaluation" | "tutor-request";
+export type NotificationKind = "message" | "evaluation" | "tutor-request" | "convocation-reply";
 
 export interface NotificationInput {
   recipientId: string;
@@ -862,7 +862,18 @@ export interface NotificationPreferenceRepository {
   save(educatorId: string, preferences: NotificationPreferences): Promise<void>;
 }
 
+// Sujet d’un message envoyé par l’appli au nom du coach : il donne à l’alerte son titre et l’écran à
+// ouvrir. Il n’est pas enregistré ; absent, c’est un message écrit à la main.
+export type MessageTopic = "convocation" | "convocation-reminder" | "cancellation";
+
 export interface MessageRepository {
   listByPlayer(educatorId: string, playerId: string): Promise<PersistedMessage[]>;
-  create(input: { educatorId: string; playerId: string; authorRole: MessageAuthorRole; authorName: string; text: string }): Promise<PersistedMessage>;
+  create(input: {
+    educatorId: string;
+    playerId: string;
+    authorRole: MessageAuthorRole;
+    authorName: string;
+    text: string;
+    topic?: MessageTopic;
+  }): Promise<PersistedMessage>;
 }

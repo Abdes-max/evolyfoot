@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { AuthService } from "./auth-service";
 import { createDatabaseClient } from "./client";
 import { EducatorNotFoundError, ValidationError } from "./errors";
+import type { ConvocationReplyNotice } from "./notification-service";
 import { PlayerInviteService } from "./player-invite-service";
 import { TutorService } from "./tutor-service";
 import { PlayerRsvpService } from "./player-rsvp-service";
@@ -96,6 +97,35 @@ describe("PlayerRsvpService", () => {
     expect(mine).toMatchObject({ playerName: `${testRun}-rsvp-player`, status: "injured", present: false });
     const theirs = reloaded!.attendance!.find((entry) => entry.playerId === other.id);
     expect(theirs).toMatchObject({ present: true });
+  });
+
+  it("tells the coach about the reply, and keeps the reply when that fails", async () => {
+    const { coach, player, tutorAccountId } = await createTutorAccount("notice");
+    const match = await matchRepository.create(coach.id, { opponent: "US Vallée", dateLabel: "Samedi", venue: "home", gameFormat: 8, formationId: "3-3-1" });
+    await matchRepository.update(match.id, coach.id, { convokedAt: new Date() });
+    const notices: ConvocationReplyNotice[] = [];
+    const errors: unknown[] = [];
+    const service = new PlayerRsvpService(
+      educatorRepository,
+      playerRepository,
+      matchRepository,
+      trainingSessionRepository,
+      undefined,
+      async (notice) => {
+        notices.push(notice);
+        throw new Error("push indisponible");
+      },
+      (error) => errors.push(error),
+    );
+
+    await service.respondToMatch(tutorAccountId, match.id, "sick", "Fièvre");
+
+    expect(notices).toEqual([
+      expect.objectContaining({ educatorId: coach.id, previous: undefined, event: "Match contre US Vallée, Samedi", link: `/match/${match.id}` }),
+    ]);
+    expect(notices[0]!.reply).toMatchObject({ playerId: player.id, status: "sick", comment: "Fièvre" });
+    expect(errors).toHaveLength(1);
+    expect((await matchRepository.findById(match.id, coach.id))!.attendance).toHaveLength(1);
   });
 
   it("responding twice replaces the previous answer rather than duplicating it", async () => {

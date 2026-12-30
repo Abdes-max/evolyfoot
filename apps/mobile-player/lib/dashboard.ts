@@ -4,6 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { apiFetch } from "./api";
 import { useAuth } from "./auth-context";
+import { syncReminders } from "./push";
 
 export interface Evaluation {
   id: string;
@@ -183,6 +184,13 @@ export function buildAgenda(dashboard: Dashboard, now: number, scope: "upcoming"
     .sort((a, b) => (a.date ? new Date(a.date).getTime() : Infinity) - (b.date ? new Date(b.date).getTime() : Infinity));
 }
 
+// Le rappel dit toujours de quel type d'événement il s'agit, sans dévoiler le contenu d'un entraînement.
+function reminderTitle(event: AgendaEvent): string {
+  if (event.kind === "training") return "Entraînement";
+  if (event.kind === "match") return event.title;
+  return `${event.kind === "plateau" ? "Plateau" : "Tournoi"} « ${event.title} »`;
+}
+
 // Fin de la semaine en cours (dimanche soir) : « Ma carte » n’affiche que ce qui tombe d’ici là.
 export function endOfCurrentWeek(now: number): number {
   const end = new Date(now);
@@ -206,7 +214,12 @@ export function useDashboard() {
     const response = await apiFetch("/api/joueur", { sessionToken }).catch(() => null);
     const body = await response?.json().catch(() => null);
     if (response?.ok && body?.dashboard) {
-      setDashboard(body.dashboard);
+      const loaded = body.dashboard as Dashboard;
+      setDashboard(loaded);
+      void syncReminders(
+        loaded.player.id,
+        buildAgenda(loaded, Date.now()).map((event) => ({ ...event, title: reminderTitle(event), answered: event.myStatus !== null })),
+      );
       setStatus("ready");
     } else if (response?.ok && body?.waiting) {
       setDashboard(null);

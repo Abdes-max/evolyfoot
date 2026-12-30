@@ -1,6 +1,8 @@
 import { createAttendanceEntry, isConcerned } from "@evolyfoot/domain";
 import type { AttendanceStatus } from "@evolyfoot/domain";
+import { matchWhen, trainingSessionWhen } from "./convocation-service";
 import { EducatorNotFoundError, ValidationError } from "./errors";
+import type { ConvocationReplyListener } from "./notification-service";
 import type { EducatorRepository, MatchRepository, PlayerRepository, TrainingSessionRepository } from "./repositories";
 import type { TrainingConvocationRepository } from "./training-convocation-repository";
 
@@ -17,6 +19,9 @@ export class PlayerRsvpService {
     private readonly trainingSessionRepository: TrainingSessionRepository,
     // Joueurs des entraînements ; absent, toute l'équipe peut répondre.
     private readonly convocationRepository?: Pick<TrainingConvocationRepository, "findSettings">,
+    // Prévient le coach de la réponse. Un échec ne fait jamais perdre la réponse enregistrée.
+    private readonly onReply?: ConvocationReplyListener,
+    private readonly log: (error: unknown) => void = () => undefined,
   ) {}
 
   async respondToMatch(playerAccountId: string, matchId: string, status: AttendanceStatus, comment?: string | null): Promise<void> {
@@ -47,8 +52,17 @@ export class PlayerRsvpService {
     // Le motif détaillé n'a de sens que pour une absence -- un commentaire laissé puis un
     // changement d'avis vers "Présent" ne doit pas laisser une justification obsolète affichée.
     const attendance = (match.attendance ?? []).filter((entry) => entry.playerId !== playerId);
-    attendance.push(createAttendanceEntry(playerId, owned.name, status, status === "present" ? null : comment));
+    const previous = (match.attendance ?? []).find((entry) => entry.playerId === playerId);
+    const reply = createAttendanceEntry(playerId, owned.name, status, status === "present" ? null : comment);
+    attendance.push(reply);
     await this.matchRepository.update(matchId, owned.educatorId, { attendance });
+    await this.onReply?.({
+      educatorId: owned.educatorId,
+      previous,
+      reply,
+      event: `Match contre ${match.opponent}, ${matchWhen(match)}`,
+      link: `/match/${matchId}`,
+    }).catch(this.log);
   }
 
   // Même principe que respondToMatch ci-dessus -- pas de blocage une fois la séance "passée" : à
@@ -79,7 +93,16 @@ export class PlayerRsvpService {
     }
 
     const attendance = (session.attendance ?? []).filter((entry) => entry.playerId !== playerId);
-    attendance.push(createAttendanceEntry(playerId, owned.name, status, status === "present" ? null : comment));
+    const previous = (session.attendance ?? []).find((entry) => entry.playerId === playerId);
+    const reply = createAttendanceEntry(playerId, owned.name, status, status === "present" ? null : comment);
+    attendance.push(reply);
     await this.trainingSessionRepository.update(sessionId, owned.educatorId, { attendance });
+    await this.onReply?.({
+      educatorId: owned.educatorId,
+      previous,
+      reply,
+      event: `Entraînement, ${trainingSessionWhen(session)}`,
+      link: `/session/${sessionId}`,
+    }).catch(this.log);
   }
 }

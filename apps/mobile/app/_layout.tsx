@@ -9,6 +9,7 @@ import { SetupGuide } from "../components/setup-guide";
 import { NotificationBell } from "../components/notification-bell";
 import { PagePhoto } from "../components/page-photo";
 import { AuthProvider, useAuth } from "../lib/auth-context";
+import { eventRouteForLink } from "../lib/event-link";
 import { fetchBilling, onBillingChanged, type BillingState } from "../lib/billing";
 import { inAppPurchaseAvailable } from "../lib/purchases";
 import { PHOTO_HEADER_SCREENS, useHeaderBandHeight } from "../lib/photo-header";
@@ -17,6 +18,9 @@ import { ThemeProvider, useTheme } from "../lib/theme";
 
 // Lien web d’une notification → écran de l’appli Coach.
 function routeForLink(link: string): string {
+  // Réponse à une convocation → fiche du match, de la séance, du tournoi ou du plateau.
+  const event = eventRouteForLink(link);
+  if (event) return event;
   // /equipe/:id (demande d’accès d’un tuteur) → fiche du joueur, où l’accepter ou la refuser.
   const rosterPlayer = link.match(/^\/equipe\/([^/?#]+)/)?.[1];
   if (rosterPlayer) return `/equipe/${rosterPlayer}`;
