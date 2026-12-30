@@ -2,6 +2,7 @@ import { isPushEnabled, parseNotificationPreferences, pushText, type Notificatio
 import { ValidationError } from "./errors";
 import type {
   MessageRepository,
+  MessageTopic,
   NotificationInput,
   NotificationKind,
   NotificationPreferenceRepository,
@@ -24,6 +25,21 @@ export interface FollowRequestNotice {
   accountName: string;
 }
 
+const topicTitles: Record<MessageTopic, string> = {
+  convocation: "Convocation : présent ou absent ?",
+  "convocation-reminder": "Rappel : réponds à ta convocation",
+  cancellation: "Annulation",
+};
+
+// Le titre dit déjà « Convocation » et demande la réponse : le corps ne garde que l'événement, la date et le lieu.
+function topicBody(text: string): string {
+  const body = text
+    .replace(/^(Rappel — )?(Convocation|Annulation) : /, "")
+    .replace(/ Merci de répondre présent ou absent dans l'appli\.$/, "")
+    .trim();
+  return body.charAt(0).toUpperCase() + body.slice(1);
+}
+
 const bodyMaxLength = 140;
 
 function excerpt(text: string): string {
@@ -41,7 +57,7 @@ export class NotificationService {
   ) {}
 
   // Un message dans un fil coach-joueur (messagerie ou convocation) prévient l'autre côté.
-  async onMessage(message: Pick<PersistedMessage, "educatorId" | "playerId" | "authorRole" | "authorName" | "text">): Promise<void> {
+  async onMessage(message: Pick<PersistedMessage, "educatorId" | "playerId" | "authorRole" | "authorName" | "text">, topic?: MessageTopic): Promise<void> {
     if (message.authorRole === "player") {
       const recipients = await this.notificationRepository.coachRecipients(message.educatorId);
       await this.notify(
@@ -63,10 +79,11 @@ export class NotificationService {
         accounts.map((recipientId) => ({
           recipientId,
           kind: "message" as const,
-          title: `Message de ${message.authorName}`,
-          body: excerpt(message.text),
-          // L’enfant concerné : un compte qui suit plusieurs enfants ouvre la bonne discussion.
-          link: `/joueur/messages?enfant=${message.playerId}`,
+          title: topic ? topicTitles[topic] : `Message de ${message.authorName}`,
+          body: excerpt(topic ? topicBody(message.text) : message.text),
+          // L’enfant concerné : un compte qui suit plusieurs enfants ouvre la bonne discussion. Une
+          // convocation ouvre le calendrier, là où se donne la réponse.
+          link: `/joueur/${topic ? "calendrier" : "messages"}?enfant=${message.playerId}`,
           threadPlayerId: message.playerId,
         })),
       );
@@ -196,7 +213,7 @@ export class NotifyingMessageRepository implements MessageRepository {
 
   async create(input: Parameters<MessageRepository["create"]>[0]): Promise<PersistedMessage> {
     const message = await this.inner.create(input);
-    await this.notifications.onMessage(message).catch(this.log);
+    await this.notifications.onMessage(message, input.topic).catch(this.log);
     return message;
   }
 }

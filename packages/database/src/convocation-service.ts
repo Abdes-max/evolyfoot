@@ -143,7 +143,16 @@ export class ConvocationService {
     }
     const text = options.onlyPending ? `Rappel — ${matchConvocationText(match)}` : matchConvocationText(match);
     await Promise.all(
-      convoked.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),
+      convoked.map((player) =>
+        this.messageRepository.create({
+          educatorId,
+          playerId: player.id,
+          authorRole: "coach",
+          authorName: educator.displayName,
+          text,
+          topic: options.onlyPending ? "convocation-reminder" : "convocation",
+        }),
+      ),
     );
     // Partie (à la main ou par le planificateur) : plus de planification en attente.
     await this.matchRepository.update(matchId, educatorId, { convokedAt: this.now(), convocationScheduledAt: null });
@@ -193,7 +202,9 @@ export class ConvocationService {
     }
     const text = trainingSessionConvocationText(session);
     await Promise.all(
-      roster.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),
+      roster.map((player) =>
+        this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text, topic: "convocation" }),
+      ),
     );
     // La séance passe de « programmée » à « convoquée » ; en « présent par défaut », chaque joueur
     // qui n'a pas encore répondu est compté présent jusqu'à ce qu'il signale son absence.
@@ -242,7 +253,9 @@ export class ConvocationService {
     const text = `Annulation : le match contre ${match.opponent} (${when}${where}) est annulé.${reason ? ` ${reason}` : ""}`;
     const roster = match.convokedAt ? concernedPlayers(await this.playerRepository.listByEducator(educatorId), match.selectedPlayerIds) : [];
     await Promise.all(
-      roster.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),
+      roster.map((player) =>
+        this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text, topic: "cancellation" }),
+      ),
     );
     await this.matchRepository.update(matchId, educatorId, { cancelledAt: this.now(), cancellationNote: reason });
     return {
@@ -286,7 +299,9 @@ export class ConvocationService {
     const text = trainingSessionCancellationText(session, reason);
     const roster = session.convokedAt ? concernedPlayers(fullRoster, settings?.playerIds) : [];
     await Promise.all(
-      roster.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),
+      roster.map((player) =>
+        this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text, topic: "cancellation" }),
+      ),
     );
     await this.trainingSessionRepository.update(sessionId, educatorId, { cancelledAt: this.now(), cancellationNote: reason });
     return {

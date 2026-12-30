@@ -2,7 +2,7 @@
   "expo": {
     "name": "EvolyFoot Coach",
     "slug": "evolyfoot-coach",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "orientation": "portrait",
     "scheme": "evolyfoot-coach",
     "icon": "./assets/icon.png",
@@ -33,6 +33,11 @@
       ],
       "@react-native-community/datetimepicker"
     ],
+    "extra": {
+      "eas": {
+        "projectId": "cc2ff0d1-32de-438d-9e31-34a5e7d78d83"
+      }
+    },
     "experiments": {
       "typedRoutes": true
     },
@@ -48,6 +53,7 @@
       }
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "package": "com.evolyfoot.coach",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

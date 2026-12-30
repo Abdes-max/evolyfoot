@@ -4,6 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { apiFetch } from "./api";
 import { useAuth } from "./auth-context";
+import { syncReminders } from "./push";
 
 export interface Evaluation {
   id: string;
@@ -206,7 +207,12 @@ export function useDashboard() {
     const response = await apiFetch("/api/joueur", { sessionToken }).catch(() => null);
     const body = await response?.json().catch(() => null);
     if (response?.ok && body?.dashboard) {
-      setDashboard(body.dashboard);
+      const loaded = body.dashboard as Dashboard;
+      setDashboard(loaded);
+      void syncReminders(
+        loaded.player.id,
+        buildAgenda(loaded, Date.now()).map((event) => ({ ...event, answered: event.myStatus !== null })),
+      );
       setStatus("ready");
     } else if (response?.ok && body?.waiting) {
       setDashboard(null);

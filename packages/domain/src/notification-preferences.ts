@@ -3,7 +3,7 @@ export const notificationCategories = ["messages", "evaluations", "requests"] as
 export type NotificationCategory = (typeof notificationCategories)[number];
 
 export const notificationCategoryLabels: Record<NotificationCategory, { label: string; hint: string }> = {
-  messages: { label: "Messages", hint: "Un message du coach, d’un joueur ou d’un parent." },
+  messages: { label: "Messages", hint: "Un message du coach, d’un joueur ou d’un parent, convocations comprises." },
   evaluations: { label: "Évaluations", hint: "Une nouvelle évaluation de ton coach." },
   requests: { label: "Demandes de suivi", hint: "Un compte demande à suivre un joueur." },
 };

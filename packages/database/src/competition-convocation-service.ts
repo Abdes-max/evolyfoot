@@ -64,7 +64,16 @@ export class CompetitionConvocationService {
     const reminder = options.onlyPending ? "Rappel — " : "";
     const text = `${reminder}Convocation : ${kindLabels[kind]} « ${competition.name} », ${when}${where}. Merci de répondre présent ou absent dans l'appli.`;
     await Promise.all(
-      convoked.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),
+      convoked.map((player) =>
+        this.messageRepository.create({
+          educatorId,
+          playerId: player.id,
+          authorRole: "coach",
+          authorName: educator.displayName,
+          text,
+          topic: options.onlyPending ? "convocation-reminder" : "convocation",
+        }),
+      ),
     );
     await this.update(kind, competitionId, educatorId, { convokedAt: this.now() });
     return {
@@ -93,7 +102,9 @@ export class CompetitionConvocationService {
     const text = `Annulation : le ${kindLabels[kind]} « ${competition.name} » (${competitionWhen(competition)}${where}) est annulé.${reason ? ` ${reason}` : ""}`;
     const roster = competition.convokedAt ? concernedPlayers(await this.playerRepository.listByEducator(educatorId), competition.selectedPlayerIds) : [];
     await Promise.all(
-      roster.map((player) => this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text })),
+      roster.map((player) =>
+        this.messageRepository.create({ educatorId, playerId: player.id, authorRole: "coach", authorName: educator.displayName, text, topic: "cancellation" }),
+      ),
     );
     await this.update(kind, competitionId, educatorId, { cancelledAt: this.now(), cancellationNote: reason });
     return {

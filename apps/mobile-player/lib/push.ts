@@ -1,3 +1,4 @@
+import { convocationReminders, type ReminderEvent } from "@evolyfoot/domain";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
@@ -10,8 +11,11 @@ import { apiFetch } from "./api";
 // Les notifications reçues appli fermée ou téléphone verrouillé sont affichées par le système ; le serveur
 // applique déjà les catégories, le son et le masquage du texte (voir NotificationService).
 let foreground = { banner: true, sound: true };
+let remindersEnabled = true;
 
-export function applyForegroundPreferences(preferences: { inAppBanner: boolean; sound: boolean }): void {
+export function applyForegroundPreferences(preferences: { inAppBanner: boolean; sound: boolean; messages: boolean }): void {
+  remindersEnabled = preferences.messages;
+  if (!remindersEnabled) void cancelReminders();
   foreground = { banner: preferences.inAppBanner, sound: preferences.sound };
 }
 
@@ -31,6 +35,48 @@ async function loadPreferences(sessionToken: string): Promise<void> {
   if (body?.preferences) applyForegroundPreferences(body.preferences);
 }
 
+// Rappels de convocation programmés sur ce téléphone, un jeu par enfant suivi.
+const reminderPrefix = "convocation:";
+let reminderQueue: Promise<unknown> = Promise.resolve();
+
+async function removeReminders(prefix: string): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled.filter((item) => item.identifier.startsWith(prefix)).map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier)),
+  );
+}
+
+// Une mise à jour à la fois : deux en même temps annuleraient les rappels l'une de l'autre.
+function queueReminders(task: () => Promise<void>): Promise<void> {
+  const run = reminderQueue.then(task).catch(() => undefined);
+  reminderQueue = run;
+  return run;
+}
+
+export function cancelReminders(): Promise<void> {
+  return queueReminders(() => removeReminders(reminderPrefix));
+}
+
+// Recalculés à chaque lecture du calendrier : une réponse donnée ou une annulation retire le rappel.
+export function syncReminders(playerId: string, events: readonly ReminderEvent[]): Promise<void> {
+  return queueReminders(async () => {
+    await removeReminders(`${reminderPrefix}${playerId}:`);
+    if (!remindersEnabled || !(await Notifications.getPermissionsAsync()).granted) return;
+    for (const reminder of convocationReminders(events, Date.now())) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${reminderPrefix}${playerId}:${reminder.key}`,
+        content: {
+          title: reminder.title,
+          body: reminder.body,
+          sound: foreground.sound ? "default" : false,
+          data: { link: `/joueur/calendrier?enfant=${playerId}` },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.at, channelId: "default" },
+      });
+    }
+  });
+}
+
 let registeredToken: string | null = null;
 
 // Jeton push du téléphone, enregistré sur le compte connecté. Rien sur simulateur, sans
@@ -38,7 +84,7 @@ let registeredToken: string | null = null;
 async function registerForPush(sessionToken: string): Promise<void> {
   try {
     const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
-    if (!Device.isDevice || !projectId) return;
+    if (!Device.isDevice) return;
     if (Platform.OS === "android") {
       // Importance haute : bandeau déverrouillé ; visibilité publique : la notification s'affiche aussi sur l'écran verrouillé.
       await Notifications.setNotificationChannelAsync("default", {
@@ -49,7 +95,8 @@ async function registerForPush(sessionToken: string): Promise<void> {
     }
     const current = await Notifications.getPermissionsAsync();
     const status = current.granted ? "granted" : (await Notifications.requestPermissionsAsync()).status;
-    if (status !== "granted") return;
+    // Sans projet Expo, pas de push du serveur ; les rappels du téléphone n’ont besoin que de l’autorisation.
+    if (status !== "granted" || !projectId) return;
     const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
     await apiFetch("/api/push-devices", { method: "POST", sessionToken, body: JSON.stringify({ token, platform: Platform.OS }) });
     registeredToken = token;
@@ -63,6 +110,7 @@ export async function unregisterPush(sessionToken: string): Promise<void> {
   const token = registeredToken;
   registeredToken = null;
   Notifications.setBadgeCountAsync(0).catch(() => undefined);
+  await cancelReminders();
   if (token) await apiFetch("/api/push-devices", { method: "DELETE", sessionToken, body: JSON.stringify({ token }) }).catch(() => undefined);
 }
 

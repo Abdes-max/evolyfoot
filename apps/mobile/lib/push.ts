@@ -39,7 +39,7 @@ let registeredToken: string | null = null;
 async function registerForPush(sessionToken: string): Promise<void> {
   try {
     const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
-    if (!Device.isDevice || !projectId) return;
+    if (!Device.isDevice) return;
     if (Platform.OS === "android") {
       // Importance haute : bandeau déverrouillé ; visibilité publique : la notification s'affiche aussi sur l'écran verrouillé.
       await Notifications.setNotificationChannelAsync("default", {
@@ -50,7 +50,7 @@ async function registerForPush(sessionToken: string): Promise<void> {
     }
     const current = await Notifications.getPermissionsAsync();
     const status = current.granted ? "granted" : (await Notifications.requestPermissionsAsync()).status;
-    if (status !== "granted") return;
+    if (status !== "granted" || !projectId) return;
     const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
     await apiFetch("/api/push-devices", { method: "POST", sessionToken, body: JSON.stringify({ token, platform: Platform.OS }) });
     registeredToken = token;

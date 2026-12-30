@@ -216,4 +216,29 @@ describe("NotificationService", () => {
     expect(created.id).toBe("m-1");
     expect(errors).toHaveLength(1);
   });
+
+  it("une convocation demande la réponse et ouvre le calendrier, une annulation aussi", async () => {
+    const notifications = new InMemoryNotifications({}, { "player-1": "account-1" });
+    const inner: MessageRepository = {
+      listByPlayer: async () => [],
+      create: async (input) => ({ ...input, id: "m-1", createdAt: new Date() }) as PersistedMessage,
+    };
+    const repository = new NotifyingMessageRepository(inner, new NotificationService(notifications));
+    const base = { ...message, authorRole: "coach" as const, authorName: "Coach Sam" };
+    const text = "Convocation : match contre US Vallée, dimanche 3 janvier · 14:15 — Stade. Merci de répondre présent ou absent dans l'appli.";
+
+    await repository.create({ ...base, text, topic: "convocation" });
+    await repository.create({ ...base, text: `Rappel — ${text}`, topic: "convocation-reminder" });
+    await repository.create({ ...base, text: "Annulation : l'entraînement du mardi est annulé. Terrain gelé", topic: "cancellation" });
+    await repository.create({ ...base, text });
+
+    const link = "/joueur/calendrier?enfant=player-1";
+    const event = "Match contre US Vallée, dimanche 3 janvier · 14:15 — Stade.";
+    expect(notifications.records.map((record) => [record.kind, record.title, record.body, record.link])).toEqual([
+      ["message", "Convocation : présent ou absent ?", event, link],
+      ["message", "Rappel : réponds à ta convocation", event, link],
+      ["message", "Annulation", "L'entraînement du mardi est annulé. Terrain gelé", link],
+      ["message", "Message de Coach Sam", text, "/joueur/messages?enfant=player-1"],
+    ]);
+  });
 });

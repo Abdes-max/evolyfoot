@@ -9,6 +9,8 @@ export async function unregisterPush(): Promise<void> {}
 
 export function applyForegroundPreferences(): void {}
 
+export async function syncReminders(): Promise<void> {}
+
 export interface UnreadCounts {
   unreadCount: number;
   unreadMessages: number;

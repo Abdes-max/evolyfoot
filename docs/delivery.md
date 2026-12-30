@@ -277,7 +277,7 @@ Même méthode qu'arena-pulse (TournArena), sans EAS ni Fastlane :
 
 Tant que l'appli n'a jamais été publiée, Google n'accepte que des releases en brouillon : le workflow les envoie en `draft`. Une fois la fiche validée, la variable de dépôt `ANDROID_RELEASE_STATUS=completed` les publie directement aux testeurs internes.
 
-Notifications push Android : `expo-notifications` a besoin d'un projet Firebase (`google-services.json` dans chaque appli) et des identifiants FCM côté Expo. Sans eux, l'appli fonctionne mais ne reçoit pas de notifications.
+Notifications push : les deux applis passent par le service push d'Expo (`extra.eas.projectId` dans `app.json`, projets `evolyfoot-coach` et `evolyfoot-player`). La clé APNs (iPhone) et la clé de service Firebase (Android) sont déposées chez Expo, page Credentials de chaque projet ; `google-services.json` (projet Firebase `evolyfoot`, sans secret) est dans chaque appli.
 
 ### Suivi quotidien des stores
 

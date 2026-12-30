@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "63557673757",
+    "project_id": "evolyfoot",
+    "storage_bucket": "evolyfoot.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63557673757:android:a84a7d3f9b7f7eebf1f7f4",
+        "android_client_info": {
+          "package_name": "com.evolyfoot.coach"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDo_0CKbfBmH2rNWAWmZV_H_4Xud0CaTzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63557673757:android:82b45f78dc17b3c5f1f7f4",
+        "android_client_info": {
+          "package_name": "com.evolyfoot.player"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDo_0CKbfBmH2rNWAWmZV_H_4Xud0CaTzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

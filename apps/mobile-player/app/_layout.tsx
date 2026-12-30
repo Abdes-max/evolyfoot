@@ -9,7 +9,8 @@ import { ThemeProvider, useTheme } from "../lib/theme";
 
 // Lien web d’une notification → écran de l’appli Player.
 function routeForLink(link: string): string {
-  return link.startsWith("/joueur/messages") ? "/messages" : "/";
+  if (link.startsWith("/joueur/messages")) return "/messages";
+  return link.startsWith("/joueur/calendrier") ? "/calendrier" : "/";
 }
 
 function AuthGate({ children }: { children: ReactNode }) {
