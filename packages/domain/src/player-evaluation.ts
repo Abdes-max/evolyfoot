@@ -4,7 +4,7 @@ import { seasonLabel, seasonStartYear } from "./season";
 // (U10-U13), affichée en toile d'araignée sur la page statistiques. Distincte des 4 critères du
 // diagnostic (`diagnosticCriteria`) : ceux-ci portent sur des comportements collectifs observés en
 // situation de jeu, ceux-ci sur des qualités individuelles notées au ressenti par l'éducateur.
-export const playerEvaluationAspects = ["technique", "passe", "vitesse", "physique", "tactique", "mental", "tir"] as const;
+export const playerEvaluationAspects = ["technique", "passe", "vitesse", "agilite", "physique", "tactique", "mental", "tir"] as const;
 
 export type PlayerEvaluationAspect = (typeof playerEvaluationAspects)[number];
 
@@ -12,13 +12,21 @@ export const playerEvaluationAspectLabels: Readonly<Record<PlayerEvaluationAspec
   technique: "Technique",
   passe: "Passe",
   vitesse: "Vitesse",
+  agilite: "Agilité",
   physique: "Physique",
   tactique: "Tactique",
   mental: "Mental",
   tir: "Tir",
 };
 
-export type PlayerEvaluationScores = Readonly<Record<PlayerEvaluationAspect, number>>;
+// L'agilité est arrivée après les autres : les évaluations plus anciennes, et celles envoyées par une
+// application pas encore mise à jour, n'en ont pas. Elle est alors « non notée », jamais remplacée par
+// une valeur inventée.
+export type PlayerEvaluationScores = Readonly<Record<Exclude<PlayerEvaluationAspect, "agilite">, number> & { agilite?: number }>;
+
+export function ratedAspects(scores: PlayerEvaluationScores): PlayerEvaluationAspect[] {
+  return playerEvaluationAspects.filter((aspect) => scores[aspect] !== undefined);
+}
 
 export const playerEvaluationMinScore = 0;
 export const playerEvaluationMaxScore = 10;
@@ -34,7 +42,7 @@ export interface PlayerEvaluationSeason {
   startYear: number;
   label: string;
   count: number;
-  averages: Readonly<Record<PlayerEvaluationAspect, number>>;
+  averages: PlayerEvaluationScores;
   overall: number;
   // `null` pour la plus ancienne saison connue.
   deltaFromPrevious: number | null;
@@ -58,9 +66,12 @@ export function buildPlayerEvaluationSeasons(
   const seasons: PlayerEvaluationSeason[] = [];
   for (const [startYear, list] of ascending) {
     const averages = Object.fromEntries(
-      playerEvaluationAspects.map((aspect) => [aspect, roundTenth(list.reduce((sum, scores) => sum + scores[aspect], 0) / list.length)]),
-    ) as Record<PlayerEvaluationAspect, number>;
-    const overall = roundTenth(playerEvaluationAspects.reduce((sum, aspect) => sum + averages[aspect], 0) / playerEvaluationAspects.length);
+      playerEvaluationAspects.flatMap((aspect) => {
+        const known = list.flatMap((scores) => scores[aspect] ?? []);
+        return known.length > 0 ? [[aspect, roundTenth(known.reduce((sum, score) => sum + score, 0) / known.length)]] : [];
+      }),
+    ) as unknown as PlayerEvaluationScores;
+    const overall = playerOverallScore(averages);
     const previous = seasons[seasons.length - 1];
     seasons.push({
       startYear,
@@ -74,6 +85,12 @@ export function buildPlayerEvaluationSeasons(
   return seasons.reverse();
 }
 
+// Note de la carte joueur : la moyenne des aspects notés, sur la même échelle que ses aspects.
+export function playerOverallScore(scores: PlayerEvaluationScores): number {
+  const rated = ratedAspects(scores);
+  return roundTenth(rated.reduce((sum, aspect) => sum + scores[aspect]!, 0) / rated.length);
+}
+
 export function isPlayerEvaluationAspect(value: string): value is PlayerEvaluationAspect {
   return (playerEvaluationAspects as readonly string[]).includes(value);
 }
@@ -84,7 +101,10 @@ export function isPlayerEvaluationAspect(value: string): value is PlayerEvaluati
 export function validatePlayerEvaluationScores(scores: PlayerEvaluationScores): string | null {
   for (const aspect of playerEvaluationAspects) {
     const score = scores[aspect];
-    if (!Number.isInteger(score) || score < playerEvaluationMinScore || score > playerEvaluationMaxScore) {
+    if (score === undefined && aspect === "agilite") {
+      continue;
+    }
+    if (score === undefined || !Number.isInteger(score) || score < playerEvaluationMinScore || score > playerEvaluationMaxScore) {
       return `Chaque aspect doit être noté de ${playerEvaluationMinScore} à ${playerEvaluationMaxScore}.`;
     }
   }

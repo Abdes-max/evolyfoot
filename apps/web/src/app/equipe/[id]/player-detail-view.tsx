@@ -7,6 +7,7 @@ import {
   playerEvaluationMaxPerSeason,
   playerEvaluationMaxScore,
   playerEvaluationMinScore,
+  playerOverallScore,
   playerFeet,
   playerPositions,
   playerCompetitionGames,
@@ -631,9 +632,9 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                             min={playerEvaluationMinScore}
                             onChange={(event) => setNewScores((current) => ({ ...current, [aspect]: Number(event.target.value) }))}
                             type="range"
-                            value={newScores[aspect]}
+                            value={newScores[aspect] ?? midpointScores()[aspect]}
                           />
-                          <strong>{newScores[aspect]}</strong>
+                          <strong>{newScores[aspect] ?? "–"}</strong>
                         </div>
                       ))}
                       {evaluationError && (
@@ -661,8 +662,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                     ) : (
                       <ul className="player-evaluation-history">
                         {evaluations.map((evaluation) => {
-                          const total = playerEvaluationAspects.reduce((sum, aspect) => sum + evaluation.scores[aspect], 0);
-                          const average = Math.round((total / playerEvaluationAspects.length) * 10) / 10;
+                          const average = playerOverallScore(evaluation.scores);
                           const compared = comparedEvaluationIds.has(evaluation.id);
                           return (
                             <li key={evaluation.id}>

@@ -92,7 +92,7 @@ export interface RadarSeries {
   readonly key: string;
   readonly label: string;
   readonly color: string;
-  readonly scores: Readonly<Record<string, number>>;
+  readonly scores: Readonly<Record<string, number | undefined>>;
 }
 
 export function RadarChart({
@@ -106,7 +106,7 @@ export function RadarChart({
   axes: readonly RadarAxis[];
   // Une seule évaluation (usage historique, ex. tableau de bord joueur) -- ignoré si `series` est
   // fourni.
-  scores?: Readonly<Record<string, number>>;
+  scores?: Readonly<Record<string, number | undefined>>;
   // Plusieurs évaluations superposées, chacune avec sa couleur -- voir RadarSeries ci-dessus.
   series?: ReadonlyArray<RadarSeries>;
   min: number;
@@ -128,11 +128,11 @@ export function RadarChart({
 
   const effectiveSeries: ReadonlyArray<RadarSeries> = series ?? (scores ? [{ key: "default", label: "", color: "var(--accent)", scores }] : []);
 
-  function seriesPoints(values: Readonly<Record<string, number>>) {
-    return axes.map((axis, index) => {
-      const score = values[axis.key] ?? min;
-      const ratio = (score - min) / (max - min);
-      return pointAt(index, ratio);
+  // Un axe non noté est sauté : le tracer à zéro ferait croire à une très mauvaise note.
+  function seriesPoints(values: Readonly<Record<string, number | undefined>>) {
+    return axes.flatMap((axis, index) => {
+      const score = values[axis.key];
+      return score === undefined ? [] : [{ key: axis.key, ...pointAt(index, (score - min) / (max - min)) }];
     });
   }
 
@@ -140,7 +140,15 @@ export function RadarChart({
     <div className="radar-chart">
       <svg
         aria-label={effectiveSeries
-          .map((entry) => `${entry.label ? `${entry.label} : ` : ""}${axes.map((axis) => `${axis.label} ${entry.scores[axis.key] ?? min}/${max}`).join(", ")}`)
+          .map(
+            (entry) =>
+              `${entry.label ? `${entry.label} : ` : ""}${axes
+                .map((axis) => {
+                  const score = entry.scores[axis.key];
+                  return score === undefined ? `${axis.label} non noté` : `${axis.label} ${score}/${max}`;
+                })
+                .join(", ")}`,
+          )
           .join(" · ")}
         height={size}
         role="img"
@@ -164,8 +172,8 @@ export function RadarChart({
           return (
             <g key={entry.key}>
               <polygon className="radar-chart-data" fill={entry.color} fillOpacity="0.22" points={dataPath} stroke={entry.color} strokeWidth="2" />
-              {dataPoints.map((point, index) => (
-                <circle cx={point.x} cy={point.y} fill={entry.color} key={axes[index]!.key} r="3.5" />
+              {dataPoints.map((point) => (
+                <circle cx={point.x} cy={point.y} fill={entry.color} key={point.key} r="3.5" />
               ))}
             </g>
           );

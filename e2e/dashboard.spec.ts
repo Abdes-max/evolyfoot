@@ -718,10 +718,11 @@ test("un coach invite un tuteur, qui crée son compte et arrive sur son espace j
           evaluations: [
             {
               id: "eval-2",
-              scores: { technique: 8, passe: 7, vitesse: 6, physique: 7, tactique: 6, mental: 8, tir: 7 },
+              scores: { technique: 8, passe: 7, vitesse: 6, agilite: 9, physique: 7, tactique: 6, mental: 8, tir: 7 },
               createdAt: "2026-09-10T00:00:00.000Z",
             },
             {
+              // Évaluation d'avant l'ajout de l'agilité.
               id: "eval-1",
               scores: { technique: 5, passe: 5, vitesse: 5, physique: 5, tactique: 5, mental: 5, tir: 5 },
               createdAt: "2026-08-01T00:00:00.000Z",

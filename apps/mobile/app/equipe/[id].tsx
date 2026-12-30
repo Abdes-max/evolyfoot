@@ -107,7 +107,12 @@ export default function PlayerScreen() {
 
   function adjust(aspect: keyof PlayerEvaluationScores, delta: number) {
     setScores((current) =>
-      current ? { ...current, [aspect]: Math.min(playerEvaluationMaxScore, Math.max(playerEvaluationMinScore, current[aspect] + delta)) } : current,
+      current
+        ? {
+            ...current,
+            [aspect]: Math.min(playerEvaluationMaxScore, Math.max(playerEvaluationMinScore, (current[aspect] ?? midpointScores()[aspect]!) + delta)),
+          }
+        : current,
     );
   }
 
@@ -379,7 +384,7 @@ export default function PlayerScreen() {
               ) : (
                 <TouchableOpacity
                   accessibilityRole="button"
-                  onPress={() => (setScores(latestCoach ?? midpointScores()), setMessage(""))}
+                  onPress={() => (setScores({ ...midpointScores(), ...latestCoach }), setMessage(""))}
                   style={styles.primary}
                 >
                   <Text style={styles.primaryText}>Nouvelle évaluation</Text>
@@ -418,9 +423,9 @@ export default function PlayerScreen() {
                       <View key={aspect} style={styles.barRow}>
                         <Text style={styles.barLabel}>{playerEvaluationAspectLabels[aspect]}</Text>
                         <View style={styles.barTrack}>
-                          <View style={[styles.barFill, { width: `${(season.averages[aspect] / playerEvaluationMaxScore) * 100}%` }]} />
+                          <View style={[styles.barFill, { width: `${((season.averages[aspect] ?? 0) / playerEvaluationMaxScore) * 100}%` }]} />
                         </View>
-                        <Text style={styles.barValue}>{season.averages[aspect].toLocaleString("fr-FR")}</Text>
+                        <Text style={styles.barValue}>{season.averages[aspect]?.toLocaleString("fr-FR") ?? "–"}</Text>
                       </View>
                     ))}
                   </View>

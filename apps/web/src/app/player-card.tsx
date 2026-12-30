@@ -5,6 +5,7 @@ import {
   playerEvaluationMaxScore,
   playerOverallScore,
   playerPositionCodes,
+  ratedAspects,
   type PlayerEvaluationScores,
   type PlayerPosition,
   type PlayerSeasonTotals,
@@ -39,7 +40,7 @@ function trendLabel(current: number, previous: number): string {
 // Carte joueur : uniquement ce que l'éducateur a renseigné, aucune note tant qu'il n'a pas évalué.
 export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot, scores, previousScores, season, team }: PlayerCardProps) {
   const overall = scores ? playerOverallScore(scores) : null;
-  const topScore = scores ? Math.max(...playerEvaluationAspects.map((aspect) => scores[aspect])) : null;
+  const topScore = scores ? Math.max(...ratedAspects(scores).map((aspect) => scores[aspect]!)) : null;
   const positionCode = position ? (playerPositionCodes[position as PlayerPosition] ?? position) : null;
 
   return (
@@ -76,7 +77,7 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
             <ul className="player-card-stats">
               {playerEvaluationAspects.map((aspect) => (
                 <li className={scores[aspect] === topScore ? "top" : undefined} key={aspect}>
-                  <strong>{scores[aspect]}</strong>
+                  <strong>{scores[aspect] ?? "–"}</strong>
                   <abbr title={playerEvaluationAspectLabels[aspect]}>{playerAspectCodes[aspect]}</abbr>
                 </li>
               ))}
