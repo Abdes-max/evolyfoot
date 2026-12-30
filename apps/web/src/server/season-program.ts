@@ -14,7 +14,7 @@ export interface SeasonProgramView {
 export interface SeasonProgramGateway {
   get(educatorId: string): Promise<SeasonProgramView | null>;
   save(educatorId: string, priorities: unknown, schedule?: unknown): Promise<SeasonProgramView>;
-  saveSchedule(educatorId: string, schedule: unknown): Promise<SeasonProgramView>;
+  saveSchedule(educatorId: string, schedule: unknown, applyToPrepared?: boolean): Promise<SeasonProgramView>;
 }
 
 async function readJsonBody(request: Request): Promise<Record<string, unknown> | null> {
@@ -80,8 +80,8 @@ export function createSaveSeasonProgramHandler(
   };
 }
 
-// PUT { schedule: [{ day, time, location }] } : créneaux récurrents de la saison ; les séances à
-// venir déjà préparées suivent le nouveau réglage (voir SeasonProgramService.saveSchedule).
+// PUT { schedule: [{ day, time, location, durationMinutes?, routine? }], applyToPrepared? } : créneaux récurrents de la
+// saison ; les séances à venir déjà préparées suivent l'heure et le lieu, et la durée et la routine sur demande (voir SeasonProgramService.saveSchedule).
 export function createSaveSeasonScheduleHandler(
   resolveEducator: (request: Request) => Promise<PublicEducator | null>,
   seasonProgram: Pick<SeasonProgramGateway, "saveSchedule">,
@@ -94,7 +94,7 @@ export function createSaveSeasonScheduleHandler(
     }
     const body = await readJsonBody(request);
     try {
-      return Response.json({ program: await seasonProgram.saveSchedule(educator.id, body?.schedule) });
+      return Response.json({ program: await seasonProgram.saveSchedule(educator.id, body?.schedule, body?.applyToPrepared === true) });
     } catch (error) {
       const databaseResponse = databaseErrorResponse(error, log);
       if (databaseResponse) {
@@ -145,8 +145,8 @@ export async function createSeasonProgramGateway(): Promise<{
         const program = await service.get(educatorId);
         return program && view(program);
       },
-      async saveSchedule(educatorId, schedule) {
-        return view(await service.saveSchedule(educatorId, schedule));
+      async saveSchedule(educatorId, schedule, applyToPrepared) {
+        return view(await service.saveSchedule(educatorId, schedule, new Date(), applyToPrepared));
       },
       async save(educatorId, priorities, schedule) {
         // Date seule (colonne DATE) : le lundi de la semaine en cours, calculé en UTC.

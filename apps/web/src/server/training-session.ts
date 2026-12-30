@@ -1,6 +1,6 @@
 import { EducatorNotFoundError, TrainingSessionNotFoundError, ValidationError } from "@evolyfoot/database";
 import { createSetAttendanceHandler } from "./set-attendance";
-import { ageGroups, developmentThemes, type AgeGroup, type AttendanceEntry, type DevelopmentTheme } from "@evolyfoot/domain";
+import { ageGroups, developmentThemes, type AgeGroup, type AttendanceEntry, type DevelopmentTheme, type SessionRoutine } from "@evolyfoot/domain";
 import type { PublicEducator } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
 
@@ -63,6 +63,9 @@ export interface SeasonSessionInput {
   preparationSeconds?: number;
   // Exercices choisis à la place de ceux du programme (un par situation).
   activityIds?: string[];
+  // Durée totale et routine de début de séance, vérifiées par le service.
+  durationMinutes?: number;
+  routine?: SessionRoutine | null;
 }
 
 export interface TrainingSessionGateway {
@@ -190,6 +193,8 @@ function isSeasonSessionInputShaped(value: Record<string, unknown> | null): valu
     !Number.isNaN(new Date(value.meetingAt).getTime()) &&
     typeof value.location === "string" &&
     (value.preparationSeconds === undefined || typeof value.preparationSeconds === "number") &&
+    (value.durationMinutes === undefined || typeof value.durationMinutes === "number") &&
+    (value.routine === undefined || typeof value.routine === "object") &&
     (value.activityIds === undefined || (Array.isArray(value.activityIds) && value.activityIds.every((id) => typeof id === "string")))
   );
 }

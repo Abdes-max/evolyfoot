@@ -4,6 +4,8 @@ import type { AgeGroup, DevelopmentTheme } from "./index";
 import { programSituations } from "./program-situations";
 import { programSituationsU12 } from "./program-situations-u12";
 import { activityCategoryOf, isActivityForBand, programBandOf, situationToActivity, type ActivityCategory, type ProgramBand } from "./season-program";
+import { skillActivities, type SkillFocus } from "./skill-activities";
+import type { SkillCourse } from "./skill-course";
 import { extraActivitySets } from "./training-activities-extra";
 
 export type TrainingBlockKind = "welcome" | "activation" | "main" | "game";
@@ -36,6 +38,8 @@ export interface TacticalDiagram {
   marks?: DiagramZone[];
   tokens: DiagramToken[];
   arrows: DiagramArrow[];
+  // Parcours de motricité ou de coordination : matériel et trajets, à la place du scénario déduit de la fiche.
+  course?: SkillCourse;
 }
 
 export interface TrainingActivity {
@@ -58,6 +62,8 @@ export interface TrainingActivity {
   photo?: string;
   // Catégorie de l'exercice : U10-U11, U12-U13 ou commun aux quatre. Absente pour un exercice personnel (utilisable partout).
   category?: ActivityCategory;
+  // Exercice de motricité ou de coordination : hors des thèmes de jeu, proposé en routine de début de séance.
+  skill?: SkillFocus;
 }
 export interface TrainingBlock {
   id: string;
@@ -497,6 +503,7 @@ const catalogue: TrainingActivity[] = [
   ...buildCatalogue(),
   ...programSituations.map(situationToActivity),
   ...programSituationsU12.map(situationToActivity),
+  ...skillActivities,
 ].map((activity) => ({ ...activity, category: activityCategoryOf(activity.id) }));
 export const trainingActivityCatalogue: readonly TrainingActivity[] = catalogue;
 export function findTrainingActivity(id: string): TrainingActivity | undefined {
@@ -620,6 +627,9 @@ export function moveSessionBlock(session: TrainingSession, from: number, to: num
 function replacementCandidates(session: TrainingSession, index: number): TrainingActivity[] {
   const block = session.blocks[index];
   const band = programBandOf(session.ageGroup);
+  if (block?.activity.skill) {
+    return catalogue.filter((activity) => activity.skill === block.activity.skill && isActivityForBand(activity.id, band));
+  }
   return block
     ? catalogue.filter(
         (activity) => activity.kind === block.activity.kind && activity.compatibleThemes.includes(session.theme) && isActivityForBand(activity.id, band),
@@ -649,5 +659,5 @@ export function replaceBlockActivity(session: TrainingSession, index: number, ac
 }
 export function canValidateSession(session: TrainingSession): boolean {
   const duration = getSessionDuration(session);
-  return duration >= 60 && duration <= 90;
+  return duration >= 60 && duration <= 120;
 }

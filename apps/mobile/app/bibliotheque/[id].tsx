@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import { Image, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { TacticalPlayer } from "../../components/tactical-player";
 import { useAuth } from "../../lib/auth-context";
-import { activityCategoryLabels } from "@evolyfoot/domain";
-import { kindLabels } from "../../lib/exercise-labels";
+import { activityCategoryLabels, activityKindLabel } from "@evolyfoot/domain";
 import { themedStyles } from "../../lib/themed-styles";
 import { PagePhoto } from "../../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
@@ -61,7 +60,7 @@ export default function ExerciseScreen() {
         {personal === null && !activity && <Text style={styles.error}>Cette situation est introuvable.</Text>}
         {exercise && (
           <>
-            <Text style={styles.step}>{kindLabels[exercise.kind].toUpperCase()}</Text>
+            <Text style={styles.step}>{activityKindLabel(exercise).toUpperCase()}</Text>
             <Text style={styles.title}>{exercise.title}</Text>
             {activity?.category ? <Text style={styles.categoryTag}>{`Catégorie : ${activityCategoryLabels[activity.category]}`}</Text> : null}
             {activity ? (
@@ -91,7 +90,7 @@ export default function ExerciseScreen() {
             <Block items={activity?.coachingPoints} title="Points de coaching" />
             <Block text={exercise.observable} title="Ce qu’on observe" />
             <Block items={activity?.equipment} title="Matériel" />
-            {activity && <Text style={styles.muted}>Thèmes : {activity.compatibleThemes.join(", ")}</Text>}
+            {activity && !activity.skill && <Text style={styles.muted}>Thèmes : {activity.compatibleThemes.join(", ")}</Text>}
           </>
         )}
       </ScrollView>

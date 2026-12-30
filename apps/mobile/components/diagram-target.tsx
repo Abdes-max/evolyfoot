@@ -1,5 +1,4 @@
-import { colors } from "@evolyfoot/design-tokens";
-import { targetGeometry, type AnimationPoint, type DiagramTarget } from "@evolyfoot/domain";
+import { diagramColors, targetGeometry, type AnimationPoint, type DiagramTarget } from "@evolyfoot/domain";
 import { Ellipse, G, Line, Polygon, Polyline } from "react-native-svg";
 
 // Mêmes couleurs que le web (apps/web/src/app/exercise-sheet.css).
@@ -31,11 +30,11 @@ export function DiagramTargetShape({ target }: { target: DiagramTarget }) {
     );
   }
   if (target.kind === "line") {
-    return <Line opacity={0.8} stroke={colors.lime} strokeDasharray="6 4" strokeWidth={2} x1={a.x} x2={b.x} y1={a.y} y2={b.y} />;
+    return <Line stroke={diagramColors.highlight} strokeDasharray="6 4" strokeWidth={2} x1={a.x} x2={b.x} y1={a.y} y2={b.y} />;
   }
   return (
     <Polyline
-      fill="rgba(255,255,255,0.14)"
+      fill="rgba(255,255,255,0.3)"
       points={`${a.x},${a.y} ${backA.x},${backA.y} ${backB.x},${backB.y} ${b.x},${b.y}`}
       stroke="#ffffff"
       strokeLinejoin="round"

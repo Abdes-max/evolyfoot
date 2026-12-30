@@ -701,6 +701,55 @@
   color: var(--ink);
   font: inherit;
 }
+.session-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+.session-settings label,
+.session-tools label {
+  display: grid;
+  flex: 1 1 150px;
+  gap: 4px;
+}
+.session-settings label > span,
+.session-tools label > span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.session-settings select,
+.session-tools select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+}
+.session-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+.training-schedule-apply {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.training-schedule-apply input {
+  width: 20px;
+  height: 20px;
+}
+.program-situation.is-removed {
+  opacity: 0.6;
+}
 .training-schedule-hint,
 .prepare-season-tip {
   margin: 0;

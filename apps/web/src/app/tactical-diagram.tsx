@@ -2,7 +2,9 @@
 
 import type { DiagramTarget, TacticalDiagram } from "@evolyfoot/domain";
 import { useId } from "react";
+import { CourseShapes } from "./course-shapes";
 import { DiagramTargetShape } from "./diagram-target";
+import { DiagramTurf } from "./match/pitch-turf";
 
 interface TacticalDiagramViewProps {
   diagram: TacticalDiagram;
@@ -30,13 +32,14 @@ export function TacticalDiagramView({ diagram, caption, targets = [] }: Tactical
             <path className="tactical-diagram-arrowhead" d="M0,0 L8,4 L0,8 Z" />
           </marker>
         </defs>
-        <rect className="tactical-diagram-pitch" height={diagram.height - 8} rx="14" width={diagram.width - 8} x="4" y="4" />
+        <DiagramTurf diagram={diagram} />
         {diagram.marks?.map((mark, index) => (
           <rect className="tactical-diagram-mark" height={mark.height} key={`m-${index}`} rx="4" width={mark.width} x={mark.x} y={mark.y} />
         ))}
         {diagram.zones.map((zone, index) => (
           <rect className="tactical-diagram-zone" height={zone.height} key={index} rx="8" width={zone.width} x={zone.x} y={zone.y} />
         ))}
+        <CourseShapes diagram={diagram} />
         {targets.map((target, index) => (
           <DiagramTargetShape key={`t-${index}`} target={target} />
         ))}

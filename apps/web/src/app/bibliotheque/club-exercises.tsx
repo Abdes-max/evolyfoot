@@ -44,6 +44,7 @@ export function ClubExercises() {
       instruction: exercise.instruction,
       observable: exercise.observable,
       photo: exercise.photo,
+      skill: exercise.skill,
     };
     const response = await fetch("/api/personal-exercises", {
       method: "POST",

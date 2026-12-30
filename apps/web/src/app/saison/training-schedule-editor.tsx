@@ -1,9 +1,10 @@
 "use client";
 
-import { defaultTrainingTime, sortTrainingDays, type TrainingDay, type TrainingSlotSchedule } from "@evolyfoot/domain";
+import { defaultTrainingTime, scheduleSettingsLabel, sortTrainingDays, type TrainingDay, type TrainingSlotSchedule } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useState } from "react";
 import { PlaceInput } from "../place-input";
+import { SessionSettingsFields } from "../session-settings";
 
 // Une ligne par jour d'entraînement de l'équipe : heure et lieu repris par toutes les séances de ce
 // jour (ex. lundi 12:00 à Aix, mercredi 16:00 à Marseille).
@@ -43,6 +44,7 @@ export function TrainingScheduleFields({
               <span>Lieu</span>
               <PlaceInput onChange={(location) => update(day, { location })} value={entry.location} />
             </label>
+            <SessionSettingsFields context={day.toLowerCase()} onChange={(settings) => update(day, settings)} value={entry} />
           </div>
         );
       })}
@@ -63,6 +65,8 @@ export function TrainingScheduleBlock({
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<TrainingSlotSchedule[]>([...schedule]);
+  // La durée et la routine valent pour les prochaines séances préparées ; pour celles qui le sont déjà, le coach choisit.
+  const [applyToPrepared, setApplyToPrepared] = useState(false);
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -71,7 +75,7 @@ export function TrainingScheduleBlock({
     const response = await fetch("/api/season-program/schedule", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ schedule: draft }),
+      body: JSON.stringify({ schedule: draft, applyToPrepared }),
     }).catch(() => null);
     const body = await response?.json().catch(() => null);
     if (response?.ok && body?.program) {
@@ -93,6 +97,7 @@ export function TrainingScheduleBlock({
             className="text-button"
             onClick={() => {
               setDraft([...schedule]);
+              setApplyToPrepared(false);
               setEditing(true);
             }}
             type="button"
@@ -105,6 +110,10 @@ export function TrainingScheduleBlock({
         <>
           <TrainingScheduleFields onChange={setDraft} trainingDays={trainingDays} value={draft} />
           <p className="training-schedule-hint">Les séances déjà préparées et à venir prendront ces horaires et ces lieux.</p>
+          <label className="training-schedule-apply">
+            <input checked={applyToPrepared} onChange={(event) => setApplyToPrepared(event.target.checked)} type="checkbox" />
+            <span>Appliquer aussi la durée et la routine aux séances à venir déjà préparées</span>
+          </label>
           <div className="guided-picker-actions">
             <button className="primary-button" disabled={state === "saving"} onClick={save} type="button">
               {state === "saving" ? "Enregistrement…" : "Enregistrer mes créneaux"}
@@ -125,6 +134,7 @@ export function TrainingScheduleBlock({
               <li key={day}>
                 <strong>{day}</strong> · {entry.time}
                 {entry.location ? ` · ${entry.location}` : ""}
+                {scheduleSettingsLabel(entry) ? ` · ${scheduleSettingsLabel(entry)}` : ""}
               </li>
             );
           })}

@@ -1,3 +1,4 @@
+import { legPose, legSeconds, type CourseLeg, type SkillCourse, type TokenPose } from "./skill-course";
 import type { DiagramToken, DiagramZone, TrainingActivity } from "./training-session";
 
 // Animation d'un exercice, calculée à partir de son schéma et de sa fiche : un même exercice rejoue
@@ -29,6 +30,71 @@ export interface AnimationStep {
   readonly pressers: ReadonlyArray<{ readonly id: string; readonly targetId: string }>;
   // Joueurs au cœur de l'action, les autres sont estompés.
   readonly activeIds: readonly string[];
+  // Durée de l'étape en secondes (`defaultStepSeconds` sinon) et trajet de chaque joueur, pour un parcours.
+  readonly seconds?: number;
+  readonly legs?: Readonly<Record<string, CourseLeg>>;
+}
+
+export const defaultStepSeconds = 1.7;
+
+function easeInOut(value: number): number {
+  return value < 0.5 ? 2 * value * value : 1 - (-2 * value + 2) ** 2 / 2;
+}
+
+// Avancée du déplacement (adouci au départ et à l'arrivée) à un instant de l'étape, de 0 à 1.
+export function stepMovement(progress: number): number {
+  return easeInOut(Math.min(progress / 0.85, 1));
+}
+
+// Pose d'un joueur à un instant de l'étape (`progress` de 0 à 1), commune aux lecteurs web et Coach.
+export function stepPose(step: AnimationStep, id: string, progress: number): TokenPose {
+  const leg = step.legs?.[id];
+  if (leg) return legPose(leg, progress * (step.seconds ?? defaultStepSeconds));
+  return { ...between(step.from[id]!, step.to[id]!, stepMovement(progress)), lift: 0, look: null };
+}
+
+// Derniers appuis posés par les joueurs d'un parcours, du plus récent (1) au plus ancien.
+export function stepFootprints(step: AnimationStep, progress: number): ReadonlyArray<AnimationPoint & { readonly strength: number }> {
+  return Object.values(step.legs ?? {}).flatMap((leg) => {
+    const { segment } = legPose(leg, progress * (step.seconds ?? defaultStepSeconds));
+    return [0, 1, 2].flatMap((age) => {
+      const point = leg.path[segment - age];
+      return point?.hop ? [{ x: point.x, y: point.y, strength: 1 - age * 0.3 }] : [];
+    });
+  });
+}
+
+const minimumStepSeconds = 1.3;
+
+// Parcours : chaque joueur suit son trajet à son allure, étape après étape, jusqu'à revenir à son point de départ.
+function buildCourseAnimation(course: SkillCourse, tokens: readonly DiagramToken[]): readonly AnimationStep[] {
+  const fixed = Object.fromEntries(
+    tokens.filter((token) => !course.tracks.some((track) => track.tokenId === token.id)).map((token) => [token.id, { x: token.x, y: token.y }]),
+  );
+  return course.tracks[0]!.legs.map((lead, index): AnimationStep => {
+    const legs = Object.fromEntries(course.tracks.map((track) => [track.tokenId, track.legs[index]!]));
+    const ends = (at: (leg: CourseLeg) => AnimationPoint) => ({
+      ...fixed,
+      ...Object.fromEntries(Object.entries(legs).map(([id, leg]) => [id, { x: at(leg).x, y: at(leg).y }])),
+    });
+    const balls = Object.entries(legs).flatMap(([id, { ball }]): AnimationBall[] => {
+      if (!ball) return [];
+      if (ball.kind === "dribble") return [{ kind: "dribble", fromId: id, toId: id, target: null }];
+      if (ball.kind === "shot") return [{ kind: "shot", fromId: id, toId: null, target: { x: ball.x, y: ball.y } }];
+      const [fromId, toId] = ball.kind === "pass" ? [id, ball.with] : [ball.with, id];
+      return [{ kind: "pass", fromId, toId, target: null }];
+    });
+    return {
+      caption: lead.caption,
+      from: ends((leg) => leg.path[0]!),
+      to: ends((leg) => leg.path[leg.path.length - 1]!),
+      balls,
+      pressers: [],
+      activeIds: tokens.map((token) => token.id),
+      seconds: Math.max(minimumStepSeconds, ...Object.values(legs).map(legSeconds)),
+      legs,
+    };
+  });
 }
 
 export type ExerciseScenario = "possession" | "passAndMove" | "dribbling" | "progression" | "finishing" | "pressing" | "gammes" | "juggling";
@@ -818,6 +884,13 @@ function edgeTargets(group: ZoneGroup, gates: boolean): DiagramTarget[] {
 
 // Cibles de l'exercice : là où va le ballon dans l'animation (but, portes, ligne d'en-but).
 export function diagramTargets(exercise: AnimatedExercise): readonly DiagramTarget[] {
+  if (exercise.diagram.course) {
+    return exercise.diagram.course.props.flatMap((prop): DiagramTarget[] => {
+      const center = { x: prop.x, y: prop.y };
+      if (prop.kind === "miniGoal") return [{ kind: "miniGoal", center, facing: { x: -1, y: 0 }, width: goalWidths.miniGoal }];
+      return prop.kind === "cone" || prop.kind === "plot" ? [marker(center, prop.kind)] : [];
+    });
+  }
   const scenario = exerciseScenario(exercise);
   const all = lower(exercise.title, exercise.organization, exercise.instruction, ...(exercise.rules ?? []));
   const gates = /\bportes?\b/.test(all);
@@ -955,6 +1028,7 @@ export function ballFrame(ball: AnimationBall, at: (id: string) => AnimationPoin
 }
 
 export function buildDiagramAnimation(exercise: AnimatedExercise, seed: string): readonly AnimationStep[] {
+  if (exercise.diagram.course) return buildCourseAnimation(exercise.diagram.course, exercise.diagram.tokens);
   const random = randomFrom(seed);
   const scenario = exerciseScenario(exercise);
   const captions = captionsFor(exercise, scenario);

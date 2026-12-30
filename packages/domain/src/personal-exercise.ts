@@ -1,5 +1,6 @@
 import { developmentThemes } from "./themes";
 import type { DevelopmentTheme } from "./index";
+import { skillFocusLabels, type SkillFocus } from "./skill-activities";
 import { buildDiagram, type TrainingActivity, type TrainingBlockKind } from "./training-session";
 
 // Exercice créé ou importé par l'éducateur. Une séance le référence par `perso-<id>` dans
@@ -21,6 +22,8 @@ export interface PersonalExerciseInput {
   observable: string;
   // Photo d'un schéma papier, en data URL d'image.
   photo: string | null;
+  // Motricité ou coordination ; absent ou `null` : exercice de jeu.
+  skill?: SkillFocus | null;
 }
 
 export interface PersonalExercise extends PersonalExerciseInput {
@@ -34,6 +37,7 @@ export function isPersonalActivityId(activityId: string): boolean {
 // `null` si valide, sinon un message d'erreur -- même convention que validatePlayerEvaluationScores.
 export function validatePersonalExercise(input: PersonalExerciseInput): string | null {
   if (!blockKinds.includes(input.kind)) return "Choisis le temps de séance de cet exercice.";
+  if (input.skill && !(input.skill in skillFocusLabels)) return "Choisis motricité ou coordination.";
   if (!themes.includes(input.theme)) return "Choisis le thème de cet exercice.";
   if (!input.title.trim() || input.title.length > 120) return "Donne un titre de 120 caractères maximum.";
   for (const field of [input.objective, input.organization, input.instruction, input.observable]) {
@@ -62,6 +66,7 @@ export function personalExerciseToActivity(exercise: PersonalExercise): Training
     defenderCount: 0,
     hasGoalkeeper: false,
     diagram: buildDiagram(exercise.kind, 0, false),
+    ...(exercise.skill ? { skill: exercise.skill } : {}),
     ...(exercise.photo ? { photo: exercise.photo } : {}),
   };
 }

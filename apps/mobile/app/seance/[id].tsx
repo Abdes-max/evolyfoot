@@ -1,10 +1,16 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
+  activityKindLabel,
+  canReplaceSessionActivity,
   guidedSeasonCycle,
+  moveSessionBlock,
   rehydrateTrainingSession,
+  removeSkillBlock,
+  replaceSessionActivity,
   seasonSessionStatus,
   seasonSessionStatusLabels,
   type AttendanceEntry,
+  type PersonalExercise,
   type SavedTrainingSession,
   type TrainingSession,
 } from "@evolyfoot/domain";
@@ -13,9 +19,9 @@ import { useEffect, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CancelEventPanel, CancelledBanner } from "../../components/cancel-event-panel";
 import { SavedSessionDetails } from "../../components/saved-session-details";
+import { SessionTools } from "../../components/session-tools";
 import { TacticalPlayer } from "../../components/tactical-player";
 import { useAuth } from "../../lib/auth-context";
-import { kindLabels } from "../../lib/exercise-labels";
 import { themedStyles } from "../../lib/themed-styles";
 import { PagePhoto } from "../../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
@@ -47,6 +53,9 @@ export default function SeanceDetailScreen() {
   const { apiRequest, listPersonalExercises } = useAuth();
   const [detail, setDetail] = useState<Detail | null | undefined>(undefined);
   const [now] = useState(() => Date.now());
+  const [personalExercises, setPersonalExercises] = useState<readonly PersonalExercise[]>([]);
+  // Déroulé modifié ici : enregistré par « Valider cette séance ».
+  const [edited, setEdited] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +72,7 @@ export default function SeanceDetailScreen() {
             attendance?: readonly AttendanceEntry[];
           })
         | null = body?.session ?? null;
+      setPersonalExercises(personal);
       const session = record ? rehydrateTrainingSession(record, personal) : null;
       setDetail(
         record && session
@@ -105,6 +115,11 @@ export default function SeanceDetailScreen() {
   }
 
   const { session } = detail;
+  const editable = !detail.cancelledAt && seasonSessionStatus({ meetingAt: detail.meetingAt }, now) !== "done";
+  const editSession = (next: TrainingSession) => {
+    setDetail((current) => (current ? { ...current, session: next } : current));
+    setEdited(true);
+  };
   const total = session.blocks.reduce((sum, block) => sum + block.durationMinutes, 0);
   const statusLabel = detail.cancelledAt ? "Annulée" : seasonSessionStatusLabels[seasonSessionStatus({ meetingAt: detail.meetingAt }, now)];
   const done = !detail.cancelledAt && seasonSessionStatus({ meetingAt: detail.meetingAt }, now) === "done";
@@ -129,10 +144,17 @@ export default function SeanceDetailScreen() {
           </TouchableOpacity>
         )}
 
+        {editable ? <SessionTools onChange={editSession} personalExercises={personalExercises} session={session} /> : null}
+        {edited ? (
+          <Text accessibilityLiveRegion="polite" style={styles.edited}>
+            Déroulé modifié : touche « Valider cette séance » plus bas pour l’enregistrer.
+          </Text>
+        ) : null}
+
         {session.blocks.map((block, index) => (
           <View key={block.id} style={styles.card}>
             <Text style={styles.label}>
-              {index + 1}. {kindLabels[block.activity.kind].toUpperCase()} · {block.durationMinutes} MIN
+              {index + 1}. {activityKindLabel(block.activity).toUpperCase()} · {block.durationMinutes} MIN
             </Text>
             <Text style={styles.cardTitle}>{block.activity.title}</Text>
             {block.activity.photo ? null : (
@@ -144,6 +166,27 @@ export default function SeanceDetailScreen() {
                 • {rule}
               </Text>
             ))}
+            {editable && block.activity.skill ? (
+              <View style={styles.actions}>
+                {[
+                  { label: "Changer", disabled: !canReplaceSessionActivity(session, index), next: () => replaceSessionActivity(session, index) },
+                  { label: "Monter", disabled: index === 0, next: () => moveSessionBlock(session, index, index - 1) },
+                  { label: "Descendre", disabled: index === session.blocks.length - 1, next: () => moveSessionBlock(session, index, index + 1) },
+                  { label: "Retirer", disabled: session.blocks.length === 1, next: () => removeSkillBlock(session, block.id) },
+                ].map((action) => (
+                  <TouchableOpacity
+                    accessibilityLabel={`${action.label} : ${block.activity.title}`}
+                    accessibilityRole="button"
+                    disabled={action.disabled}
+                    key={action.label}
+                    onPress={() => editSession(action.next())}
+                    style={[styles.action, action.disabled && styles.disabled]}
+                  >
+                    <Text style={styles.actionText}>{action.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
           </View>
         ))}
 
@@ -151,6 +194,7 @@ export default function SeanceDetailScreen() {
           <SavedSessionDetails
             guidedSeason={detail.guidedSeason}
             isPast={done}
+            onValidated={() => setEdited(false)}
             onChange={(patch) => setDetail((current) => (current ? { ...current, ...patch } : current))}
             session={session}
             sessionId={id}
@@ -211,6 +255,11 @@ const styles = themedStyles(() =>
     card: { padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.md, borderWidth: 1, borderColor: colors.line, marginBottom: 12, gap: 6 },
     label: { fontSize: 12, fontWeight: "800", color: colors.primary, letterSpacing: 0.6 },
     cardTitle: { fontSize: 15, fontWeight: "800", color: colors.ink },
+    edited: { color: colors.warn, fontSize: 13, fontWeight: "700", marginBottom: 12 },
+    actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+    action: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.line },
+    actionText: { fontSize: 12, fontWeight: "800", color: colors.ink },
+    disabled: { opacity: 0.4 },
     body: { fontSize: 13, lineHeight: 19, color: colors.ink },
   }),
 );

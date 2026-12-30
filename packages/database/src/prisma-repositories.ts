@@ -907,6 +907,7 @@ export class PrismaTrainingSessionRepository implements TrainingSessionRepositor
     id: string,
     educatorId: string,
     input: {
+      blocks?: PersistedTrainingSessionBlock[];
       meetingAt?: Date | null;
       location?: string | null;
       description?: string | null;
@@ -919,6 +920,7 @@ export class PrismaTrainingSessionRepository implements TrainingSessionRepositor
     const { count } = await this.prisma.trainingSessionRecord.updateMany({
       where: { id, educatorId },
       data: {
+        ...(input.blocks !== undefined ? { blocks: input.blocks as unknown as Prisma.InputJsonValue } : {}),
         ...(input.meetingAt !== undefined ? { meetingAt: input.meetingAt } : {}),
         ...(input.location !== undefined ? { location: input.location } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
@@ -1427,6 +1429,7 @@ function toPersonalExercise(record: {
   instruction: string;
   observable: string;
   photo: string | null;
+  skill: string | null;
 }): PersonalExercise {
   return {
     id: record.id,
@@ -1438,6 +1441,7 @@ function toPersonalExercise(record: {
     organization: record.organization,
     instruction: record.instruction,
     observable: record.observable,
+    skill: record.skill as PersonalExercise["skill"],
     photo: record.photo,
   };
 }

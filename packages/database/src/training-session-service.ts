@@ -8,10 +8,14 @@ import {
   personalExerciseToActivity,
   programBandOf,
   programBandOfSession,
+  isSessionDuration,
+  isSessionRoutine,
   programSessionPlan,
+  seasonSessionBlocks,
+  sessionDurationError,
   seasonWeekCount,
 } from "@evolyfoot/domain";
-import type { AgeGroup, AttendanceEntry, DevelopmentTheme, TrainingBlock, TrainingSession } from "@evolyfoot/domain";
+import type { AgeGroup, AttendanceEntry, DevelopmentTheme, SessionRoutine, TrainingBlock, TrainingSession } from "@evolyfoot/domain";
 import { EducatorNotFoundError, TrainingSessionNotFoundError, ValidationError } from "./errors";
 import { correctAttendance } from "./attendance-correction";
 import type { EducatorRepository, PersistedTrainingSession, PersonalExerciseRepository, PlayerRepository, TrainingSessionRepository } from "./repositories";
@@ -118,7 +122,7 @@ export class TrainingSessionService {
 
     // Reconstruit la séance complète (activités résolues depuis le catalogue du domaine, pas
     // fournies par le client) pour réutiliser canValidateSession telle quelle plutôt que de
-    // dupliquer la règle des 60-90 minutes ici.
+    // dupliquer la règle de durée ici.
     // Un exercice personnel n'est accepté que s'il appartient à cet éducateur.
     const usesPersonalExercise = input.blocks.some((block) => isPersonalActivityId(block.activityId));
     const personalActivities = usesPersonalExercise
@@ -143,7 +147,7 @@ export class TrainingSessionService {
     };
 
     if (!canValidateSession(session)) {
-      throw new ValidationError("La séance doit durer entre 60 et 90 minutes.");
+      throw new ValidationError(sessionDurationError);
     }
 
     if (!(await this.educatorRepository.existsById(educatorId))) {
@@ -186,6 +190,9 @@ export class TrainingSessionService {
       preparationSeconds?: number;
       // Exercices choisis par le coach à la place de ceux du programme, un par situation (même ordre, mêmes durées).
       activityIds?: readonly string[];
+      // Durée totale et routine de début de séance ; absentes : la séance type telle quelle.
+      durationMinutes?: number;
+      routine?: SessionRoutine | null;
     },
   ): Promise<PersistedTrainingSession> {
     const plan = programSessionPlan(input.sessionNumber);
@@ -219,8 +226,20 @@ export class TrainingSessionService {
         throw new ValidationError("Un exercice choisi est inconnu.");
       }
     }
-    const chosenIds = input.activityIds;
-    const blocks = plan.blocks.map((block, index) => ({ ...block, activityId: chosenIds?.[index] ?? block.activityId }));
+    if (input.durationMinutes !== undefined && !isSessionDuration(input.durationMinutes)) {
+      throw new ValidationError(sessionDurationError);
+    }
+    if (input.routine !== undefined && input.routine !== null && !isSessionRoutine(input.routine)) {
+      throw new ValidationError("La routine choisie est invalide.");
+    }
+    const blocks = seasonSessionBlocks({
+      sessionNumber: input.sessionNumber,
+      week: input.seasonWeek,
+      slot: input.slot,
+      activityIds: input.activityIds,
+      durationMinutes: input.durationMinutes,
+      routine: input.routine,
+    });
     if (!(await this.educatorRepository.existsById(educatorId))) {
       throw new EducatorNotFoundError();
     }
@@ -230,7 +249,11 @@ export class TrainingSessionService {
       playerCount: input.playerCount,
       theme: plan.theme,
       intention: plan.intention,
-      blocks: blocks.map((block, index) => ({ id: `saison-${input.seasonWeek}-${input.slot}-${index + 1}`, ...block })),
+      blocks: blocks.map(({ activityId, durationMinutes }, index) => ({
+        id: `saison-${input.seasonWeek}-${input.slot}-${index + 1}`,
+        activityId,
+        durationMinutes,
+      })),
       cycleNumber: guidedSeasonCycle,
       weekNumber: input.seasonWeek,
       slot: input.slot,

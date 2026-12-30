@@ -1,5 +1,13 @@
 import { colors, radii, spacing } from "@evolyfoot/design-tokens";
-import { canValidateSession, concernedPlayers, convocationFeedback, type AttendanceEntry, type PlayerSelection, type TrainingSession } from "@evolyfoot/domain";
+import {
+  canValidateSession,
+  concernedPlayers,
+  convocationFeedback,
+  sessionDurationError,
+  type AttendanceEntry,
+  type PlayerSelection,
+  type TrainingSession,
+} from "@evolyfoot/domain";
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
@@ -29,6 +37,7 @@ export function SavedSessionDetails({
   state,
   isPast,
   onChange,
+  onValidated,
 }: {
   sessionId: string;
   session: TrainingSession;
@@ -39,6 +48,8 @@ export function SavedSessionDetails({
   state: SavedSessionState;
   isPast: boolean;
   onChange: (patch: Partial<SavedSessionState>) => void;
+  // La séance (déroulé compris) vient d'être enregistrée.
+  onValidated?: () => void;
 }) {
   const { apiRequest, roster } = useAuth();
   const [meetingAt, setMeetingAt] = useState(state.meetingAt ?? new Date().toISOString());
@@ -116,6 +127,7 @@ export function SavedSessionDetails({
       setValidationStatus(typeof body?.error === "string" ? body.error : "La séance n’a pas pu être enregistrée.");
       return;
     }
+    onValidated?.();
     const error = await saveDetails();
     setSaving(false);
     setFailed(error !== null);
@@ -164,7 +176,7 @@ export function SavedSessionDetails({
         <DateTimeField label="Rendez-vous" onChange={(value) => setMeetingAt(value.toISOString())} value={new Date(meetingAt)} />
       </View>
 
-      {!canValidate ? <Text style={styles.warning}>La séance doit durer entre 60 et 90 minutes.</Text> : null}
+      {!canValidate ? <Text style={styles.warning}>{sessionDurationError}</Text> : null}
       <TouchableOpacity
         accessibilityLabel="Valider cette séance"
         accessibilityRole="button"

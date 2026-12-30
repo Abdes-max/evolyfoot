@@ -12,7 +12,13 @@ describe("session builder", () => {
 
     expect(screen.getByLabelText("Durée totale : 75 minutes")).toHaveAttribute("aria-live", "polite");
     fireEvent.click(screen.getAllByRole("button", { name: "Ajouter 5 minutes" })[0]);
-    expect(screen.getByText("80 min")).toBeVisible();
+    expect(screen.getByLabelText("Durée totale : 80 minutes")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Durée de la séance"), { target: { value: "120" } });
+    expect(screen.getByLabelText("Durée totale : 120 minutes")).toBeVisible();
+    const add = screen.getByLabelText("Motricité / Coordination");
+    fireEvent.change(add, { target: { value: add.querySelectorAll("option")[1].getAttribute("value") } });
+    fireEvent.click(screen.getByRole("button", { name: /^Retirer (?!5 minutes)/ }));
+    expect(screen.queryByRole("button", { name: /^Retirer (?!5 minutes)/ })).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "Remplacer la situation" })[2]);
   });
 

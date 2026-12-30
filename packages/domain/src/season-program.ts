@@ -274,7 +274,7 @@ export const activityCategoryLabels: Readonly<Record<ActivityCategory, string>> 
 
 export function activityCategoryOf(activityId: string): ActivityCategory {
   if (sharedProgramSituationIds.includes(activityId)) return "U10-U13";
-  return activityId.startsWith("cfi-u12-") ? "U12-U13" : "U10-U11";
+  return /^(cfi|motri|coord)-u12-/.test(activityId) ? "U12-U13" : "U10-U11";
 }
 
 export const seasonWeekCount = 36;

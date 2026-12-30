@@ -3,13 +3,16 @@ import {
   findProgramSession,
   findProgramSituation,
   activityCategoryLabels,
+  activityKindLabel,
   findTrainingActivity,
   isActivityForBand,
   programBandOfSession,
+  programSessionPlan,
   programSessionLabelNumber,
   programSource,
   programSubThemes,
   scheduleForSlot,
+  seasonSessionBlocks,
   seasonSlotDate,
   situationKindLabels,
   sortTrainingDays,
@@ -21,6 +24,7 @@ import { useEffect, useRef, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { DateTimeField } from "../../../components/date-time-field";
 import { PlaceInput } from "../../../components/place-input";
+import { SessionSettingsFields, type SessionSettings } from "../../../components/session-settings";
 import { TacticalPlayer } from "../../../components/tactical-player";
 import { useAuth } from "../../../lib/auth-context";
 import { themedStyles } from "../../../lib/themed-styles";
@@ -49,6 +53,8 @@ export default function ProgramSessionScreen() {
   const [location, setLocation] = useState("");
   // Créneau récurrent du jour de cette séance : l'heure et le lieu se règlent alors sur la saison uniquement.
   const [recurring, setRecurring] = useState<TrainingSlotSchedule | null>(null);
+  // Durée et routine : celles du créneau, modifiables pour cette séance.
+  const [settings, setSettings] = useState<SessionSettings>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   // Exercices de la séance (ceux du programme, ou ceux que le coach a choisis à leur place) et situation dont on choisit un autre.
@@ -80,6 +86,7 @@ export default function ProgramSessionScreen() {
         proposed.setHours(hours ?? 18, minutes ?? 0, 0, 0);
         setMeetingAt(proposed);
         setRecurring(entry);
+        setSettings({ durationMinutes: entry.durationMinutes, routine: entry.routine });
         if (place) {
           setLocation(place);
           return;
@@ -113,6 +120,16 @@ export default function ProgramSessionScreen() {
   const programIds = session.type === "evaluation" ? [] : session.situations;
   const changedCount = chosen.filter((id, index) => id !== programIds[index]).length;
 
+  const blocks = seasonSessionBlocks({
+    sessionNumber: session.number,
+    week: preparable ? week : 1,
+    slot: preparable ? slot : 0,
+    ...(chosen.length > 0 ? { activityIds: chosen } : {}),
+    ...settings,
+  });
+  const routineBlocks = blocks.filter((block) => block.situation === null);
+  const programMinutes = programSessionPlan(session.number)!.blocks.reduce((sum, block) => sum + block.durationMinutes, 0);
+
   function choose(index: number, id: string) {
     setChosen((current) => current.map((value, position) => (position === index ? id : value)));
     setPickerIndex(null);
@@ -140,6 +157,8 @@ export default function ProgramSessionScreen() {
         playerCount: team.playerCount,
         meetingAt: meetingAt.toISOString(),
         location,
+        ...(settings.durationMinutes !== undefined ? { durationMinutes: settings.durationMinutes } : {}),
+        ...(settings.routine ? { routine: settings.routine } : {}),
         ...(changedCount > 0 ? { activityIds: chosen } : {}),
         ...preparationSeconds(preparationStart.current),
       }),
@@ -185,6 +204,7 @@ export default function ProgramSessionScreen() {
                 <PlaceInput onChange={setLocation} value={location} />
               </>
             )}
+            <SessionSettingsFields onChange={setSettings} programMinutes={programMinutes} value={settings} />
             <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={prepare} style={[styles.primary, saving && styles.disabled]}>
               <Text style={styles.primaryText}>{saving ? "Préparation…" : "Préparer cette séance"}</Text>
             </TouchableOpacity>
@@ -195,6 +215,25 @@ export default function ProgramSessionScreen() {
             ) : null}
           </View>
         )}
+
+        {routineBlocks.map((block) => {
+          const activity = findTrainingActivity(block.activityId)!;
+          return (
+            <View key={activity.id} style={styles.card}>
+              <Text style={styles.label}>
+                ROUTINE · {activityKindLabel(activity).toUpperCase()} · {block.durationMinutes} MIN
+              </Text>
+              <Text style={styles.cardTitle}>{activity.title}</Text>
+              <TacticalPlayer exercise={activity} label={`Schéma animé : ${activity.title}`} seed={activity.id} />
+              <Text style={styles.body}>{activity.instruction}</Text>
+              {activity.rules.map((rule) => (
+                <Text key={rule} style={styles.muted}>
+                  • {rule}
+                </Text>
+              ))}
+            </View>
+          );
+        })}
 
         {session.type === "evaluation" ? (
           <View style={styles.card}>
@@ -213,17 +252,22 @@ export default function ProgramSessionScreen() {
           chosen.map((id, index) => {
             const activity = findTrainingActivity(id)!;
             const situation = id === programIds[index] ? findProgramSituation(id) : undefined;
+            const planned = blocks.find((block) => block.situation === index);
             const alternatives = trainingActivityCatalogue.filter(
               (candidate) =>
-                candidate.kind === activity.kind && candidate.id !== activity.id && isActivityForBand(candidate.id, programBandOfSession(session.number)),
+                candidate.kind === activity.kind &&
+                !candidate.skill &&
+                candidate.id !== activity.id &&
+                isActivityForBand(candidate.id, programBandOfSession(session.number)),
             );
             return (
-              <View key={`${programIds[index]}-${index}`} style={styles.card}>
+              <View key={`${programIds[index]}-${index}`} style={[styles.card, !planned && styles.disabled]}>
                 <Text style={styles.label}>
                   {index + 1}.{" "}
                   {situation
                     ? `${situationKindLabels[situation.kind].toUpperCase()} · ${situation.sequences.count} × ${situation.sequences.minutes} MIN · ${situation.fieldSize}`
                     : activity.fieldSize.toUpperCase()}
+                  {planned ? (preparable ? ` · ${planned.durationMinutes} MIN PRÉVUES` : "") : " · RETIRÉE POUR TENIR LA DURÉE CHOISIE"}
                 </Text>
                 <Text style={styles.cardTitle}>{activity.title}</Text>
                 {activity.category ? <Text style={styles.categoryTag}>{activityCategoryLabels[activity.category]}</Text> : null}

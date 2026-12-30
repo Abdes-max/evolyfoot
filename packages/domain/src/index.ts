@@ -113,14 +113,32 @@ export {
   createMatchPlan,
   defaultFormationId,
   formationSlots,
+  clampToPitch,
+  hasFreePositions,
   isLineupComplete,
+  lineupPosition,
   listFormations,
   maxSubstitutes,
+  moveOnPitch,
+  parseLineupAssignment,
+  pitchSize,
   removeSubstitute,
+  resetPositions,
   setCaptain,
   validateMatchPlan,
 } from "./match";
-export { ballFrame, buildDiagramAnimation, diagramAnimationStepCount, diagramTargets, exerciseScenario, targetGeometry } from "./diagram-animation";
+export {
+  ballFrame,
+  buildDiagramAnimation,
+  defaultStepSeconds,
+  diagramAnimationStepCount,
+  stepFootprints,
+  stepMovement,
+  stepPose,
+  diagramTargets,
+  exerciseScenario,
+  targetGeometry,
+} from "./diagram-animation";
 export type {
   AnimatedExercise,
   AnimationBall,
@@ -143,7 +161,7 @@ export { allFormationIds, playStyleNote, playStyles } from "./coach-style";
 export type { PlayStyle } from "./coach-style";
 export { matchResultMaxGoals, playerSeasonTotals, validateMatchResult } from "./match-result";
 export type { MatchPlayerStat, MatchResult, PlayerSeasonTotals } from "./match-result";
-export type { Formation, LineupRole, MatchLineupAssignment, MatchLineupSlot, MatchPlan, MatchPlanErrors, MatchStatus, MatchVenue } from "./match";
+export type { Formation, LineupRole, MatchLineupAssignment, MatchLineupSlot, MatchPlan, MatchPlanErrors, MatchStatus, MatchVenue, PitchPoint } from "./match";
 export {
   buildPlayerEvaluationSeasons,
   createEmptyPlayerEvaluationScores,
@@ -216,7 +234,7 @@ export {
   startMatchClock,
 } from "./match-clock";
 export type { MatchClock, MatchClockReading, MatchClockSettings, MatchClockStatus } from "./match-clock";
-export { defaultTrainingTime, parseTrainingSchedule, scheduleForSlot } from "./training-schedule";
+export { defaultTrainingTime, parseTrainingSchedule, keepScheduleSettings, scheduleForSlot, scheduleSettingsLabel } from "./training-schedule";
 export type { TrainingSlotSchedule } from "./training-schedule";
 export { nextSeasonSlot, seasonCycleAsPlan, seasonCycleAt, seasonCycleLength, seasonCycles, seasonSlotColor, themeColors } from "./season-cycle";
 export type { SeasonCycle, SeasonCycleWeek } from "./season-cycle";
@@ -340,3 +358,26 @@ export {
   trialEndOf,
 } from "./billing";
 export type { BillingAccess, BillingCycle, BillingItem, BillingLine, BillingReminder, BillingReminderKind } from "./billing";
+export { activityKindLabel, skillActivities, skillFocusLabels } from "./skill-activities";
+export type { SkillFocus } from "./skill-activities";
+export { courseColors, courseShapes } from "./skill-course";
+export type { CourseShape, SkillCourse, TokenPose } from "./skill-course";
+export {
+  addSkillBlock,
+  applyScheduleToBlocks,
+  isSessionDuration,
+  isSessionRoutine,
+  removeSkillBlock,
+  routineBlocks,
+  routineDurations,
+  routineFocuses,
+  routineFocusLabels,
+  seasonSessionBlocks,
+  sessionDurationError,
+  sessionDurations,
+  sessionSkillActivities,
+  setSessionDuration,
+  skillActivitiesFor,
+} from "./session-routine";
+export type { PlannedBlock, RoutineFocus, SeasonSessionBlock, SessionRoutine } from "./session-routine";
+export { diagramColors, diagramTurf, pitchColors, pitchPaths, pitchView, projectPitch, unprojectPitch } from "./pitch-view";

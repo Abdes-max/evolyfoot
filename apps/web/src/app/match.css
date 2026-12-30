@@ -218,16 +218,7 @@
   height: auto;
   display: block;
 }
-.match-pitch-turf {
-  fill: #0f2a1c;
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 1.5;
-}
-.match-pitch-line {
-  stroke: rgba(255, 255, 255, 0.16);
-  stroke-width: 1.5;
-}
-/* Superposé au SVG (mêmes proportions que son viewBox 300x460, voir match-pitch.tsx) plutôt que
+/* Superposé au SVG (mêmes proportions que son viewBox, voir match-pitch.tsx) plutôt que
    dessiné dedans. Chaque poste est un <div> décoratif contenant un <select> natif étiré sur toute
    sa surface (voir .match-pitch-token-select) : c'est le <select> qui reçoit le tap, jamais un
    bouton qui tenterait d'en ouvrir un autre par showPicker()/focus() -- seul un geste utilisateur
@@ -235,6 +226,7 @@
 .match-pitch-tokens {
   position: absolute;
   inset: 16px;
+  isolation: isolate;
 }
 /* Poste vide : rond, comme avant -- juste la lettre du rôle, aucun nom à montrer. */
 .match-pitch-token {
@@ -374,6 +366,36 @@
   margin: 0 0 4px;
   font-size: 16px;
 }
+/* Terrain débloqué : les joueurs se déplacent au doigt sans faire défiler la page. */
+.match-pitch-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.match-pitch-tools .match-details-save {
+  margin: 0;
+}
+.match-pitch-tools .match-details-save[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.match-pitch-tools + .match-slot-hint {
+  margin: 0 0 10px;
+}
+.match-pitch-tools .match-details-save:disabled {
+  opacity: 0.45;
+}
+.match-pitch.unlocked {
+  border-color: var(--accent);
+}
+.match-pitch.unlocked .match-pitch-token.filled .match-pitch-token-face {
+  cursor: grab;
+  touch-action: none;
+}
+.match-pitch.unlocked .match-pitch-token.empty {
+  opacity: 0.45;
+}
 .match-slot-hint {
   margin: 6px 0 0;
   color: var(--muted);
@@ -396,7 +418,8 @@
 .match-bench-tokens {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 30px 32px;
+  padding: 0 16px 22px;
 }
 /* .match-pitch-token réutilisé tel quel (mêmes classes filled/empty) -- seule la position change :
    relative ici (pour rester le point d'ancrage du <select> superposé, voir
@@ -1051,7 +1074,7 @@
   padding: 0;
   border-radius: 50%;
   justify-content: center;
-  box-shadow: 0 0 0 6px rgba(62, 198, 245, 0.14);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
 }
 .match-pitch-token-face {
   width: 100%;
@@ -1066,6 +1089,33 @@
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;
+}
+/* Prénom du joueur, toujours écrit sous sa pastille (comme dans l'appli). */
+.match-pitch-token-name {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  max-width: 76px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  color: #f4f6f9;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+.match-bench-tokens .match-pitch-token.filled {
+  color: var(--accent-ink);
+}
+.match-bench-tokens .match-pitch-token-name {
+  color: var(--ink);
+  text-shadow: none;
+}
+.match-bench-tokens .empty .match-pitch-token-name {
+  color: var(--muted);
 }
 span.match-pitch-token-face {
   cursor: default;

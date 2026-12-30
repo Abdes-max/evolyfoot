@@ -3,6 +3,7 @@ import { createDatabaseClient } from "./client";
 import { EducatorNotFoundError } from "./errors";
 import { PrismaEducatorRepository, PrismaSeasonProgramRepository, PrismaTeamRepository, PrismaTrainingSessionRepository } from "./prisma-repositories";
 import { SeasonProgramService } from "./season-program-service";
+import { TrainingSessionService } from "./training-session-service";
 
 const testRun = `season-program-integration-${crypto.randomUUID()}`;
 const databaseUrl = process.env.DATABASE_URL;
@@ -88,5 +89,37 @@ describe("PostgreSQL saison guidée", () => {
     expect(moved?.meetingAt?.toISOString()).toBe("2026-09-16T15:30:00.000Z");
     expect(moved?.location).toBe("Vitrolles");
     expect((await service.get(educator.id))?.schedule).toEqual([{ day: "Mercredi", time: "17:30", location: "Vitrolles" }]);
+  });
+
+  it("n’applique la durée et la routine aux séances déjà préparées que si le coach le demande", async () => {
+    const educator = await createEducator("routine");
+    await teamRepository.upsertForEducator(educator.id, {
+      name: "FC Test",
+      ageGroup: "U11",
+      gameFormat: 8,
+      playerCount: 12,
+      sessionsPerWeek: 1,
+      trainingDays: ["Mercredi"],
+    });
+    await service.save(educator.id, ["Conserver le ballon"], new Date(Date.UTC(2026, 8, 7)), [{ day: "Mercredi", time: "18:00" }]);
+    const session = await new TrainingSessionService(educatorRepository, trainingSessionRepository).prepareFromSeason(educator.id, {
+      sessionNumber: 3,
+      seasonWeek: 2,
+      slot: 0,
+      ageGroup: "U11",
+      playerCount: 12,
+      location: "Stade municipal",
+      meetingAt: new Date("2026-09-16T16:00:00.000Z"),
+    });
+    const now = new Date("2026-09-10T00:00:00.000Z");
+    const schedule = [{ day: "Mercredi", time: "18:00", durationMinutes: 90, routine: { focus: "coordination", minutes: 10 } }];
+
+    await service.saveSchedule(educator.id, schedule, now);
+    expect((await trainingSessionRepository.findById(session.id, educator.id))?.blocks).toEqual(session.blocks);
+
+    await service.saveSchedule(educator.id, schedule, now, true);
+    const applied = await trainingSessionRepository.findById(session.id, educator.id);
+    expect(applied?.blocks[0].activityId).toMatch(/^coord-u10-/);
+    expect(applied?.blocks.reduce((sum, block) => sum + block.durationMinutes, 0)).toBe(90);
   });
 });

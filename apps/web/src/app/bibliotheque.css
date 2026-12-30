@@ -97,7 +97,7 @@
 }
 .bibliotheque-thumb {
   position: relative;
-  height: 170px;
+  padding: 10px 10px 0;
 }
 .bibliotheque-card-body {
   padding: 16px 18px 18px;

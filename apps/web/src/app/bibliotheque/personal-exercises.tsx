@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  activityKindLabel,
   developmentThemes,
   parseExerciseText,
   type DevelopmentTheme,
   type PersonalExercise,
   type PersonalExerciseInput,
+  type SkillFocus,
   type TrainingBlockKind,
 } from "@evolyfoot/domain";
 import { useEffect, useState, type FormEvent } from "react";
@@ -16,6 +18,10 @@ const kindOptions: ReadonlyArray<{ value: TrainingBlockKind; label: string }> = 
   { value: "activation", label: "Activation" },
   { value: "main", label: "Situation principale" },
   { value: "game", label: "Jeu" },
+];
+const skillOptions: ReadonlyArray<{ value: SkillFocus; label: string }> = [
+  { value: "motricite", label: "Motricité" },
+  { value: "coordination", label: "Coordination" },
 ];
 const themeOptions: readonly DevelopmentTheme[] = developmentThemes;
 const emptyForm: PersonalExerciseInput = {
@@ -136,8 +142,14 @@ export function PersonalExercises() {
           <div className="personal-exercise-row">
             <label>
               <span>Temps de séance</span>
-              <select onChange={(event) => setField("kind", event.target.value as TrainingBlockKind)} value={form.kind}>
-                {kindOptions.map((option) => (
+              <select
+                onChange={(event) => {
+                  const skill = skillOptions.find((option) => option.value === event.target.value)?.value ?? null;
+                  setForm((current) => ({ ...current, skill, kind: skill ? "activation" : (event.target.value as TrainingBlockKind) }));
+                }}
+                value={form.skill ?? form.kind}
+              >
+                {[...kindOptions, ...skillOptions].map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -197,7 +209,8 @@ export function PersonalExercises() {
               )}
               <strong>{exercise.title}</strong>
               <span>
-                {kindOptions.find((option) => option.value === exercise.kind)?.label} · {exercise.theme}
+                {activityKindLabel(exercise)}
+                {exercise.skill ? "" : ` · ${exercise.theme}`}
               </span>
               {exercise.organization && <p>{exercise.organization}</p>}
               <button aria-label={`Retirer ${exercise.title}`} onClick={() => remove(exercise.id)} type="button">
