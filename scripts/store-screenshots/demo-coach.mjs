@@ -72,3 +72,29 @@ export async function createDemoCoach(api, today = new Date()) {
 
   return { token };
 }
+
+/** Compose le match à venir (foot à 8 en 3-3-1, un joueur déplacé à la main) et renvoie son identifiant. */
+export async function composeUpcomingMatch(api, token) {
+  const { matches } = await call(api, "/api/matches", { token });
+  const { players } = await call(api, "/api/roster", { token });
+  const match = matches.find((candidate) => candidate.status !== "played");
+  const slots = ["goalkeeper-1", "defender-1", "defender-2", "defender-3", "midfielder-1", "midfielder-2", "midfielder-3", "attacker-1"];
+  // Un gardien, trois défenseurs, trois milieux, un attaquant, dans l'ordre de PLAYERS.
+  const starters = [9, 3, 5, 7, 4, 6, 0, 1];
+  const named = players.map((player) => ({ id: player.id, name: player.name ?? `${player.firstName} ${player.lastName}` }));
+  await call(api, `/api/matches/${match.id}`, {
+    token,
+    method: "PUT",
+    body: {
+      lineup: slots.map((slotId, index) => ({
+        slotId,
+        playerId: named[starters[index]].id,
+        playerName: named[starters[index]].name,
+        ...(slotId === "midfielder-2" ? { x: 150, y: 255 } : {}),
+      })),
+      captainPlayerId: named[6].id,
+      substitutePlayerIds: [2, 8, 10].map((index) => named[index].id),
+    },
+  });
+  return match.id;
+}

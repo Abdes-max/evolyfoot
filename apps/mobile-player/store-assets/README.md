@@ -7,7 +7,7 @@
 | `app-store/screenshots-ipad-13in/` | 2064 × 2752 | iPad 13" (obligatoire, `supportsTablet: true`)                     |
 | `metadata.fr.json`                 | —           | Textes de la fiche (nom, sous-titre, description, mots-clés, URLs) |
 
-Cinq écrans : ma carte, calendrier, progression, messages, notifications.
+Six écrans : ma carte, calendrier, progression, messages, notifications, puis ma carte en thème clair.
 
 ## Régénérer les captures
 

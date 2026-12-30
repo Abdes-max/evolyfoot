@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createDemoCoach } from "./demo-coach.mjs";
+import { composeUpcomingMatch, createDemoCoach } from "./demo-coach.mjs";
 import { createDemoPlayer } from "./demo-player.mjs";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -68,6 +68,23 @@ const COACH_SCREENS = [
   },
   { name: "4-bibliotheque", path: "/bibliotheque", title: "Une bibliothèque d’exercices", subtitle: "Filtrée par thème et par moment de séance" },
   { name: "5-matchs", path: "/match", title: "Tes matchs, de la convocation au score", subtitle: "Composition, réponses des joueurs et résultats" },
+  {
+    name: "6-composition",
+    path: "/match/{match}",
+    title: "Place tes joueurs où tu veux",
+    subtitle: "Composition libre sur le terrain",
+    open: "Composition",
+    scrollTo: "Débloquer les positions",
+  },
+  { name: "7-accueil-clair", path: "/", title: "Clair ou sombre, à ton goût", subtitle: "Un thème clair, lisible en plein jour", theme: "light" },
+  {
+    name: "8-seance-clair",
+    path: "/saison/seance/5?semaine=3&creneau=0",
+    title: "Tes exercices animés",
+    subtitle: "Chaque situation, étape par étape",
+    scrollTo: "Jongler à deux",
+    theme: "light",
+  },
 ];
 
 const PLAYER_SCREENS = [
@@ -76,6 +93,7 @@ const PLAYER_SCREENS = [
   { name: "3-progression", path: "/progression", title: "Ta progression", subtitle: "Tes qualités, évaluation après évaluation" },
   { name: "4-messages", path: "/messages", title: "Les messages du coach", subtitle: "Convocations et annonces au même endroit" },
   { name: "5-notifications", path: "/reglages-notifications", title: "Notifications réglables", subtitle: "Écran verrouillé, déverrouillé, son" },
+  { name: "6-carte-clair", path: "/", title: "Clair ou sombre, à ton goût", subtitle: "Un thème clair, lisible en plein jour", theme: "light" },
 ];
 const SCREENS = KIND === "player" ? PLAYER_SCREENS : COACH_SCREENS;
 
@@ -96,25 +114,46 @@ async function routeApi(context) {
   });
 }
 
-async function captureRaw(browser, name, device, token) {
+async function captureRaw(browser, name, device, token, matchId) {
+  const files = {};
+  for (const theme of ["dark", "light"]) {
+    const screens = SCREENS.filter((screen) => (screen.theme ?? "dark") === theme);
+    Object.assign(files, await captureScreens(browser, name, device, token, matchId, theme, screens));
+  }
+  return files;
+}
+
+async function captureScreens(browser, name, device, token, matchId, theme, screens) {
   const context = await browser.newContext({
     viewport: { width: device.capture.width, height: device.capture.height },
     deviceScaleFactor: device.capture.deviceScaleFactor,
     isMobile: device.phone,
     hasTouch: true,
-    colorScheme: "dark",
+    colorScheme: theme,
     locale: "fr-FR",
     timezoneId: "Europe/Paris",
   });
   await context.addInitScript((value) => localStorage.setItem("evolyfoot.session-token", value), token);
   await routeApi(context);
+  // Le choix du thème n'est pas gardé sur le web : le thème clair est imposé dans le code servi.
+  if (theme === "light") {
+    await context.route(/entry\.bundle/, async (route) => {
+      const response = await route.fetch();
+      return route.fulfill({ response, body: (await response.text()).replace(/parseTheme\)\(stored\)/g, 'parseTheme)("light")') });
+    });
+  }
   const page = await context.newPage();
   const files = {};
-  for (const screen of SCREENS) {
-    await page.goto(`${APP}${screen.path}`, { waitUntil: "networkidle" });
+  for (const screen of screens) {
+    await page.goto(`${APP}${screen.path.replace("{match}", matchId)}`, { waitUntil: "networkidle" });
+    if (screen.open) await page.getByText(screen.open, { exact: true }).first().click();
     if (screen.scrollTo) {
       // Le formulaire de préparation occupe le haut de l'écran : on montre la première situation.
-      await page.getByText(screen.scrollTo, { exact: true }).evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.getByText(screen.scrollTo, { exact: true }).evaluate((el) => {
+        // Sous l'en-tête fixe de l'écran.
+        el.style.scrollMarginTop = "76px";
+        el.scrollIntoView({ block: "start" });
+      });
     }
     await page.waitForTimeout(2000);
     // Bouton des outils de développement d'Expo.
@@ -218,6 +257,7 @@ const coach = composeOnly ? null : DEMO_COACH_TOKEN ? { token: DEMO_COACH_TOKEN 
 // Le compte joueur ajoute aussi les matchs de l'équipe : créé dans les deux cas, pour que l'écran Matchs du coach soit rempli.
 const player = composeOnly ? null : DEMO_PLAYER_TOKEN ? { token: DEMO_PLAYER_TOKEN } : await createDemoPlayer(API, coach.token);
 const token = (KIND === "player" ? player : coach)?.token;
+const matchId = composeOnly || KIND === "player" ? null : await composeUpcomingMatch(API, coach.token);
 // CHROMIUM_PATH : navigateur déjà installé, si celui de Playwright manque.
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
@@ -226,7 +266,7 @@ try {
     if (only && only !== name) continue;
     const raw = composeOnly
       ? Object.fromEntries(SCREENS.map((screen) => [screen.name, join(RAW, `${KIND}-${name}-${screen.name}.png`)]))
-      : await captureRaw(browser, name, device, token);
+      : await captureRaw(browser, name, device, token, matchId);
     await compose(browser, device, raw);
   }
 } finally {
