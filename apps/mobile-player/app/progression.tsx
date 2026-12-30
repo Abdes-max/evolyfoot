@@ -4,6 +4,8 @@ import {
   playerEvaluationAspectLabels,
   playerEvaluationAspects,
   playerEvaluationMaxScore,
+  playerOverallScore,
+  ratedAspects,
   type PlayerEvaluationScores,
 } from "@evolyfoot/domain";
 import { Fragment, useState } from "react";
@@ -27,11 +29,10 @@ function point(index: number, ratio: number): [number, number] {
 }
 
 function polygon(scores: PlayerEvaluationScores): string {
-  return playerEvaluationAspects.map((aspect, index) => point(index, scores[aspect] / playerEvaluationMaxScore).join(",")).join(" ");
-}
-
-function overall(scores: PlayerEvaluationScores): number {
-  return Math.round((playerEvaluationAspects.reduce((sum, aspect) => sum + scores[aspect], 0) / playerEvaluationAspects.length) * 10) / 10;
+  // Un aspect non noté est sauté : le tracer à zéro ferait croire à une très mauvaise note.
+  return ratedAspects(scores)
+    .map((aspect) => point(playerEvaluationAspects.indexOf(aspect), scores[aspect]! / playerEvaluationMaxScore).join(","))
+    .join(" ");
 }
 
 function formatDate(iso: string): string {
@@ -172,7 +173,7 @@ export default function ProgressionScreen() {
               <Text style={styles.section}>Mes évaluations</Text>
               {history.map((evaluation, index) => {
                 const before = history[index + 1];
-                const delta = before ? Math.round((overall(evaluation.scores) - overall(before.scores)) * 10) / 10 : null;
+                const delta = before ? Math.round((playerOverallScore(evaluation.scores) - playerOverallScore(before.scores)) * 10) / 10 : null;
                 const active = shownIds.includes(evaluation.id);
                 const open = openIds.includes(evaluation.id);
                 const color = layerColors[index % layerColors.length]!;
@@ -190,7 +191,7 @@ export default function ProgressionScreen() {
                         {active ? <Text style={styles.checkMark}>✓</Text> : null}
                       </TouchableOpacity>
                       <TouchableOpacity
-                        accessibilityLabel={`Évaluation du ${formatDate(evaluation.createdAt)}, ${overall(evaluation.scores)} sur ${playerEvaluationMaxScore}`}
+                        accessibilityLabel={`Évaluation du ${formatDate(evaluation.createdAt)}, ${playerOverallScore(evaluation.scores)} sur ${playerEvaluationMaxScore}`}
                         accessibilityRole="button"
                         accessibilityState={{ expanded: open }}
                         onPress={() => toggleOpen(evaluation.id)}
@@ -198,7 +199,7 @@ export default function ProgressionScreen() {
                       >
                         <Text style={styles.seasonLabel}>{formatDate(evaluation.createdAt)}</Text>
                         <Text style={styles.seasonOverall}>
-                          {overall(evaluation.scores).toLocaleString("fr-FR")}/{playerEvaluationMaxScore}
+                          {playerOverallScore(evaluation.scores).toLocaleString("fr-FR")}/{playerEvaluationMaxScore}
                           {delta === null ? "" : <Text style={delta >= 0 ? styles.up : styles.down}>{`  ${signed(delta)}`}</Text>}
                           <Text style={styles.chevron}>{open ? "  ▾" : "  ▸"}</Text>
                         </Text>
@@ -207,10 +208,12 @@ export default function ProgressionScreen() {
                     {open ? (
                       <View style={styles.chips}>
                         {playerEvaluationAspects.map((aspect) => {
-                          const change = before ? evaluation.scores[aspect] - before.scores[aspect] : 0;
+                          const score = evaluation.scores[aspect];
+                          const previousScore = before?.scores[aspect];
+                          const change = score !== undefined && previousScore !== undefined ? score - previousScore : 0;
                           return (
                             <Text key={aspect} style={styles.chip}>
-                              {playerEvaluationAspectLabels[aspect]} {evaluation.scores[aspect]}
+                              {playerEvaluationAspectLabels[aspect]} {score ?? "–"}
                               {change !== 0 ? <Text style={change > 0 ? styles.up : styles.down}>{` ${change > 0 ? "▲" : "▼"}`}</Text> : null}
                             </Text>
                           );
@@ -245,9 +248,9 @@ export default function ProgressionScreen() {
                     <View key={aspect} style={styles.barRow}>
                       <Text style={styles.barLabel}>{playerEvaluationAspectLabels[aspect]}</Text>
                       <View style={styles.barTrack}>
-                        <View style={[styles.barFill, { width: `${(season.averages[aspect] / playerEvaluationMaxScore) * 100}%` }]} />
+                        <View style={[styles.barFill, { width: `${((season.averages[aspect] ?? 0) / playerEvaluationMaxScore) * 100}%` }]} />
                       </View>
-                      <Text style={styles.barValue}>{season.averages[aspect].toLocaleString("fr-FR")}</Text>
+                      <Text style={styles.barValue}>{season.averages[aspect]?.toLocaleString("fr-FR") ?? "–"}</Text>
                     </View>
                   ))}
                 </View>

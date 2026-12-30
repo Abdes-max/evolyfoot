@@ -72,6 +72,20 @@ describe("createAddPlayerEvaluationHandler", () => {
     expect((await handler(request("POST", "https://evolyfoot.test/api/player-evaluations", { playerId: "p1", scores: {} }))).status).toBe(400);
   });
 
+  it("accepts the seven aspects sent by an app that does not know agility yet, but no other gap", async () => {
+    const sevenAspects = { ...scores, agilite: undefined };
+    const handler = createAddPlayerEvaluationHandler(
+      authenticated,
+      { add: async (_id, playerId, sent) => ({ ...summary, playerId, scores: sent }) },
+      () => undefined,
+    );
+    const accepted = await handler(request("POST", "https://evolyfoot.test/api/player-evaluations", { playerId: "p1", scores: sevenAspects }));
+    expect(accepted.status).toBe(201);
+    expect((await accepted.json()).evaluation.scores).toEqual(sevenAspects);
+    const withoutShooting = { ...scores, tir: undefined };
+    expect((await handler(request("POST", "https://evolyfoot.test/api/player-evaluations", { playerId: "p1", scores: withoutShooting }))).status).toBe(400);
+  });
+
   it("never trusts an educatorId from the body and returns 201 on success", async () => {
     const received: string[] = [];
     const handler = createAddPlayerEvaluationHandler(

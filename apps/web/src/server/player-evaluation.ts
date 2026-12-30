@@ -34,7 +34,8 @@ function isScoresShaped(value: unknown): value is PlayerEvaluationScores {
     return false;
   }
   const record = value as Record<string, unknown>;
-  return playerEvaluationAspects.every((aspect) => typeof record[aspect] === "number");
+  // Une application pas encore mise à jour n'envoie pas l'agilité.
+  return playerEvaluationAspects.every((aspect) => typeof record[aspect] === "number" || (aspect === "agilite" && record[aspect] === undefined));
 }
 
 function errorResponse(error: unknown, log: (error: unknown) => void): Response {

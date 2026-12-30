@@ -745,7 +745,7 @@ export interface PlateauRepository {
   remove(id: string, educatorId: string): Promise<void>;
 }
 
-// Évaluation courante d'un joueur sur les 7 aspects de la toile d'araignée -- un seul
+// Évaluation courante d'un joueur sur les 8 aspects de la toile d'araignée -- un seul
 // enregistrement par joueur, mis à jour en place (même principe que Diagnostic).
 export interface PersistedPlayerEvaluation {
   id: string;

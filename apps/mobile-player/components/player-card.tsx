@@ -4,6 +4,7 @@ import {
   playerEvaluationAspects,
   playerOverallScore,
   playerPositionCodes,
+  ratedAspects,
   type PlayerEvaluationScores,
   type PlayerPosition,
   type PlayerSeasonTotals,
@@ -59,7 +60,7 @@ function frenchNumber(value: number): string {
 
 export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot, scores, season, team }: PlayerCardProps) {
   const positionCode = position ? (playerPositionCodes[position as PlayerPosition] ?? position) : null;
-  const topScore = scores ? Math.max(...playerEvaluationAspects.map((aspect) => scores[aspect])) : null;
+  const topScore = scores ? Math.max(...ratedAspects(scores).map((aspect) => scores[aspect]!)) : null;
   const columns = [playerEvaluationAspects.slice(0, 4), playerEvaluationAspects.slice(4)];
 
   return (
@@ -153,7 +154,7 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
             <View key={index} style={[styles.column, index === 0 && styles.columnDivider]}>
               {aspects.map((aspect) => (
                 <View key={aspect} style={styles.stat}>
-                  <Text style={styles.statValue}>{scores[aspect]}</Text>
+                  <Text style={styles.statValue}>{scores[aspect] ?? "–"}</Text>
                   <Text style={[styles.statCode, scores[aspect] === topScore && styles.statTop]}>{playerAspectCodes[aspect]}</Text>
                 </View>
               ))}

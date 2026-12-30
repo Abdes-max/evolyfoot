@@ -28,7 +28,7 @@ export function EvaluationSeasonsTable({ seasons }: { seasons: readonly PlayerEv
                 </small>
               </th>
               {playerEvaluationAspects.map((aspect) => (
-                <td key={aspect}>{season.averages[aspect].toLocaleString("fr-FR")}</td>
+                <td key={aspect}>{season.averages[aspect]?.toLocaleString("fr-FR") ?? "–"}</td>
               ))}
               <td>
                 <strong>{season.overall.toLocaleString("fr-FR")}</strong>

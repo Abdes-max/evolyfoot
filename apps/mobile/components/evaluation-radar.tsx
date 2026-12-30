@@ -1,5 +1,5 @@
 import { colors } from "@evolyfoot/design-tokens";
-import { playerEvaluationAspectLabels, playerEvaluationAspects, playerEvaluationMaxScore, type PlayerEvaluationScores } from "@evolyfoot/domain";
+import { playerEvaluationAspectLabels, playerEvaluationAspects, playerEvaluationMaxScore, ratedAspects, type PlayerEvaluationScores } from "@evolyfoot/domain";
 import { Fragment } from "react";
 import Svg, { Circle, Line, Polygon, Text as SvgText } from "react-native-svg";
 
@@ -14,7 +14,10 @@ function point(index: number, ratio: number): [number, number] {
 }
 
 function polygon(scores: PlayerEvaluationScores): string {
-  return playerEvaluationAspects.map((aspect, index) => point(index, scores[aspect] / playerEvaluationMaxScore).join(",")).join(" ");
+  // Un aspect non noté est sauté : le tracer à zéro ferait croire à une très mauvaise note.
+  return ratedAspects(scores)
+    .map((aspect) => point(playerEvaluationAspects.indexOf(aspect), scores[aspect]! / playerEvaluationMaxScore).join(","))
+    .join(" ");
 }
 
 export function EvaluationRadar({ coach, self }: { coach: PlayerEvaluationScores | null; self: PlayerEvaluationScores | null }) {

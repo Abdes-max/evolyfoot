@@ -7,9 +7,9 @@ import {
   buildTeamStatsReport,
   pitchColors,
   playerEvaluationAspectLabels,
-  playerEvaluationAspects,
   playerEvaluationMaxScore,
   type DiagramTokenRole,
+  ratedAspects,
   type PlayerEvaluationScores,
   type PlayerSeasonTotals,
   type TacticalDiagram,
@@ -154,10 +154,10 @@ export function playerReportHtml(
     .map((part) => escapeHtml(String(part)))
     .join(" · ");
   const bars = scores
-    ? playerEvaluationAspects
+    ? ratedAspects(scores)
         .map(
           (aspect) =>
-            `<tr><td>${escapeHtml(playerEvaluationAspectLabels[aspect])}</td><td><div style="background:#e6eaf0;border-radius:4px;height:8px;width:220px"><div style="background:#3ec6f5;border-radius:4px;height:8px;width:${(scores[aspect] / playerEvaluationMaxScore) * 220}px"></div></div></td><td><strong>${scores[aspect]}</strong>/${playerEvaluationMaxScore}</td></tr>`,
+            `<tr><td>${escapeHtml(playerEvaluationAspectLabels[aspect])}</td><td><div style="background:#e6eaf0;border-radius:4px;height:8px;width:220px"><div style="background:#3ec6f5;border-radius:4px;height:8px;width:${(scores[aspect]! / playerEvaluationMaxScore) * 220}px"></div></div></td><td><strong>${scores[aspect]}</strong>/${playerEvaluationMaxScore}</td></tr>`,
         )
         .join("")
     : "";
