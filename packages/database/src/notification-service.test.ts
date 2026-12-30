@@ -1,3 +1,4 @@
+import { createAttendanceEntry } from "@evolyfoot/domain";
 import { describe, expect, it } from "vitest";
 import { NotificationService, NotifyingMessageRepository, type PushSender } from "./notification-service";
 import type {
@@ -235,10 +236,30 @@ describe("NotificationService", () => {
     const link = "/joueur/calendrier?enfant=player-1";
     const event = "Match contre US Vallée, dimanche 3 janvier · 14:15 — Stade.";
     expect(notifications.records.map((record) => [record.kind, record.title, record.body, record.link])).toEqual([
-      ["message", "Convocation : présent ou absent ?", event, link],
-      ["message", "Rappel : réponds à ta convocation", event, link],
-      ["message", "Annulation", "L'entraînement du mardi est annulé. Terrain gelé", link],
+      ["message", "Match : présent ou absent ?", event, link],
+      ["message", "Rappel match : présent ou absent ?", event, link],
+      ["message", "Entraînement annulé", "L'entraînement du mardi est annulé. Terrain gelé", link],
       ["message", "Message de Coach Sam", text, "/joueur/messages?enfant=player-1"],
+    ]);
+  });
+
+  it("prévient le coach d’une réponse à une convocation, une seule fois pour la même réponse", async () => {
+    const notifications = new InMemoryNotifications({ "team-1": ["coach-1"] }, {});
+    const service = new NotificationService(notifications);
+    const present = createAttendanceEntry("player-1", "Lina", "present");
+    const sick = createAttendanceEntry("player-1", "Lina", "sick", "Fièvre");
+    const notice = { educatorId: "team-1", event: "Match contre US Vallée, Samedi", link: "/match/match-1" };
+
+    await service.onConvocationReply({ ...notice, reply: present });
+    await service.onConvocationReply({ ...notice, previous: present, reply: present });
+    await service.onConvocationReply({ ...notice, previous: present, reply: sick });
+    // « Présent par défaut » n’était pas une réponse du joueur : sa confirmation prévient le coach.
+    await service.onConvocationReply({ ...notice, previous: { ...present, byDefault: true }, reply: present });
+
+    expect(notifications.records.map((record) => [record.recipientId, record.kind, record.title, record.body, record.link])).toEqual([
+      ["coach-1", "convocation-reply", "Match — Lina : présent", "Match contre US Vallée, Samedi", "/match/match-1"],
+      ["coach-1", "convocation-reply", "Match — Lina : malade", "Match contre US Vallée, Samedi — Fièvre", "/match/match-1"],
+      ["coach-1", "convocation-reply", "Match — Lina : présent", "Match contre US Vallée, Samedi", "/match/match-1"],
     ]);
   });
 });

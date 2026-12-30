@@ -318,7 +318,7 @@ export {
   pushText,
 } from "./notification-preferences";
 export type { NotificationCategory, NotificationPreferences } from "./notification-preferences";
-export { convocationReminders, convocationRemindersMax } from "./convocation-reminders";
+export { convocationReminders, convocationRemindersMax, convocationReminderTitle, convocationTitle, eventKindLabel } from "./convocation-reminders";
 export type { ConvocationReminder, ReminderEvent } from "./convocation-reminders";
 export {
   competitionGamesMax,

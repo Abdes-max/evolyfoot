@@ -817,7 +817,7 @@ export interface PersistedMessage {
   createdAt: Date;
 }
 
-export type NotificationKind = "message" | "evaluation" | "tutor-request";
+export type NotificationKind = "message" | "evaluation" | "tutor-request" | "convocation-reply";
 
 export interface NotificationInput {
   recipientId: string;

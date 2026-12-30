@@ -1,4 +1,15 @@
-import { isPushEnabled, parseNotificationPreferences, pushText, type NotificationPreferences } from "@evolyfoot/domain";
+import {
+  attendanceStatusLabels,
+  attendanceStatusOf,
+  convocationReminderTitle,
+  convocationTitle,
+  eventKindLabel,
+  isPushEnabled,
+  parseNotificationPreferences,
+  pushText,
+  type AttendanceEntry,
+  type NotificationPreferences,
+} from "@evolyfoot/domain";
 import { ValidationError } from "./errors";
 import type {
   MessageRepository,
@@ -25,13 +36,27 @@ export interface FollowRequestNotice {
   accountName: string;
 }
 
-const topicTitles: Record<MessageTopic, string> = {
-  convocation: "Convocation : présent ou absent ?",
-  "convocation-reminder": "Rappel : réponds à ta convocation",
-  cancellation: "Annulation",
+export interface ConvocationReplyNotice {
+  educatorId: string;
+  // Réponse précédente du joueur, s'il en avait une : la même réponse envoyée deux fois ne prévient qu'une fois.
+  previous?: AttendanceEntry | undefined;
+  reply: AttendanceEntry;
+  // « Match contre US Vallée, Samedi 12 septembre · 14:15 »
+  event: string;
+  // Fiche web de l'événement, traduite en écran par l'appli Coach.
+  link: string;
+}
+
+export type ConvocationReplyListener = (notice: ConvocationReplyNotice) => Promise<void>;
+
+// Le titre précise l'événement : « Match : présent ou absent ? », « Entraînement annulé ».
+const topicTitles: Record<MessageTopic, (text: string) => string> = {
+  convocation: convocationTitle,
+  "convocation-reminder": convocationReminderTitle,
+  cancellation: (text) => `${eventKindLabel(text) ?? "Événement"} annulé`,
 };
 
-// Le titre dit déjà « Convocation » et demande la réponse : le corps ne garde que l'événement, la date et le lieu.
+// Le titre demande déjà la réponse : le corps ne garde que l'événement, la date et le lieu.
 function topicBody(text: string): string {
   const body = text
     .replace(/^(Rappel — )?(Convocation|Annulation) : /, "")
@@ -79,7 +104,7 @@ export class NotificationService {
         accounts.map((recipientId) => ({
           recipientId,
           kind: "message" as const,
-          title: topic ? topicTitles[topic] : `Message de ${message.authorName}`,
+          title: topic ? topicTitles[topic](message.text) : `Message de ${message.authorName}`,
           body: excerpt(topic ? topicBody(message.text) : message.text),
           // L’enfant concerné : un compte qui suit plusieurs enfants ouvre la bonne discussion. Une
           // convocation ouvre le calendrier, là où se donne la réponse.
@@ -100,6 +125,25 @@ export class NotificationService {
         title: `Demande d’accès à ${request.playerName}`,
         body: `${request.accountName} veut suivre ${request.playerName} : accepte ou refuse sa demande.`,
         link: `/equipe/${request.playerId}`,
+      })),
+    );
+  }
+
+  // Un joueur ou son parent répond à une convocation : le coach et ses adjoints sont prévenus.
+  async onConvocationReply({ educatorId, previous, reply, event, link }: ConvocationReplyNotice): Promise<void> {
+    const status = attendanceStatusOf(reply);
+    const comment = reply.comment?.trim() ?? "";
+    // « Présent par défaut » n'est pas une réponse du joueur : sa confirmation prévient bien le coach.
+    if (previous && !previous.byDefault && attendanceStatusOf(previous) === status && (previous.comment?.trim() ?? "") === comment) return;
+    const recipients = await this.notificationRepository.coachRecipients(educatorId);
+    const kind = eventKindLabel(event);
+    await this.notify(
+      recipients.map((recipientId) => ({
+        recipientId,
+        kind: "convocation-reply" as const,
+        title: `${kind ? `${kind} — ` : ""}${reply.playerName} : ${attendanceStatusLabels[status].toLowerCase()}`,
+        body: excerpt(comment ? `${event} — ${comment}` : event),
+        link,
       })),
     );
   }

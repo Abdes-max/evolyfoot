@@ -47,6 +47,8 @@ const categoryOfKind: Readonly<Record<string, NotificationCategory>> = {
   message: "messages",
   evaluation: "evaluations",
   "tutor-request": "requests",
+  // Réponse d’un joueur à une convocation : même réglage que les messages, « convocations comprises ».
+  "convocation-reply": "messages",
 };
 
 // Faut-il prévenir par push pour ce type de notification ? Un type inconnu prévient toujours.

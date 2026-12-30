@@ -25,3 +25,8 @@ export function matchMeetingTime(date: Date | null, meetingOffsetMinutes: number
   }
   return legacyMeetingTime;
 }
+
+// « samedi 12 septembre », jour toujours écrit : calculé sur la vraie date, sinon le libellé saisi.
+export function eventDayLabel(date: Date | null, dateLabel: string): string {
+  return date ? new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: clubTimeZone }).format(date) : dateLabel;
+}

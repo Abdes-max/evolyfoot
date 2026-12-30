@@ -1,6 +1,6 @@
 import { concernedPlayers, createAttendanceEntry, playersWithoutResponse } from "@evolyfoot/domain";
 import { EducatorNotFoundError, MatchNotFoundError, TrainingSessionNotFoundError, ValidationError } from "./errors";
-import { matchMeetingTime } from "./match-time";
+import { eventDayLabel, matchMeetingTime } from "./match-time";
 import type {
   EducatorRepository,
   MatchRepository,
@@ -38,36 +38,35 @@ export interface ConvocationResult {
 // correctif dans match-time.ts.
 const clubTimeZone = "Europe/Paris";
 
-// "Samedi 19 septembre" -- même format que PlayerDashboardMatch, dupliqué ici plutôt que partagé
-// (voir la même duplication assumée pour trainingSessionDateLabel côté PlayerDashboardService) :
-// le message de convocation doit rester lisible même si la séance n'a pas encore de rendez-vous
-// (créée avant que ce champ ne soit obligatoire).
-function trainingSessionDateLabel(session: PersistedTrainingSession): string {
-  if (session.meetingAt) {
-    return new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: clubTimeZone })
-      .format(session.meetingAt)
-      .replace(/^\p{L}/u, (letter) => letter.toUpperCase());
-  }
-  return `semaine ${session.weekNumber}`;
-}
-
 function trainingSessionMeetingTime(session: PersistedTrainingSession): string | null {
   return session.meetingAt ? new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: clubTimeZone }).format(session.meetingAt) : null;
+}
+
+// « Samedi 12 septembre · 14:15 » : l'heure du rendez-vous, si elle est connue.
+export function matchWhen(match: PersistedMatch): string {
+  const day = eventDayLabel(match.date, match.dateLabel);
+  const time = matchMeetingTime(match.date, match.meetingOffsetMinutes, match.meetingTime);
+  return time ? `${day} · ${time}` : day;
+}
+
+export function trainingSessionWhen(session: PersistedTrainingSession): string {
+  // Une séance créée avant que le rendez-vous ne soit obligatoire n'a que sa semaine.
+  const day = eventDayLabel(session.meetingAt, `semaine ${session.weekNumber}`);
+  const time = trainingSessionMeetingTime(session);
+  return time ? `${day} · ${time}` : day;
 }
 
 function matchConvocationText(match: PersistedMatch): string {
   // Priorité au rendez-vous (l'heure à laquelle se présenter) plutôt qu'au coup d'envoi lui-même,
   // voir matchMeetingTime -- son repli sur le texte libre historique couvre le match créé avant
   // l'introduction de `date`/`meetingOffsetMinutes`.
-  const time = matchMeetingTime(match.date, match.meetingOffsetMinutes, match.meetingTime);
-  const when = `${time ? `${match.dateLabel} · ${time}` : match.dateLabel}${match.endTime ? `, fin vers ${match.endTime}` : ""}`;
+  const when = `${matchWhen(match)}${match.endTime ? `, fin vers ${match.endTime}` : ""}`;
   const where = match.location ? ` — ${match.location}` : "";
   return `Convocation : match contre ${match.opponent}, ${when}${where}. Merci de répondre présent ou absent dans l'appli.`;
 }
 
 function trainingSessionConvocationText(session: PersistedTrainingSession): string {
-  const time = trainingSessionMeetingTime(session);
-  const when = time ? `${trainingSessionDateLabel(session)} · ${time}` : trainingSessionDateLabel(session);
+  const when = trainingSessionWhen(session);
   const where = session.location ? ` — ${session.location}` : "";
   // Sans le titre de la séance : le joueur n'a pas à connaître son contenu.
   return `Convocation : entraînement, ${when}${where}. Merci de répondre présent ou absent dans l'appli.`;
@@ -77,8 +76,7 @@ export const cancellationNoteMaxLength = 300;
 
 // « Annulation : l'entraînement du mardi 10 novembre · 18:00 — Stade est annulé. » suivi de la raison, si le coach en donne une.
 function trainingSessionCancellationText(session: PersistedTrainingSession, note: string | null): string {
-  const time = trainingSessionMeetingTime(session);
-  const when = time ? `${trainingSessionDateLabel(session)} · ${time}` : trainingSessionDateLabel(session);
+  const when = trainingSessionWhen(session);
   const where = session.location ? ` — ${session.location}` : "";
   return `Annulation : l'entraînement du ${when}${where} est annulé.${note ? ` ${note}` : ""}`;
 }
@@ -247,8 +245,7 @@ export class ConvocationService {
     if (reason && reason.length > cancellationNoteMaxLength) {
       throw new ValidationError(`La raison est trop longue (${cancellationNoteMaxLength} caractères au plus).`);
     }
-    const time = matchMeetingTime(match.date, match.meetingOffsetMinutes, match.meetingTime);
-    const when = time ? `${match.dateLabel} · ${time}` : match.dateLabel;
+    const when = matchWhen(match);
     const where = match.location ? ` — ${match.location}` : "";
     const text = `Annulation : le match contre ${match.opponent} (${when}${where}) est annulé.${reason ? ` ${reason}` : ""}`;
     const roster = match.convokedAt ? concernedPlayers(await this.playerRepository.listByEducator(educatorId), match.selectedPlayerIds) : [];

@@ -184,6 +184,13 @@ export function buildAgenda(dashboard: Dashboard, now: number, scope: "upcoming"
     .sort((a, b) => (a.date ? new Date(a.date).getTime() : Infinity) - (b.date ? new Date(b.date).getTime() : Infinity));
 }
 
+// Le rappel dit toujours de quel type d'événement il s'agit, sans dévoiler le contenu d'un entraînement.
+function reminderTitle(event: AgendaEvent): string {
+  if (event.kind === "training") return "Entraînement";
+  if (event.kind === "match") return event.title;
+  return `${event.kind === "plateau" ? "Plateau" : "Tournoi"} « ${event.title} »`;
+}
+
 // Fin de la semaine en cours (dimanche soir) : « Ma carte » n’affiche que ce qui tombe d’ici là.
 export function endOfCurrentWeek(now: number): number {
   const end = new Date(now);
@@ -211,7 +218,7 @@ export function useDashboard() {
       setDashboard(loaded);
       void syncReminders(
         loaded.player.id,
-        buildAgenda(loaded, Date.now()).map((event) => ({ ...event, answered: event.myStatus !== null })),
+        buildAgenda(loaded, Date.now()).map((event) => ({ ...event, title: reminderTitle(event), answered: event.myStatus !== null })),
       );
       setStatus("ready");
     } else if (response?.ok && body?.waiting) {

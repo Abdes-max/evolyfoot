@@ -8,6 +8,8 @@ import {
   type ConvocationResult,
 } from "./convocation-service";
 import { EducatorNotFoundError, PlateauNotFoundError, TournamentNotFoundError, ValidationError } from "./errors";
+import { eventDayLabel } from "./match-time";
+import type { ConvocationReplyListener } from "./notification-service";
 import type {
   CompetitionUpdate,
   EducatorRepository,
@@ -23,11 +25,17 @@ export type CompetitionKind = "tournament" | "plateau";
 
 const kindLabels: Record<CompetitionKind, string> = { tournament: "tournoi", plateau: "plateau" };
 
-// « Samedi 12 septembre · rendez-vous 08:00 · 09:00 – 17:30 », ou le jour seul pour une fiche sans heures.
-function competitionWhen(competition: { dateLabel: string; startTime: string | null; endTime: string | null; meetingOffsetMinutes: number | null }): string {
+// « samedi 12 septembre · rendez-vous 08:00 · 09:00 – 17:30 », ou le jour seul pour une fiche sans heures.
+function competitionWhen(competition: {
+  date: Date | null;
+  dateLabel: string;
+  startTime: string | null;
+  endTime: string | null;
+  meetingOffsetMinutes: number | null;
+}): string {
   const meeting = timeBefore(competition.startTime, competition.meetingOffsetMinutes);
   const times = eventTimeRangeLabel(competition.startTime, competition.endTime);
-  return [competition.dateLabel, meeting ? `rendez-vous ${meeting}` : null, times].filter(Boolean).join(" · ");
+  return [eventDayLabel(competition.date, competition.dateLabel), meeting ? `rendez-vous ${meeting}` : null, times].filter(Boolean).join(" · ");
 }
 
 // Convocation d'un tournoi ou d'un plateau et réponses des joueurs concernés : même principe que
@@ -41,6 +49,9 @@ export class CompetitionConvocationService {
     private readonly plateauRepository: Pick<PlateauRepository, "findById" | "update">,
     private readonly messageRepository: MessageRepository,
     private readonly now: () => Date = () => new Date(),
+    // Prévient le coach de la réponse d’un joueur. Un échec ne fait jamais perdre la réponse enregistrée.
+    private readonly onReply?: ConvocationReplyListener,
+    private readonly log: (error: unknown) => void = () => undefined,
   ) {}
 
   async send(educatorId: string, kind: CompetitionKind, competitionId: string, options: ConvocationOptions = {}): Promise<ConvocationResult> {
@@ -147,8 +158,17 @@ export class CompetitionConvocationService {
       throw new ValidationError(`La convocation de ce ${kindLabels[kind]} n’est pas encore envoyée.`);
     }
     const attendance = (competition.attendance ?? []).filter((entry) => entry.playerId !== playerId);
-    attendance.push(createAttendanceEntry(playerId, owned.name, status, status === "present" ? null : comment));
+    const previous = (competition.attendance ?? []).find((entry) => entry.playerId === playerId);
+    const reply = createAttendanceEntry(playerId, owned.name, status, status === "present" ? null : comment);
+    attendance.push(reply);
     await this.update(kind, competitionId, owned.educatorId, { attendance });
+    await this.onReply?.({
+      educatorId: owned.educatorId,
+      previous,
+      reply,
+      event: `${kind === "tournament" ? "Tournoi" : "Plateau"} « ${competition.name} », ${competitionWhen(competition)}`,
+      link: `/match/${kind === "tournament" ? "tournois" : "plateaux"}/${competitionId}`,
+    }).catch(this.log);
   }
 
   private async find(kind: CompetitionKind, id: string, educatorId: string): Promise<PersistedTournament | PersistedPlateau> {

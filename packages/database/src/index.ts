@@ -61,7 +61,7 @@ export { TrainingConvocationService } from "./training-convocation-service";
 export { DiagnosticService } from "./diagnostic-service";
 export { SeasonProgramService } from "./season-program-service";
 export { BillingService, type AppStoreSubscriptionUpdate, type BillingSummary, type SubscriptionUpdate } from "./billing-service";
-export { NotificationService, NotifyingMessageRepository, type PushSender } from "./notification-service";
+export { NotificationService, NotifyingMessageRepository, type ConvocationReplyNotice, type PushSender } from "./notification-service";
 export { EducatorProfileService, seasonFormats } from "./educator-profile-service";
 export { MatchService } from "./match-service";
 export { CalendarFeedNotFoundError, CalendarFeedService, maxCalendarFeeds, type CalendarFeedSummary } from "./calendar-feed-service";

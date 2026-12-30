@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convocationReminders, convocationRemindersMax } from "./convocation-reminders";
+import { convocationReminders, convocationRemindersMax, convocationTitle } from "./convocation-reminders";
 
 const now = new Date(2026, 9, 5, 12, 0).getTime();
 const event = { key: "match-1", title: "Match contre US Vallée", date: new Date(2026, 9, 10, 15, 0).toISOString(), canRespond: true, answered: false };
@@ -10,6 +10,14 @@ describe("convocationReminders", () => {
       ["match-1-veille", new Date(2026, 9, 9, 18, 0)],
       ["match-1-jour", new Date(2026, 9, 10, 12, 0)],
     ]);
+  });
+
+  it("précise le type d’événement et le jour", () => {
+    const [eve] = convocationReminders([event], now);
+    expect(eve!.title).toBe("Rappel match : présent ou absent ?");
+    expect(eve!.body).toBe("Match contre US Vallée, samedi 10 octobre : c’est demain, ton coach attend ta réponse.");
+    expect(convocationTitle("entraînement, mardi 6 octobre · 18:00")).toBe("Entraînement : présent ou absent ?");
+    expect(convocationTitle("autre rendez-vous")).toBe("Convocation : présent ou absent ?");
   });
 
   it("ne garde que les rappels à venir", () => {
