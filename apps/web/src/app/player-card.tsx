@@ -25,16 +25,12 @@ interface PlayerCardProps {
   team?: { name: string; logo?: string | null } | null;
 }
 
-function frenchNumber(value: number): string {
-  return value.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-}
-
 function trendLabel(current: number, previous: number): string {
-  const delta = Math.round((current - previous) * 10) / 10;
+  const delta = current - previous;
   if (delta === 0) {
     return "Stable";
   }
-  return `${delta > 0 ? "+" : "−"}${frenchNumber(Math.abs(delta))} depuis la dernière évaluation`;
+  return `${delta > 0 ? "+" : "−"}${Math.abs(delta)} depuis la dernière évaluation`;
 }
 
 // Carte joueur : uniquement ce que l'éducateur a renseigné, aucune note tant qu'il n'a pas évalué.
@@ -49,9 +45,7 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
         <article aria-label={`Carte de ${name}`} className="player-card">
           <div className="player-card-top">
             <div className="player-card-rating">
-              <strong aria-label={overall === null ? "Pas encore de note" : `Note ${frenchNumber(overall)} sur ${playerEvaluationMaxScore}`}>
-                {overall === null ? "—" : frenchNumber(overall)}
-              </strong>
+              <strong aria-label={overall === null ? "Pas encore de note" : `Note ${overall} sur ${playerEvaluationMaxScore}`}>{overall ?? "—"}</strong>
               {positionCode && <span>{positionCode}</span>}
               {jerseyNumber && <small>N° {jerseyNumber}</small>}
               {team && (

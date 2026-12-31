@@ -29,7 +29,11 @@ export function ratedAspects(scores: PlayerEvaluationScores): PlayerEvaluationAs
 }
 
 export const playerEvaluationMinScore = 0;
-export const playerEvaluationMaxScore = 10;
+export const playerEvaluationMaxScore = 100;
+// En-tête par lequel un client annonce qu'il lit et envoie des notes sur 100. Sans lui, le serveur
+// répond sur 10, comme l'attendent les applications installées avant ce changement.
+export const playerEvaluationScaleHeader = "x-evaluation-scale";
+export const playerEvaluationScaleHeaders = { [playerEvaluationScaleHeader]: String(playerEvaluationMaxScore) };
 
 // Une évaluation est une photo à un instant donné ; on en garde un historique borné par saison
 // (août à juin) pour suivre la progression sans laisser la liste enfler. Les saisons passées
@@ -47,8 +51,6 @@ export interface PlayerEvaluationSeason {
   // `null` pour la plus ancienne saison connue.
   deltaFromPrevious: number | null;
 }
-
-const roundTenth = (value: number): number => Math.round(value * 10) / 10;
 
 export function buildPlayerEvaluationSeasons(
   evaluations: ReadonlyArray<{ scores: PlayerEvaluationScores; createdAt: string | Date; source?: string }>,
@@ -68,7 +70,7 @@ export function buildPlayerEvaluationSeasons(
     const averages = Object.fromEntries(
       playerEvaluationAspects.flatMap((aspect) => {
         const known = list.flatMap((scores) => scores[aspect] ?? []);
-        return known.length > 0 ? [[aspect, roundTenth(known.reduce((sum, score) => sum + score, 0) / known.length)]] : [];
+        return known.length > 0 ? [[aspect, Math.round(known.reduce((sum, score) => sum + score, 0) / known.length)]] : [];
       }),
     ) as unknown as PlayerEvaluationScores;
     const overall = playerOverallScore(averages);
@@ -79,7 +81,7 @@ export function buildPlayerEvaluationSeasons(
       count: list.length,
       averages,
       overall,
-      deltaFromPrevious: previous ? roundTenth(overall - previous.overall) : null,
+      deltaFromPrevious: previous ? overall - previous.overall : null,
     });
   }
   return seasons.reverse();
@@ -88,7 +90,7 @@ export function buildPlayerEvaluationSeasons(
 // Note de la carte joueur : la moyenne des aspects notés, sur la même échelle que ses aspects.
 export function playerOverallScore(scores: PlayerEvaluationScores): number {
   const rated = ratedAspects(scores);
-  return roundTenth(rated.reduce((sum, aspect) => sum + scores[aspect]!, 0) / rated.length);
+  return Math.round(rated.reduce((sum, aspect) => sum + scores[aspect]!, 0) / rated.length);
 }
 
 export function isPlayerEvaluationAspect(value: string): value is PlayerEvaluationAspect {

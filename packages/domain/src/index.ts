@@ -173,6 +173,8 @@ export {
   playerEvaluationMaxPerSeason,
   playerEvaluationMaxScore,
   playerEvaluationMinScore,
+  playerEvaluationScaleHeader,
+  playerEvaluationScaleHeaders,
   validatePlayerEvaluationScores,
 } from "./player-evaluation";
 export type { PlayerEvaluationAspect, PlayerEvaluationScores, PlayerEvaluationSeason } from "./player-evaluation";

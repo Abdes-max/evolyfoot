@@ -1,7 +1,7 @@
-import type { PlayerEvaluationAspect } from "./player-evaluation";
+import { playerEvaluationMaxScore, type PlayerEvaluationAspect } from "./player-evaluation";
 
 // Tactique et mental ne se mesurent pas au chronomètre : l'éducateur observe cinq comportements en
-// jeu réduit, notés 0, 1 ou 2, ce qui donne directement la note de l'aspect sur 10.
+// jeu réduit, notés 0, 1 ou 2 ; leur total, ramené sur 100, donne la note de l'aspect.
 export const observationGridAspects = ["tactique", "mental"] as const satisfies readonly PlayerEvaluationAspect[];
 
 export type ObservationGridAspect = (typeof observationGridAspects)[number];
@@ -42,5 +42,5 @@ export function observationGridScore(aspect: ObservationGridAspect, answers: rea
     }
     total += answer;
   }
-  return total;
+  return Math.round((total / (observationGrids[aspect].length * (observationGridAnswers.length - 1))) * playerEvaluationMaxScore);
 }

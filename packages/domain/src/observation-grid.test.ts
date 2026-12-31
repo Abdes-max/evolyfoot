@@ -11,7 +11,7 @@ describe("grille d’observation", () => {
   });
 
   it("additionne les réponses, et attend que la grille soit complète", () => {
-    expect(observationGridScore("tactique", [2, 1, 0, 1, 2])).toBe(6);
+    expect(observationGridScore("tactique", [2, 1, 0, 1, 2])).toBe(60);
     expect(observationGridScore("mental", [0, 0, 0, 0, 0])).toBe(0);
     expect(observationGridScore("mental", [2, 1, undefined, 1, 2])).toBeNull();
     expect(observationGridScore("mental", [])).toBeNull();

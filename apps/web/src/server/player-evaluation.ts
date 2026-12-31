@@ -3,6 +3,7 @@ import { playerEvaluationAspects } from "@evolyfoot/domain";
 import type { PlayerEvaluationScores } from "@evolyfoot/domain";
 import type { PublicEducator } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
+import { evaluationForClient, scoresFromClient } from "./evaluation-scale";
 
 export interface PlayerEvaluationSummary {
   id: string;
@@ -69,7 +70,7 @@ export function createListPlayerEvaluationsHandler(
     const playerId = new URL(request.url).searchParams.get("playerId");
     try {
       const list = playerId ? await evaluations.listByPlayer(educator.id, playerId) : await evaluations.list(educator.id);
-      return Response.json({ evaluations: list });
+      return Response.json({ evaluations: list.map((evaluation) => evaluationForClient(request, evaluation)) });
     } catch (error) {
       return errorResponse(error, log);
     }
@@ -94,7 +95,8 @@ export function createAddPlayerEvaluationHandler(
     }
 
     try {
-      return Response.json({ evaluation: await evaluations.add(educator.id, playerId, body.scores) }, { status: 201 });
+      const evaluation = await evaluations.add(educator.id, playerId, scoresFromClient(request, body.scores));
+      return Response.json({ evaluation: evaluationForClient(request, evaluation) }, { status: 201 });
     } catch (error) {
       return errorResponse(error, log);
     }
@@ -120,7 +122,8 @@ export function createUpdatePlayerEvaluationHandler(
     }
 
     try {
-      return Response.json({ evaluation: await evaluations.update(educator.id, evaluationId, { scores, date }) });
+      const evaluation = await evaluations.update(educator.id, evaluationId, { scores: scores && scoresFromClient(request, scores), date });
+      return Response.json({ evaluation: evaluationForClient(request, evaluation) });
     } catch (error) {
       return errorResponse(error, log);
     }
