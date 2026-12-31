@@ -54,10 +54,6 @@ interface PlayerCardProps {
   team?: { name: string; logo?: string | null } | null;
 }
 
-function frenchNumber(value: number): string {
-  return value.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-}
-
 export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot, scores, season, team }: PlayerCardProps) {
   const positionCode = position ? (playerPositionCodes[position as PlayerPosition] ?? position) : null;
   const topScore = scores ? Math.max(...ratedAspects(scores).map((aspect) => scores[aspect]!)) : null;
@@ -110,7 +106,7 @@ export function PlayerCard({ name, photo, position, jerseyNumber, preferredFoot,
 
       <View style={styles.top}>
         <View style={styles.rating}>
-          <Text style={styles.overall}>{scores ? frenchNumber(playerOverallScore(scores)) : "—"}</Text>
+          <Text style={styles.overall}>{scores ? playerOverallScore(scores) : "—"}</Text>
           {positionCode ? <Text style={styles.position}>{positionCode}</Text> : null}
           {jerseyNumber ? <Text style={styles.jersey}>N° {jerseyNumber}</Text> : null}
           {team ? (
@@ -221,7 +217,7 @@ const styles = themedStyles(() =>
     column: { flex: 1, alignItems: "center" },
     columnDivider: { borderRightWidth: 1, borderRightColor: "rgba(198,255,61,0.42)" },
     stat: { flexDirection: "row", alignItems: "baseline", gap: 6 },
-    statValue: { color: colors.lime, fontSize: 18, lineHeight: 23, fontWeight: "900", minWidth: 16, textAlign: "right" },
+    statValue: { color: colors.lime, fontSize: 18, lineHeight: 23, fontWeight: "900", minWidth: 22, textAlign: "right" },
     statCode: { color: colors.ink, fontSize: 14, fontWeight: "800" },
     statTop: { color: colors.lime },
     empty: { color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 14 },

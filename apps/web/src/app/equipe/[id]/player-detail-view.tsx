@@ -7,6 +7,7 @@ import {
   playerEvaluationMaxPerSeason,
   playerEvaluationMaxScore,
   playerEvaluationMinScore,
+  playerEvaluationScaleHeaders,
   playerOverallScore,
   playerFeet,
   playerPositions,
@@ -148,7 +149,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
         }
         const [rosterResponse, evaluationsResponse, matchesResponse, tournamentsResponse, plateauxResponse] = await Promise.all([
           fetch("/api/roster"),
-          fetch(`/api/player-evaluations?playerId=${encodeURIComponent(playerId)}`),
+          fetch(`/api/player-evaluations?playerId=${encodeURIComponent(playerId)}`, { headers: playerEvaluationScaleHeaders }),
           fetch("/api/matches"),
           fetch("/api/tournaments"),
           fetch("/api/plateaux"),
@@ -311,12 +312,12 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
       const response = editingId
         ? await fetch(`/api/player-evaluations/${editingId}`, {
             method: "PATCH",
-            headers: { "content-type": "application/json" },
+            headers: { "content-type": "application/json", ...playerEvaluationScaleHeaders },
             body: JSON.stringify({ scores: newScores, date: new Date(newDate).toISOString() }),
           })
         : await fetch("/api/player-evaluations", {
             method: "POST",
-            headers: { "content-type": "application/json" },
+            headers: { "content-type": "application/json", ...playerEvaluationScaleHeaders },
             body: JSON.stringify({ playerId, scores: newScores, date: new Date(newDate).toISOString() }),
           });
       const body = await response.json().catch(() => ({}));

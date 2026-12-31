@@ -2,7 +2,7 @@
   "expo": {
     "name": "EvolyFoot Coach",
     "slug": "evolyfoot-coach",
-    "version": "1.5.1",
+    "version": "1.5.2",
     "orientation": "portrait",
     "scheme": "evolyfoot-coach",
     "icon": "./assets/icon.png",
