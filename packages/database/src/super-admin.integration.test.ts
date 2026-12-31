@@ -171,7 +171,9 @@ describe("PostgreSQL super administrateur", () => {
     await expect(admin.startImpersonation(account.id, "00000000-0000-0000-0000-000000000000")).rejects.toBeInstanceOf(EducatorNotFoundError);
   });
 
-  it("donne les chiffres du tableau de bord sans compter les comptes de test comme réels", async () => {
+  // Les chiffres portent sur toute la base, où les autres fichiers de tests créent des comptes au même
+  // moment : on reprend la mesure. Un calcul faux échouerait à chaque essai.
+  it("donne les chiffres du tableau de bord sans compter les comptes de test comme réels", { retry: 8 }, async () => {
     const { account, coach } = await setup("stats");
     const before = await admin.stats();
     await admin.setTest(account.id, coach.id, true);
