@@ -74,6 +74,7 @@ import type {
   EmailVerificationRepository,
   PasswordResetRecord,
   PasswordResetRepository,
+  TeamShareCodeRepository,
   MatchRepository,
   MessageRepository,
   ObservationRepository,
@@ -353,6 +354,27 @@ export class PrismaPasswordResetRepository implements PasswordResetRepository {
       await transaction.session.deleteMany({ where: { educatorId } });
       return true;
     });
+  }
+}
+
+export class PrismaTeamShareCodeRepository implements TeamShareCodeRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async replaceForEducator(input: { educatorId: string; codeHash: string; expiresAt: Date }): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.teamShareCode.deleteMany({ where: { educatorId: input.educatorId } }),
+      this.prisma.teamShareCode.create({ data: input }),
+    ]);
+  }
+
+  async consume(codeHash: string, now: Date): Promise<string | null> {
+    const code = await this.prisma.teamShareCode.findUnique({ where: { codeHash } });
+    if (!code) {
+      return null;
+    }
+    // Deux échanges simultanés : un seul efface la ligne, l'autre n'obtient rien.
+    const { count } = await this.prisma.teamShareCode.deleteMany({ where: { id: code.id } });
+    return count === 1 && code.expiresAt > now ? code.educatorId : null;
   }
 }
 

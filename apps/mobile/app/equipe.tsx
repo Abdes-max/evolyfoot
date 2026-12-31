@@ -7,6 +7,7 @@ import { CompetitionLineupEditor } from "../components/competition-lineup";
 import { PencilIcon, TrashIcon } from "../components/icons";
 import { PlayerAvatar } from "../components/player-avatar";
 import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ShareWithVision } from "../components/share-with-vision";
 import { TeamCrest } from "../components/team-crest";
 import { useAuth } from "../lib/auth-context";
 import { useUnread } from "../lib/push";
@@ -280,6 +281,7 @@ export default function EquipeScreen() {
         {roster.length === 0 && <Text style={styles.empty}>Aucun joueur pour l’instant.</Text>}
         {/* Réglage ponctuel de l'équipe : après les joueurs, qu'on consulte bien plus souvent. */}
         {team && <TeamCalendarFeeds apiRequest={apiRequest} />}
+        {team && <ShareWithVision apiRequest={apiRequest} />}
       </ScrollView>
     </SafeAreaView>
   );

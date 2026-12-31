@@ -35,6 +35,7 @@ export default function ConfidentialitePage() {
           title: "Destinataires",
           paragraphs: [
             "Les données de l’effectif d’une équipe sont visibles uniquement par l’éducateur de cette équipe et, pour un joueur donné, par le compte joueur/tuteur qu’il a lui-même invité et limité à sa propre fiche. Aucune donnée n’est cédée à des tiers à des fins commerciales.",
+            "Si l’éducateur envoie son équipe vers EvolyFoot Vision, notre service d’analyse vidéo, celui-ci reçoit le nom de l’équipe, sa catégorie et, pour chaque joueur, prénom, nom, poste, numéro et pied fort. Rien n’est envoyé sans cette action.",
           ],
         },
         {
