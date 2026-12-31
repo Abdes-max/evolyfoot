@@ -943,6 +943,9 @@
   font-size: 12px;
   text-align: right;
 }
+.player-evaluation-form .observation-grid {
+  display: block;
+}
 .observation-grid > button {
   min-height: 44px;
   border: 0;

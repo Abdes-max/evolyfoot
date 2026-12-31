@@ -302,7 +302,7 @@ test("l’éducateur ouvre la fiche d’un joueur et enregistre une évaluation 
   await expect(page.getByText("Pas de souci, à tout à l'heure !")).toBeVisible();
 
   // Grille d’observation : cinq comportements remplis donnent la note du tactique.
-  await page.getByRole("button", { name: "Noter tactique avec la grille" }).click();
+  await page.getByRole("button", { name: "Noter le tactique avec la grille" }).click();
   const grid = page.locator(".observation-grid").first();
   for (const [index, answer] of ["Souvent", "Parfois", "Souvent", "Rarement", "Souvent"].entries()) {
     await grid.getByRole("group").nth(index).getByRole("radio", { name: answer }).check();

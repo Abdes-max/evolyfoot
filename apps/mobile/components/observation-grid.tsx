@@ -32,7 +32,7 @@ export function ObservationGrid({ aspect, onScore }: { aspect: ObservationGridAs
   return (
     <View>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={styles.toggle}>
-        <Text style={styles.link}>{open ? "Fermer la grille" : `Noter ${label.toLowerCase()} avec la grille`}</Text>
+        <Text style={styles.link}>{open ? "Fermer la grille" : `Noter le ${label.toLowerCase()} avec la grille`}</Text>
       </TouchableOpacity>
       {open ? (
         <View style={styles.panel}>

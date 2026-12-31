@@ -32,7 +32,7 @@ export function ObservationGrid({ aspect, onScore }: { aspect: ObservationGridAs
   return (
     <div className="observation-grid">
       <button aria-controls={id} aria-expanded={open} onClick={() => setOpen(!open)} type="button">
-        {open ? "Fermer la grille" : `Noter ${label.toLowerCase()} avec la grille`}
+        {open ? "Fermer la grille" : `Noter le ${label.toLowerCase()} avec la grille`}
       </button>
       <div hidden={!open} id={id}>
         <p>{observationGridAdvice}</p>
