@@ -30,6 +30,7 @@ import { useAuth } from "../../../lib/auth-context";
 import { themedStyles } from "../../../lib/themed-styles";
 import { PagePhoto } from "../../../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../../lib/photo-header";
+import { SnackbarMessage } from "../../../components/snackbar";
 
 // Durée écoulée depuis l’ouverture de l’écran (indicateur MVP), rien si elle n’a pas démarré.
 function preparationSeconds(start: number | null): { preparationSeconds?: number } {
@@ -208,11 +209,7 @@ export default function ProgramSessionScreen() {
             <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={prepare} style={[styles.primary, saving && styles.disabled]}>
               <Text style={styles.primaryText}>{saving ? "Préparation…" : "Préparer cette séance"}</Text>
             </TouchableOpacity>
-            {error ? (
-              <Text accessibilityRole="alert" style={styles.error}>
-                {error}
-              </Text>
-            ) : null}
+            <SnackbarMessage kind="error" onShown={setError} text={error} />
           </View>
         )}
 

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth, type MobileMatch } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 interface Candidate {
   key: string;
@@ -127,7 +128,7 @@ export function CalendarImport({ teamName, gameFormat, formationId, existing, on
       <TouchableOpacity accessibilityRole="button" onPress={pickFile} style={styles.pick}>
         <Text style={styles.pickText}>Importer un calendrier (.ics)</Text>
       </TouchableOpacity>
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+      <SnackbarMessage onShown={setMessage} text={message} />
       {candidates && (
         <View style={styles.review}>
           <Text style={styles.hint}>Coche les matchs à créer. Les dates passées et les matchs déjà présents sont décochés.</Text>

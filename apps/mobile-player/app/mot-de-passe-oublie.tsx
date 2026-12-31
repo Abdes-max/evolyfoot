@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import { AuthButton, AuthError, AuthField, AuthNotice, AuthScreen, AuthSwitch, AuthTitle, authStyles } from "../components/auth-screen";
+import { AuthButton, AuthField, AuthNotice, AuthScreen, AuthSwitch, AuthTitle, authStyles } from "../components/auth-screen";
 import { apiBaseUrl } from "../lib/api";
+import { SnackbarMessage } from "../components/snackbar";
 
 // Même route que la page web /mot-de-passe-oublie : le lien de réinitialisation arrive par e-mail
 // et s'ouvre sur le site. La réponse est la même que le compte existe ou non.
@@ -63,7 +64,7 @@ export default function MotDePasseOublieScreen() {
             textContentType="emailAddress"
             value={email}
           />
-          <AuthError>{error}</AuthError>
+          <SnackbarMessage kind="error" onShown={setError} text={error} />
           <AuthButton busy={submitting} label={submitting ? "Envoi…" : "Recevoir le lien"} onPress={submit} />
         </>
       )}

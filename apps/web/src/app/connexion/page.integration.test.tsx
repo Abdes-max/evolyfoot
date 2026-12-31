@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ConnexionPage from "./page";
+import { SnackbarHost } from "../snackbar";
 
 // LoginForm redirige vers le tableau de bord via useRouter().replace() -- ce hook lève hors d'un
 // vrai contexte App Router (jamais présent ici, un simple render() de @testing-library/react),
@@ -34,7 +35,12 @@ describe("connexion", () => {
 
   it("connecte un coach et le redirige vers /app", async () => {
     mockAuth("coach");
-    render(<ConnexionPage />);
+    render(
+      <>
+        <ConnexionPage />
+        <SnackbarHost />
+      </>,
+    );
 
     fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "coach@example.test" } });
     fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: "motdepasse1" } });
@@ -47,7 +53,12 @@ describe("connexion", () => {
 
   it("connecte un compte joueur/tuteur et le redirige vers /joueur", async () => {
     mockAuth("player");
-    render(<ConnexionPage />);
+    render(
+      <>
+        <ConnexionPage />
+        <SnackbarHost />
+      </>,
+    );
 
     fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "tuteur@example.test" } });
     fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: "motdepasse1" } });
@@ -58,7 +69,12 @@ describe("connexion", () => {
 
   it("affiche l’erreur renvoyée par l’API en cas d’échec", async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ error: "Adresse e-mail ou mot de passe incorrect." }), { status: 401 }));
-    render(<ConnexionPage />);
+    render(
+      <>
+        <ConnexionPage />
+        <SnackbarHost />
+      </>,
+    );
 
     fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "coach@example.test" } });
     fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: "mauvaispasse" } });
@@ -68,7 +84,12 @@ describe("connexion", () => {
   });
 
   it("propose de créer un compte", () => {
-    render(<ConnexionPage />);
+    render(
+      <>
+        <ConnexionPage />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(screen.getByRole("link", { name: /créer un compte/i })).toHaveAttribute("href", "/inscription");
   });

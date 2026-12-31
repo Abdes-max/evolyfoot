@@ -7,6 +7,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { BillingLink } from "./abonnement/billing-link";
 import { addTeam, listTeams, switchTeam, teamChoiceLabel, type TeamChoice } from "./team-switch";
 import { forgetSharedGets, sharedGet } from "./shared-get";
+import { SnackbarMessage } from "./snackbar";
 
 interface Educator {
   id: string;
@@ -193,11 +194,7 @@ export function SidebarIdentity() {
             <option value={newTeamValue}>+ Ajouter une équipe</option>
           </select>
         )}
-        {teamError && (
-          <span className="team-switch-error" role="alert">
-            {teamError}
-          </span>
-        )}
+        <SnackbarMessage kind="error" onShown={setTeamError} text={teamError} />
       </div>
       <div className="coach">
         <Link aria-label="Ouvrir mon profil" className="coach-link" href="/profil">
@@ -222,10 +219,10 @@ export function SidebarIdentity() {
         <div className="email-reminder">
           <span>Confirme ton adresse e-mail : un lien t’a été envoyé à l’inscription.</span>
           {resendState === "sent" ? (
-            <span role="status">Nouveau lien envoyé.</span>
+            <SnackbarMessage kind="success" text="Nouveau lien envoyé." />
           ) : (
             <>
-              {resendState === "failed" && <span role="alert">Le lien n’a pas pu être envoyé.</span>}
+              <SnackbarMessage kind="error" text={resendState === "failed" ? "Le lien n’a pas pu être envoyé." : ""} />
               <button disabled={resendState === "sending"} onClick={resendVerification} type="button">
                 {resendState === "sending" ? "Envoi…" : resendState === "failed" ? "Réessayer" : "Renvoyer le lien"}
               </button>

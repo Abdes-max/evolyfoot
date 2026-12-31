@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SessionView } from "./session-view";
+import { SnackbarHost } from "../snackbar";
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200 });
@@ -8,7 +9,12 @@ function jsonResponse(body: unknown): Response {
 
 describe("session builder", () => {
   it("recalcule la durée d’une séance modifiée", () => {
-    render(<SessionView slot={0} weekNumber={1} />);
+    render(
+      <>
+        <SessionView slot={0} weekNumber={1} />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(screen.getByLabelText("Durée totale : 75 minutes")).toHaveAttribute("aria-live", "polite");
     fireEvent.click(screen.getAllByRole("button", { name: "Ajouter 5 minutes" })[0]);
@@ -49,7 +55,12 @@ describe("session builder", () => {
         return jsonResponse({});
       });
 
-      render(<SessionView slot={0} weekNumber={1} />);
+      render(
+        <>
+          <SessionView slot={0} weekNumber={1} />
+          <SnackbarHost />
+        </>,
+      );
       await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/diagnostic"));
       fireEvent.change(screen.getByLabelText("Rendez-vous (date et heure)"), { target: { value: "2026-09-15T18:00" } });
       fireEvent.click(screen.getByRole("button", { name: "Valider cette séance" }));
@@ -62,7 +73,12 @@ describe("session builder", () => {
     it("invite à se connecter plutôt que de prétendre sauvegarder sans compte", async () => {
       vi.mocked(fetch).mockResolvedValue(jsonResponse({ educator: null }));
 
-      render(<SessionView slot={0} weekNumber={1} />);
+      render(
+        <>
+          <SessionView slot={0} weekNumber={1} />
+          <SnackbarHost />
+        </>,
+      );
       await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/auth/session"));
       fireEvent.change(screen.getByLabelText("Rendez-vous (date et heure)"), { target: { value: "2026-09-15T18:00" } });
       fireEvent.click(screen.getByRole("button", { name: "Valider cette séance" }));
@@ -72,7 +88,12 @@ describe("session builder", () => {
   });
 
   it("résume chaque temps dans une liste, sans le détail de l'exercice", () => {
-    render(<SessionView slot={0} weekNumber={1} />);
+    render(
+      <>
+        <SessionView slot={0} weekNumber={1} />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(screen.getByText("14 joueurs")).toBeVisible();
     expect(screen.getByText("Accueil", { exact: true })).toBeVisible();
@@ -81,7 +102,12 @@ describe("session builder", () => {
   });
 
   it("ouvre la fiche d'un exercice et passe au suivant", () => {
-    render(<SessionView slot={0} weekNumber={1} />);
+    render(
+      <>
+        <SessionView slot={0} weekNumber={1} />
+        <SnackbarHost />
+      </>,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Récupérer en cinq secondes" }));
 
@@ -105,7 +131,12 @@ describe("session builder", () => {
     const print = vi.fn(() => expect(screen.getAllByText("Organisation")).toHaveLength(4));
     vi.stubGlobal("print", print);
     window.print = print;
-    render(<SessionView slot={0} weekNumber={1} />);
+    render(
+      <>
+        <SessionView slot={0} weekNumber={1} />
+        <SnackbarHost />
+      </>,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Exporter en PDF" }));
 
@@ -115,7 +146,12 @@ describe("session builder", () => {
   });
 
   it("permet de remplacer chaque situation de la séance", () => {
-    render(<SessionView slot={0} weekNumber={1} />);
+    render(
+      <>
+        <SessionView slot={0} weekNumber={1} />
+        <SnackbarHost />
+      </>,
+    );
 
     for (const button of screen.getAllByRole("button", { name: /remplacer la situation/i })) {
       expect(button).toBeEnabled();
@@ -123,13 +159,23 @@ describe("session builder", () => {
   });
 
   it("affiche le schéma tactique de chaque situation", () => {
-    render(<SessionView slot={0} weekNumber={1} />);
+    render(
+      <>
+        <SessionView slot={0} weekNumber={1} />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(screen.getAllByRole("img", { name: /schéma tactique/i })).toHaveLength(4);
   });
 
   it("conserve le focus sur le contrôle du même bloc après un déplacement", () => {
-    render(<SessionView slot={0} weekNumber={1} />);
+    render(
+      <>
+        <SessionView slot={0} weekNumber={1} />
+        <SnackbarHost />
+      </>,
+    );
     const activationCard = screen.getByRole("heading", { name: "Duel et contre-pression" }).closest("li");
     expect(activationCard).not.toBeNull();
     const moveUp = within(activationCard!).getByRole("button", { name: "Monter" });

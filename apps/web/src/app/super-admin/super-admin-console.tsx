@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { SnackbarMessage } from "../snackbar";
 
 type Tab = "dashboard" | "educators" | "subscriptions" | "audit" | "account";
 
@@ -445,11 +446,7 @@ function EducatorPanel({ id, onBack }: { id: string; onBack: () => void }) {
           Supprimer définitivement
         </button>
       </div>
-      {message ? (
-        <p className={failed ? "sa-error" : "sa-success"} role={failed ? "alert" : "status"}>
-          {message}
-        </p>
-      ) : null}
+      <SnackbarMessage kind={failed ? "error" : "success"} onShown={setMessage} text={message} />
     </section>
   );
 }
@@ -550,7 +547,7 @@ function Account() {
         <input autoComplete="new-password" minLength={12} name="newPassword" required type="password" />
       </label>
       <button type="submit">Enregistrer</button>
-      {message ? <p role="status">{message}</p> : null}
+      <SnackbarMessage onShown={setMessage} text={message} />
     </form>
   );
 }

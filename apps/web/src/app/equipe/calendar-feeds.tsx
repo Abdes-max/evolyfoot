@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { TrashIcon } from "../icons";
+import { SnackbarMessage } from "../snackbar";
 
 interface CalendarFeed {
   id: string;
@@ -180,9 +181,8 @@ export function CalendarFeeds() {
           {pending === "adding" ? "Import…" : "Importer"}
         </button>
       </div>
-      <p aria-live="polite" className={error ? "field-error" : "roster-feed-notice"} role={error ? "alert" : "status"}>
-        {error || notice}
-      </p>
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
+      <SnackbarMessage kind="success" onShown={setNotice} text={notice} />
     </form>
   );
 }

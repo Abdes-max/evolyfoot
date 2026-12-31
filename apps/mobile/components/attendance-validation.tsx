@@ -5,6 +5,7 @@ import { Modal, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, Vi
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
 import { PlayerAvatar } from "./player-avatar";
+import { SnackbarHost, SnackbarMessage } from "./snackbar";
 
 export interface AttendancePlayer {
   id: string;
@@ -148,7 +149,7 @@ export function AttendanceValidation({
       <TouchableOpacity accessibilityRole="button" onPress={openSheet} style={styles.primary}>
         <Text style={styles.primaryText}>Valider les présences</Text>
       </TouchableOpacity>
-      {message && !open ? <Text style={failed ? styles.error : styles.feedback}>{message}</Text> : null}
+      <SnackbarMessage kind={failed ? "error" : "success"} onShown={setMessage} text={message} />
 
       <Modal animationType="slide" onRequestClose={() => setOpen(false)} presentationStyle="fullScreen" visible={open}>
         <SafeAreaView style={styles.safe}>
@@ -163,7 +164,6 @@ export function AttendanceValidation({
               <Text style={[styles.headerText, styles.headerSave]}>{saving ? "…" : "Sauvegarder"}</Text>
             </TouchableOpacity>
           </View>
-          {message ? <Text style={[failed ? styles.error : styles.feedback, styles.sheetMessage]}>{message}</Text> : null}
           <ScrollView contentContainerStyle={styles.body}>
             <View style={styles.sectionHead}>
               <Text style={styles.sectionTitle}>Ont participé ({participating.length})</Text>
@@ -258,6 +258,7 @@ export function AttendanceValidation({
               </View>
             </View>
           </Modal>
+          <SnackbarHost />
         </SafeAreaView>
       </Modal>
     </View>

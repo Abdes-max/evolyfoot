@@ -24,6 +24,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AdjustmentCard } from "./adjustment-card";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 // Diagnostic de démonstration, utilisé tant qu'aucun diagnostic réel n'est disponible, pour
 // dériver la semaine en cours de la même façon que /plan et /session.
@@ -377,7 +378,7 @@ export function ObservationForm({ initialEventType, matchId }: ObservationFormPr
               </Link>
             </p>
           )}
-          {saveState === "error" && <p className="field-error">La sauvegarde a échoué, réessaie.</p>}
+          <SnackbarMessage kind="error" text={saveState === "error" ? "La sauvegarde a échoué, réessaie." : ""} />
         </section>
       )}
       {suggestion && <AdjustmentCard key={savedId ?? "brouillon"} observationId={savedId} suggestion={suggestion} />}

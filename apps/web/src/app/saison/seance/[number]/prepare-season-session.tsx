@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PlaceInput } from "../../../place-input";
 import { SessionSettingsFields, type SessionSettings } from "../../../session-settings";
+import { SnackbarMessage } from "../../../snackbar";
 
 interface PrepareSeasonSessionProps {
   sessionNumber: number;
@@ -183,7 +184,7 @@ export function PrepareSeasonSession({ sessionNumber, week, slot, activityIds, o
       <button className="primary-button" disabled={state === "saving" || !date} type="submit">
         {state === "saving" ? "Préparation…" : "Préparer cette séance"}
       </button>
-      {state === "error" && <p role="alert">{error}</p>}
+      <SnackbarMessage kind="error" text={state === "error" ? error : ""} />
     </form>
   );
 }

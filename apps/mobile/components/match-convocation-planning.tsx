@@ -4,6 +4,7 @@ import { StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
 import { DateTimeField } from "./date-time-field";
+import { SnackbarMessage } from "./snackbar";
 
 interface PlanningState {
   visibleBeforeConvocation: boolean;
@@ -82,7 +83,7 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
           </TouchableOpacity>
         </View>
       )}
-      {feedback ? <Text style={styles.body}>{feedback}</Text> : null}
+      <SnackbarMessage onShown={setFeedback} text={feedback} />
     </View>
   );
 }

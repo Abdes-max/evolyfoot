@@ -5,6 +5,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-nativ
 import { useAuth } from "../lib/auth-context";
 import { ScoreEditor, type ResultPlayer } from "./match-result-form";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 interface DraftGame {
   id: string;
@@ -156,12 +157,8 @@ export function CompetitionGames({
       <TouchableOpacity accessibilityRole="button" disabled={drafts.length >= competitionGamesMax} onPress={add} style={styles.add}>
         <Text style={styles.addText}>+ Ajouter une rencontre</Text>
       </TouchableOpacity>
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      ) : null}
-      {feedback ? <Text style={styles.feedback}>{feedback}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
+      <SnackbarMessage onShown={setFeedback} text={feedback} />
       <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={() => void save()} style={[styles.save, saving && styles.disabled]}>
         <Text style={styles.saveText}>{saving ? "Enregistrement…" : "Enregistrer les rencontres"}</Text>
       </TouchableOpacity>

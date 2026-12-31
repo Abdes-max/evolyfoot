@@ -11,6 +11,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { ConcernedPlayersPicker, type ConcernedPlayer } from "./concerned-players-picker";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 // Réglage des convocations aux entraînements (même écran que le web, convocation-settings.tsx),
 // joueurs des entraînements compris : déplié tant que l'éducateur n'a pas choisi, sinon un résumé avec « Modifier ».
@@ -124,7 +125,7 @@ export function ConvocationSettings() {
       <TouchableOpacity accessibilityRole="button" disabled={playerIds?.length === 0} onPress={() => void save()} style={styles.save}>
         <Text style={styles.saveText}>Enregistrer</Text>
       </TouchableOpacity>
-      {status ? <Text style={styles.error}>{status}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setStatus} text={status} />
     </View>
   );
 }

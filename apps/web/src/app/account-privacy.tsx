@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { forgetSharedGets } from "./shared-get";
+import { SnackbarMessage } from "./snackbar";
 
 // Bloc « Mes données », partagé par le profil de l'éducateur et l'espace joueur.
 export function AccountPrivacy({ warning }: { warning: string }) {
@@ -55,7 +56,7 @@ export function AccountPrivacy({ warning }: { warning: string }) {
             <span>Confirme avec ton mot de passe</span>
             <input autoComplete="current-password" onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
           </label>
-          {error && <p className="profil-error">{error}</p>}
+          <SnackbarMessage kind="error" onShown={setError} text={error} />
           <div className="account-privacy-actions">
             <button className="account-privacy-delete" disabled={deleting} type="submit">
               {deleting ? "Suppression…" : "Supprimer définitivement"}

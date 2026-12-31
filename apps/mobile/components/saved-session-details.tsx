@@ -16,6 +16,7 @@ import { AttendanceValidation } from "./attendance-validation";
 import { DateTimeField } from "./date-time-field";
 import { PlaceInput } from "./place-input";
 import { TrainingResponses } from "./training-responses";
+import { SnackbarMessage } from "./snackbar";
 
 export interface SavedSessionState {
   meetingAt: string | null;
@@ -186,7 +187,7 @@ export function SavedSessionDetails({
       >
         <Text style={styles.primaryText}>{saving ? "Enregistrement…" : "Valider cette séance →"}</Text>
       </TouchableOpacity>
-      {validationStatus ? <Text style={[styles.status, failed && styles.error]}>{validationStatus}</Text> : null}
+      <SnackbarMessage kind={failed ? "error" : "success"} onShown={setValidationStatus} text={validationStatus} />
 
       <View style={styles.card}>
         <Text style={styles.title}>Détails</Text>
@@ -211,7 +212,7 @@ export function SavedSessionDetails({
         >
           <Text style={styles.secondaryText}>{saving ? "Enregistrement…" : "Enregistrer les détails"}</Text>
         </TouchableOpacity>
-        {detailsStatus ? <Text style={[styles.status, failed && styles.error]}>{detailsStatus}</Text> : null}
+        <SnackbarMessage kind={failed ? "error" : "success"} onShown={setDetailsStatus} text={detailsStatus} />
       </View>
 
       <View style={styles.card}>
@@ -221,7 +222,7 @@ export function SavedSessionDetails({
           <Text style={styles.primaryText}>{convoking ? "Envoi…" : state.convokedAt ? "Renvoyer la convocation" : "Envoyer la convocation maintenant"}</Text>
         </TouchableOpacity>
         <Text style={styles.hint}>Envoyée à tout l’effectif dans la messagerie, avec le rendez-vous et le lieu.</Text>
-        {convocationStatus ? <Text style={styles.status}>{convocationStatus}</Text> : null}
+        <SnackbarMessage onShown={setConvocationStatus} text={convocationStatus} />
       </View>
 
       {isPast ? (

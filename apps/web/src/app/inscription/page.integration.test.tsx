@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import InscriptionPage from "./page";
+import { SnackbarHost } from "../snackbar";
 
 describe("inscription", () => {
   beforeEach(() => {
@@ -13,7 +14,12 @@ describe("inscription", () => {
 
   it("crée le compte éducateur et affiche le lien vers l’onboarding", async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ educator: { id: "1" } }), { status: 201 }));
-    render(<InscriptionPage />);
+    render(
+      <>
+        <InscriptionPage />
+        <SnackbarHost />
+      </>,
+    );
 
     fireEvent.change(screen.getByLabelText("Prénom et nom"), { target: { value: "Coach Test" } });
     fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "coach@example.test" } });
@@ -26,7 +32,12 @@ describe("inscription", () => {
 
   it("affiche l’erreur renvoyée par l’API quand l’e-mail est déjà utilisé", async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ error: "Cette adresse e-mail est déjà utilisée." }), { status: 409 }));
-    render(<InscriptionPage />);
+    render(
+      <>
+        <InscriptionPage />
+        <SnackbarHost />
+      </>,
+    );
 
     fireEvent.change(screen.getByLabelText("Prénom et nom"), { target: { value: "Coach Test" } });
     fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "coach@example.test" } });
@@ -37,7 +48,12 @@ describe("inscription", () => {
   });
 
   it("propose de se connecter pour un compte existant", () => {
-    render(<InscriptionPage />);
+    render(
+      <>
+        <InscriptionPage />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(screen.getByRole("link", { name: /se connecter/i })).toHaveAttribute("href", "/connexion");
   });

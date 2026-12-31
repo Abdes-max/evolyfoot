@@ -24,6 +24,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { TrainingScheduleBlock, TrainingScheduleFields } from "./training-schedule-editor";
+import { SnackbarMessage } from "../snackbar";
 
 interface PreparedSession {
   id: string;
@@ -137,7 +138,7 @@ function PriorityPicker({
           </button>
         )}
       </div>
-      {state === "error" && <p role="alert">La saison n’a pas pu être enregistrée.</p>}
+      <SnackbarMessage kind="error" text={state === "error" ? "La saison n’a pas pu être enregistrée." : ""} />
     </div>
   );
 }

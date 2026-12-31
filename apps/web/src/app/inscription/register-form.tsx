@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PasswordInput } from "../password-input";
 import { useState, type FormEvent } from "react";
 import { forgetSharedGets } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 export function RegisterForm() {
   const [displayName, setDisplayName] = useState("");
@@ -70,11 +71,7 @@ export function RegisterForm() {
         />
         <small className="field-hint">Au moins 10 caractères.</small>
       </label>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       {success && (
         <div className="success-message" role="status">
           <strong>Compte créé !</strong>

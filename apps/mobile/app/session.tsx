@@ -38,6 +38,7 @@ import { CancelledBanner } from "../components/cancel-event-panel";
 import { useAuth } from "../lib/auth-context";
 import { sessionHtml, sharePdf } from "../lib/pdf-export";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage, snackbar } from "../components/snackbar";
 
 // Diagnostic et équipe de démonstration, utilisés tant que l'éducateur connecté n'a pas encore
 // fait son diagnostic ou son équipe (mobile est entièrement protégé par connexion -- voir
@@ -505,7 +506,7 @@ export default function SessionScreen() {
           onPress={async () => {
             const result = await sharePdf(sessionHtml(session, meetingLabel(meetingAt), team?.logo), session.title);
             if (!result.ok) {
-              Alert.alert(result.error);
+              snackbar.show(result.error, "error");
             }
           }}
           style={styles.action}
@@ -514,7 +515,7 @@ export default function SessionScreen() {
         </TouchableOpacity>
 
         {!canValidate && <Text style={styles.warning}>{sessionDurationError}</Text>}
-        {saveError ? <Text style={styles.warning}>{saveError}</Text> : null}
+        <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Valider cette séance"
@@ -524,9 +525,7 @@ export default function SessionScreen() {
         >
           <Text style={styles.validateText}>{saving ? "Enregistrement…" : "Valider cette séance →"}</Text>
         </TouchableOpacity>
-        <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.status}>
-          {validationStatus}
-        </Text>
+        <SnackbarMessage kind="success" text={validationStatus} />
         {savedId && (
           <View style={styles.card}>
             <Text style={styles.summaryLabel}>{cancelledAt ? "ANNULATION" : "CONVOCATION"}</Text>
@@ -554,11 +553,7 @@ export default function SessionScreen() {
                   <Text style={styles.validateText}>{convoking ? "Envoi…" : convokedAt ? "Renvoyer la convocation" : "Envoyer la convocation maintenant"}</Text>
                 </TouchableOpacity>
                 <Text style={styles.detailText}>Envoyée à tout l’effectif dans la messagerie, avec le rendez-vous et le lieu.</Text>
-                {convocationStatus ? (
-                  <Text accessibilityLiveRegion="polite" style={styles.status}>
-                    {convocationStatus}
-                  </Text>
-                ) : null}
+                <SnackbarMessage onShown={setConvocationStatus} text={convocationStatus} />
               </>
             )}
             <View style={styles.cancelBox}>
@@ -599,11 +594,7 @@ export default function SessionScreen() {
                   <Text style={styles.cancelButtonText}>Annuler l’entraînement</Text>
                 </TouchableOpacity>
               )}
-              {cancelStatus ? (
-                <Text accessibilityLiveRegion="polite" style={styles.status}>
-                  {cancelStatus}
-                </Text>
-              ) : null}
+              <SnackbarMessage onShown={setCancelStatus} text={cancelStatus} />
             </View>
           </View>
         )}

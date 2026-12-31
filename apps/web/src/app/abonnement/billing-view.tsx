@@ -3,6 +3,7 @@
 import { billingCycleLabels, billingCycles, billingItemLabels, type BillingCycle, type BillingLine } from "@evolyfoot/domain";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SnackbarMessage } from "../snackbar";
 
 export interface BillingState {
   enabled: boolean;
@@ -216,11 +217,7 @@ export function BillingView() {
               <span className="profil-note">Paiement sécurisé par Stripe. Résiliable à tout moment.</span>
             </div>
           )}
-          {error && (
-            <p className="abonnement-error" role="alert">
-              {error}
-            </p>
-          )}
+          <SnackbarMessage kind="error" onShown={setError} text={error} />
         </section>
       )}
     </>

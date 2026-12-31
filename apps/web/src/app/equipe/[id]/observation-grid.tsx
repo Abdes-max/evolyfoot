@@ -3,13 +3,14 @@
 import {
   observationGridAdvice,
   observationGridAnswers,
+  observationGridMaxAnswer,
   observationGrids,
   observationGridScore,
   playerEvaluationAspectLabels,
   playerEvaluationMaxScore,
   type ObservationGridAspect,
 } from "@evolyfoot/domain";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 
 // Cinq comportements à observer : la note de l'aspect se remplit dès que la grille est complète, et
 // le curseur reste modifiable ensuite.
@@ -36,19 +37,42 @@ export function ObservationGrid({ aspect, onScore }: { aspect: ObservationGridAs
       </button>
       <div hidden={!open} id={id}>
         <p>{observationGridAdvice}</p>
-        {observationGrids[aspect].map((behaviour, index) => (
-          <fieldset key={behaviour}>
-            <legend>{behaviour}</legend>
-            <div>
-              {observationGridAnswers.map((text, value) => (
-                <label key={text}>
-                  <input checked={answers[index] === value} name={`${id}-${index}`} onChange={() => answer(index, value)} type="radio" />
-                  <span>{text}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
+        {observationGrids[aspect].map((behaviour, index) => {
+          const current = answers[index];
+          return (
+            <fieldset key={behaviour}>
+              <legend>{behaviour}</legend>
+              <output>{current === undefined ? "À noter" : `${observationGridAnswers[current - 1]} · ${current}/${observationGridMaxAnswer}`}</output>
+              {/* Barre de 1 à 5 : elle se remplit depuis la gauche, au clic ou en glissant. Vide tant que rien n’est noté. */}
+              <div
+                className="observation-grid-bar"
+                style={
+                  {
+                    "--fill": `${current === undefined ? 0 : current === observationGridMaxAnswer ? 100 : ((current - 0.5) / observationGridMaxAnswer) * 100}%`,
+                  } as CSSProperties
+                }
+              >
+                {observationGridAnswers.map((text, position) => (
+                  <label
+                    key={text}
+                    onPointerEnter={(event) => {
+                      if (event.buttons === 1) answer(index, position + 1);
+                    }}
+                  >
+                    <input
+                      aria-label={`${position + 1}, ${text}`}
+                      checked={current === position + 1}
+                      name={`${id}-${index}`}
+                      onChange={() => answer(index, position + 1)}
+                      type="radio"
+                    />
+                    <span>{position + 1}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          );
+        })}
         <p aria-live="polite">
           {score === null ? "La note s’affiche quand les cinq comportements sont remplis." : `${label} : ${score}/${playerEvaluationMaxScore}`}
         </p>

@@ -13,6 +13,7 @@ import { inAppPurchaseAvailable } from "../lib/purchases";
 import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
+import { SnackbarMessage } from "../components/snackbar";
 
 interface Profile {
   email: string;
@@ -183,7 +184,7 @@ function TeamsSection() {
       <TouchableOpacity accessibilityRole="button" onPress={add} style={styles.primary}>
         <Text style={styles.primaryText}>Ajouter une équipe</Text>
       </TouchableOpacity>
-      {error ? <Text style={styles.danger}>{error}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
     </Section>
   );
 }
@@ -314,7 +315,7 @@ function ClubSection() {
           </TouchableOpacity>
         </>
       )}
-      {error ? <Text style={styles.danger}>{error}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
     </Section>
   );
 }
@@ -388,7 +389,7 @@ function StaffSection() {
         <Text style={styles.primaryText}>Inviter un adjoint</Text>
       </TouchableOpacity>
       <Text style={styles.muted}>Le lien est valable 7 jours, pour une seule personne. Il donne accès à toute ton équipe.</Text>
-      {error ? <Text style={styles.danger}>{error}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
     </Section>
   );
 }
@@ -748,7 +749,7 @@ export default function ProfilScreen() {
             }
             title="INFORMATIONS PERSONNELLES"
           >
-            {message ? <Text style={message === "Informations enregistrées." ? styles.success : styles.danger}>{message}</Text> : null}
+            <SnackbarMessage onShown={setMessage} text={message} />
             {form ? (
               <>
                 {fields.map((field) => (
@@ -809,7 +810,7 @@ export default function ProfilScreen() {
 
         {tab === "profil" && (
           <Section title="ACCÈS AU COMPTE">
-            {passwordMessage && !passwordOpen ? <Text style={styles.success}>{passwordMessage}</Text> : null}
+            <SnackbarMessage onShown={setPasswordMessage} text={passwordMessage} />
             {passwordOpen ? (
               <>
                 {(
@@ -830,9 +831,6 @@ export default function ProfilScreen() {
                     />
                   </View>
                 ))}
-                {passwordMessage ? (
-                  <Text style={passwordMessage.startsWith("Mot de passe modifié") ? styles.success : styles.danger}>{passwordMessage}</Text>
-                ) : null}
                 <TouchableOpacity
                   accessibilityRole="button"
                   disabled={!passwords.current || !passwords.next}

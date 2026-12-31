@@ -15,6 +15,7 @@ import { inAppPurchaseAvailable } from "../lib/purchases";
 import { PHOTO_HEADER_SCREENS, useHeaderBandHeight } from "../lib/photo-header";
 import { usePushNotifications } from "../lib/push";
 import { ThemeProvider, useTheme } from "../lib/theme";
+import { SnackbarHost } from "../components/snackbar";
 
 // Lien web d’une notification → écran de l’appli Coach.
 function routeForLink(link: string): string {
@@ -183,6 +184,7 @@ export default function RootLayout() {
         <AuthGate>
           <Navigation />
         </AuthGate>
+        <SnackbarHost />
       </AuthProvider>
     </ThemeProvider>
   );

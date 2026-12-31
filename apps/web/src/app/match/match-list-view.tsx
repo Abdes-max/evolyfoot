@@ -14,6 +14,7 @@ import { MeetingOffsetSelect } from "../meeting-offset-select";
 import { CalendarImport } from "./calendar-import";
 import { CompetitionsPanel } from "./competitions-panel";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 interface MatchSummary {
   id: string;
@@ -348,11 +349,7 @@ export function MatchListView() {
                   roster={roster}
                   value={selectedPlayerIds}
                 />
-                {createError && (
-                  <p className="field-error" role="alert">
-                    {createError}
-                  </p>
-                )}
+                <SnackbarMessage kind="error" onShown={setCreateError} text={createError} />
                 <div className="match-create-actions">
                   <button disabled={submitting || selectedPlayerIds?.length === 0} type="submit">
                     {submitting ? "Création…" : "Créer le match"}

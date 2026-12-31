@@ -20,6 +20,7 @@ import { DateTimeField, TimeField } from "./date-time-field";
 import { PlaceInput } from "./place-input";
 import { MeetingOffsetPicker } from "./meeting-offset-picker";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 async function readError(response: Response | null): Promise<string> {
   const body = response ? await response.json().catch(() => ({})) : {};
@@ -158,7 +159,7 @@ export function CompetitionsPanel({ kind, scope }: { kind: CompetitionKind; scop
             roster={roster}
             value={selectedPlayerIds}
           />
-          {error ? <Text style={styles.fieldError}>{error}</Text> : null}
+          <SnackbarMessage kind="error" onShown={setError} text={error} />
           <View style={styles.actions}>
             <TouchableOpacity accessibilityRole="button" disabled={submitting || selectedPlayerIds?.length === 0} onPress={add} style={styles.submitButton}>
               <Text style={styles.submitButtonText}>{submitting ? "Ajout…" : "Ajouter"}</Text>

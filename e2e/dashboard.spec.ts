@@ -304,11 +304,11 @@ test("l’éducateur ouvre la fiche d’un joueur et enregistre une évaluation 
   // Grille d’observation : cinq comportements remplis donnent la note du tactique.
   await page.getByRole("button", { name: "Noter le tactique avec la grille" }).click();
   const grid = page.locator(".observation-grid").first();
-  for (const [index, answer] of ["Souvent", "Parfois", "Souvent", "Rarement", "Souvent"].entries()) {
+  for (const [index, answer] of ["5, Toujours", "3, Parfois", "4, Souvent", "2, Rarement", "4, Souvent"].entries()) {
     await grid.getByRole("group").nth(index).getByRole("radio", { name: answer }).check();
   }
-  await expect(grid.getByText("Tactique : 70/100")).toBeVisible();
-  await expect(page.getByRole("slider", { name: "Tactique" })).toHaveValue("70");
+  await expect(grid.getByText("Tactique : 65/100")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Tactique" })).toHaveValue("65");
 
   await page.getByRole("button", { name: "Enregistrer cette évaluation" }).click();
   await expect(page.locator(".player-count")).toHaveText("1/10 cette saison");

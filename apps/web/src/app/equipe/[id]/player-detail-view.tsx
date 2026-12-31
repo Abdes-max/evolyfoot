@@ -34,6 +34,7 @@ import { PrintButton } from "../../print-button";
 import { ObservationGrid } from "./observation-grid";
 import { TutorAccess } from "./tutor-access";
 import { sharedGet } from "../../shared-get";
+import { SnackbarMessage } from "../../snackbar";
 
 interface Player {
   id: string;
@@ -528,11 +529,6 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                       <span>Axes de travail</span>
                       <textarea maxLength={1000} onChange={(event) => setForm({ ...form, workAreas: event.target.value })} rows={3} value={form.workAreas} />
                     </label>
-                    {detailsError && (
-                      <p className="player-error" role="alert">
-                        {detailsError}
-                      </p>
-                    )}
                     <div className="player-form-actions">
                       <button className="player-primary" disabled={savingDetails} type="submit">
                         Enregistrer
@@ -578,11 +574,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                     </div>
                   </dl>
                 )}
-                {detailsError && !editing && (
-                  <p className="player-error" role="alert">
-                    {detailsError}
-                  </p>
-                )}
+                <SnackbarMessage kind="error" onShown={setDetailsError} text={detailsError} />
               </div>
             </div>
 
@@ -649,11 +641,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                           )}
                         </Fragment>
                       ))}
-                      {evaluationError && (
-                        <p className="player-error" role="alert">
-                          {evaluationError}
-                        </p>
-                      )}
+                      <SnackbarMessage kind="error" onShown={setEvaluationError} text={evaluationError} />
                       <div className="player-evaluation-form-actions">
                         <button className="player-primary" disabled={addingEvaluation} type="submit">
                           {addingEvaluation ? "Enregistrement…" : editingEvaluationId ? "Enregistrer les modifications" : "Enregistrer cette évaluation"}

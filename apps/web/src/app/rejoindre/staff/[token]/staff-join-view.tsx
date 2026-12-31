@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { forgetSharedGets } from "../../../shared-get";
+import { SnackbarMessage } from "../../../snackbar";
 
 interface InvitePreview {
   coachName: string;
@@ -108,11 +109,7 @@ export function StaffJoinView({ token }: { token: string }) {
               Mot de passe (10 caractères minimum)
               <input autoComplete="new-password" onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
             </label>
-            {error && (
-              <p className="field-error" role="alert">
-                {error}
-              </p>
-            )}
+            <SnackbarMessage kind="error" onShown={setError} text={error} />
             <button className="continue-button" disabled={submitting} type="submit">
               {submitting ? "Création…" : "Rejoindre le staff"} <span aria-hidden="true">→</span>
             </button>

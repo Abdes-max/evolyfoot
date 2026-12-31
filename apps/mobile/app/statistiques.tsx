@@ -2,12 +2,13 @@ import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { buildTeamStatsReport, pluralize, type AttendanceStats, type TeamStats } from "@evolyfoot/domain";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { sharePdf, statsHtml } from "../lib/pdf-export";
 import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
+import { snackbar } from "../components/snackbar";
 
 function ActivityBars({ stats }: { stats: TeamStats }) {
   const data = [
@@ -64,7 +65,7 @@ export default function StatistiquesScreen() {
     const result = await sharePdf(statsHtml(current, team?.name ?? "", team?.logo), "Rapport de saison");
     setExporting(false);
     if (!result.ok) {
-      Alert.alert(result.error);
+      snackbar.show(result.error, "error");
     }
   }
   const [stats, setStats] = useState<TeamStats | null | undefined>(undefined);

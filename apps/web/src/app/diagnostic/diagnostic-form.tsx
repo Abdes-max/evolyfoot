@@ -4,6 +4,7 @@ import { diagnosticCriteria, summarizeDiagnostic, type DiagnosticScores } from "
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 const initialScores: DiagnosticScores = { availability: 2, scanning: 2, progression: 2, reactionAfterLoss: 2 };
 const levels = ["Rarement", "Par moments", "Souvent", "Naturellement"];
@@ -131,7 +132,7 @@ export function DiagnosticForm() {
               </Link>
             </p>
           )}
-          {saveState === "error" && <p className="field-error">La sauvegarde a échoué, réessaie.</p>}
+          <SnackbarMessage kind="error" text={saveState === "error" ? "La sauvegarde a échoué, réessaie." : ""} />
           <Link className="small-primary" href="/plan">
             Construire mon cycle →
           </Link>

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarIdentity } from "./sidebar-identity";
+import { SnackbarHost } from "./snackbar";
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200 });
@@ -18,7 +19,12 @@ describe("SidebarIdentity", () => {
   it("propose de se connecter quand personne n’est authentifié", async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse({ educator: null }));
 
-    render(<SidebarIdentity />);
+    render(
+      <>
+        <SidebarIdentity />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(await screen.findByText("Non connecté")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /se connecter/i })[0]).toHaveAttribute("href", "/connexion");
@@ -45,7 +51,12 @@ describe("SidebarIdentity", () => {
       return jsonResponse({ profile: { name: "FC Horizon", ageGroup: "U12", gameFormat: 8, playerCount: 14 } });
     });
 
-    render(<SidebarIdentity />);
+    render(
+      <>
+        <SidebarIdentity />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(await screen.findByText("Coach Test")).toBeInTheDocument();
     expect(screen.getByText("FC Horizon · U12")).toBeInTheDocument();
@@ -62,7 +73,12 @@ describe("SidebarIdentity", () => {
       return jsonResponse({ profile: null });
     });
 
-    render(<SidebarIdentity />);
+    render(
+      <>
+        <SidebarIdentity />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(await screen.findByText("Pas encore d’équipe")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /configurer mon équipe/i })).toHaveAttribute("href", "/onboarding");
@@ -82,7 +98,12 @@ describe("SidebarIdentity", () => {
     const originalLocation = window.location;
     Object.defineProperty(window, "location", { value: { ...originalLocation, href: "" }, writable: true });
 
-    render(<SidebarIdentity />);
+    render(
+      <>
+        <SidebarIdentity />
+        <SnackbarHost />
+      </>,
+    );
     fireEvent.click(await screen.findByRole("button", { name: /se déconnecter/i }));
 
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/auth/logout", { method: "POST" }));
@@ -104,7 +125,12 @@ describe("SidebarIdentity", () => {
       return jsonResponse({ profile: null });
     });
 
-    render(<SidebarIdentity />);
+    render(
+      <>
+        <SidebarIdentity />
+        <SnackbarHost />
+      </>,
+    );
     fireEvent.click(await screen.findByRole("button", { name: "Renvoyer le lien" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Le lien n’a pas pu être envoyé.");
@@ -144,7 +170,12 @@ describe("SidebarIdentity", () => {
     const originalLocation = window.location;
     Object.defineProperty(window, "location", { value: { ...originalLocation, href: "" }, writable: true });
 
-    render(<SidebarIdentity />);
+    render(
+      <>
+        <SidebarIdentity />
+        <SnackbarHost />
+      </>,
+    );
     const select = await screen.findByRole("combobox", { name: "Changer d’équipe" });
     expect(screen.getByRole("option", { name: "Nouvelle équipe (à configurer)" })).toBeInTheDocument();
 
@@ -168,7 +199,12 @@ describe("SidebarIdentity", () => {
       return jsonResponse({ profile: { name: "FC Horizon", ageGroup: "U12", gameFormat: 8, playerCount: 14 } });
     });
 
-    render(<SidebarIdentity />);
+    render(
+      <>
+        <SidebarIdentity />
+        <SnackbarHost />
+      </>,
+    );
 
     expect(await screen.findByText("FC Horizon · U12")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Changer d’équipe" })).not.toBeInTheDocument();

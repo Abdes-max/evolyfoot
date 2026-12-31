@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PasswordInput } from "../../password-input";
 import { useState, type FormEvent } from "react";
+import { SnackbarMessage } from "../../snackbar";
 
 const minPasswordLength = 10;
 
@@ -88,11 +89,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         Confirme le mot de passe
         <PasswordInput autoComplete="new-password" onChange={(event) => setConfirmation(event.target.value)} required value={confirmation} />
       </label>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       <button className="continue-button" disabled={submitting} type="submit">
         {submitting ? "Enregistrement…" : "Enregistrer"}
       </button>

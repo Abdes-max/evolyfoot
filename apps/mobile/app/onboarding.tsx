@@ -5,6 +5,7 @@ import { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 const days: TrainingDay[] = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
 const initialProfile: TeamProfile = { name: "", ageGroup: "U12", gameFormat: 8, playerCount: 14, sessionsPerWeek: 2, trainingDays: [] };
@@ -123,7 +124,7 @@ export default function OnboardingScreen() {
         </View>
         {errors.trainingDays ? <Text style={styles.fieldError}>{errors.trainingDays}</Text> : null}
 
-        {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
+        <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
 
         <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={submit} style={styles.button}>
           <Text style={styles.buttonText}>{saving ? "Enregistrement…" : "Valider mon équipe"}</Text>

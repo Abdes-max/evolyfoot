@@ -25,6 +25,7 @@ import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text, TextInput, T
 import { AdjustmentCard } from "../components/adjustment-card";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 // Diagnostic de démonstration, utilisé tant que l'éducateur connecté n'a pas encore fait le
 // sien, pour dériver la semaine en cours de la même façon que plan.tsx et session.tsx.
@@ -299,7 +300,7 @@ export default function ObservationScreen() {
             <Text
               style={styles.resultValue}
             >{`${report.signals.length} joueur${report.signals.length > 1 ? "s" : ""} signalé${report.signals.length > 1 ? "s" : ""}`}</Text>
-            {saveError ? <Text style={styles.saveError}>{saveError}</Text> : null}
+            <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
           </View>
         )}
         {suggestion && <AdjustmentCard onDecision={setDecision} suggestion={suggestion} />}
