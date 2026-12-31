@@ -94,6 +94,11 @@ test("l’éducateur gère l’effectif nominatif de son équipe", async ({ page
   await page.getByRole("button", { name: "Retirer", exact: true }).click();
   await expect(page.getByText("Ousmane Dembélé")).not.toBeVisible();
   await expect(page.getByText("Aucun joueur pour l’instant.")).toBeVisible();
+
+  await page.route("**/api/team/share-code", (route) => route.fulfill({ status: 201, json: { code: "ABCD-2345", expiresAt: "2026-12-31T10:10:00.000Z" } }));
+  await page.getByRole("button", { name: "Créer un code" }).click();
+  await expect(page.getByText("ABCD-2345")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Créer un autre code" })).toBeVisible();
 });
 
 test("le diagnostic révèle deux priorités de développement", async ({ page }) => {

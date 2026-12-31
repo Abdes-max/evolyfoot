@@ -104,6 +104,13 @@ export interface PasswordResetRepository {
   apply(id: string, educatorId: string, passwordHash: string): Promise<boolean>;
 }
 
+export interface TeamShareCodeRepository {
+  // Crée le code et efface les précédents de cet éducateur.
+  replaceForEducator(input: { educatorId: string; codeHash: string; expiresAt: Date }): Promise<void>;
+  // Atomique : efface le code et rend son éducateur, `null` s'il est inconnu, expiré ou déjà utilisé.
+  consume(codeHash: string, now: Date): Promise<string | null>;
+}
+
 export interface EmailVerificationRepository {
   create(input: { educatorId: string; tokenHash: string; expiresAt: Date }): Promise<EmailVerificationRecord>;
   findByTokenHash(tokenHash: string): Promise<EmailVerificationRecord | null>;

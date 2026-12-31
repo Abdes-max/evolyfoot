@@ -39,6 +39,7 @@ export {
   PrismaContactMessageRepository,
   PrismaEmailVerificationRepository,
   PrismaPasswordResetRepository,
+  PrismaTeamShareCodeRepository,
   PrismaPlateauRepository,
   PrismaPersonalExerciseRepository,
   PrismaPlayerEvaluationRepository,
@@ -84,6 +85,8 @@ export type {
 export { ObservationService } from "./observation-service";
 export { ContactMessageService } from "./contact-message-service";
 export { PasswordResetInvalidError, PasswordResetService } from "./password-reset-service";
+export { TeamShareCodeInvalidError, TeamShareService } from "./team-share-service";
+export type { SharedTeam } from "./team-share-service";
 export { EmailVerificationService, VerificationInvalidError } from "./email-verification-service";
 export { PlateauService } from "./plateau-service";
 export { PlayerDashboardService } from "./player-dashboard-service";

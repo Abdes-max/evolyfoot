@@ -76,6 +76,7 @@ model Educator {
   setupGuideDismissedAt   DateTime?                @map("setup_guide_dismissed_at")
   emailVerifications      EmailVerification[]
   passwordResets          PasswordReset[]
+  teamShareCodes          TeamShareCode[]
   // Renseigné uniquement pour un compte "player" : l'enfant actuellement affiché parmi ceux que le
   // compte suit (voir PlayerFollowerLink). Plus unique : deux parents peuvent suivre le même enfant.
   linkedPlayerId          String?                  @map("linked_player_id") @db.Uuid
@@ -550,6 +551,20 @@ model PasswordReset {
 
   @@index([educatorId])
   @@map("password_resets")
+}
+
+// Code à usage unique, valable 10 minutes, que le coach recopie dans EvolyFoot Vision pour y importer
+// son équipe (voir TeamShareService). Seul le hash est stocké.
+model TeamShareCode {
+  id         String   @id @default(uuid()) @db.Uuid
+  educatorId String   @map("educator_id") @db.Uuid
+  educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  codeHash   String   @unique @map("code_hash")
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([educatorId])
+  @@map("team_share_codes")
 }
 
 model MatchRecord {
