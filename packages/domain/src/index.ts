@@ -176,6 +176,15 @@ export {
   validatePlayerEvaluationScores,
 } from "./player-evaluation";
 export type { PlayerEvaluationAspect, PlayerEvaluationScores, PlayerEvaluationSeason } from "./player-evaluation";
+export {
+  isObservationGridAspect,
+  observationGridAdvice,
+  observationGridAnswers,
+  observationGridAspects,
+  observationGrids,
+  observationGridScore,
+} from "./observation-grid";
+export type { ObservationGridAspect } from "./observation-grid";
 export { isValidJerseyNumber, playerAspectCodes, playerFeet, playerPositionCodes, playerPositions } from "./player-profile";
 export type { PlayerFoot, PlayerPosition } from "./player-profile";
 export { validateTournament } from "./tournament";

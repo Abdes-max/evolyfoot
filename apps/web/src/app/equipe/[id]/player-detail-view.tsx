@@ -2,6 +2,7 @@
 
 import {
   buildPlayerEvaluationSeasons,
+  isObservationGridAspect,
   playerEvaluationAspectLabels,
   playerEvaluationAspects,
   playerEvaluationMaxPerSeason,
@@ -19,7 +20,7 @@ import {
   type PlayerSeasonTotals,
 } from "@evolyfoot/domain";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { RadarChart } from "../../charts";
 import { colorForEvaluation, defaultComparedEvaluationIds, evaluationLabel } from "../../evaluation-colors";
 import { EvaluationSeasonsTable } from "../../evaluation-seasons-table";
@@ -29,6 +30,7 @@ import { PhotoChoice } from "../../photo-choice";
 import { MessagingThread } from "../../messaging-thread";
 import { PlayerCard } from "../../player-card";
 import { PrintButton } from "../../print-button";
+import { ObservationGrid } from "./observation-grid";
 import { TutorAccess } from "./tutor-access";
 import { sharedGet } from "../../shared-get";
 
@@ -126,6 +128,8 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
   // Non-vide = le formulaire modifie cette évaluation existante plutôt que d'en créer une
   // nouvelle (PATCH au lieu de POST, voir saveEvaluation).
   const [editingEvaluationId, setEditingEvaluationId] = useState<string | null>(null);
+  // Change à chaque évaluation commencée : les grilles d’observation repartent vides.
+  const [gridSession, setGridSession] = useState(0);
   const [addingEvaluation, setAddingEvaluation] = useState(false);
   const [evaluationError, setEvaluationError] = useState("");
   // Évaluations superposées sur le radar (voir RadarChart.series) -- les dernières de chaque source y sont
@@ -278,6 +282,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
 
   function startEditingEvaluation(evaluation: Evaluation) {
     setEditingEvaluationId(evaluation.id);
+    setGridSession((current) => current + 1);
     setNewScores(evaluation.scores);
     setNewDate(evaluation.createdAt.slice(0, 10));
     setEvaluationError("");
@@ -285,6 +290,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
 
   function cancelEditingEvaluation() {
     setEditingEvaluationId(null);
+    setGridSession((current) => current + 1);
     setNewScores(midpointScores());
     setNewDate(new Date().toISOString().slice(0, 10));
     setEvaluationError("");
@@ -624,18 +630,23 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                         <input onChange={(event) => setNewDate(event.target.value)} required type="date" value={newDate} />
                       </label>
                       {playerEvaluationAspects.map((aspect) => (
-                        <div className="player-evaluation-row" key={aspect}>
-                          <span>{playerEvaluationAspectLabels[aspect]}</span>
-                          <input
-                            aria-label={playerEvaluationAspectLabels[aspect]}
-                            max={playerEvaluationMaxScore}
-                            min={playerEvaluationMinScore}
-                            onChange={(event) => setNewScores((current) => ({ ...current, [aspect]: Number(event.target.value) }))}
-                            type="range"
-                            value={newScores[aspect] ?? midpointScores()[aspect]}
-                          />
-                          <strong>{newScores[aspect] ?? "–"}</strong>
-                        </div>
+                        <Fragment key={`${gridSession}-${aspect}`}>
+                          <div className="player-evaluation-row">
+                            <span>{playerEvaluationAspectLabels[aspect]}</span>
+                            <input
+                              aria-label={playerEvaluationAspectLabels[aspect]}
+                              max={playerEvaluationMaxScore}
+                              min={playerEvaluationMinScore}
+                              onChange={(event) => setNewScores((current) => ({ ...current, [aspect]: Number(event.target.value) }))}
+                              type="range"
+                              value={newScores[aspect] ?? midpointScores()[aspect]}
+                            />
+                            <strong>{newScores[aspect] ?? "–"}</strong>
+                          </div>
+                          {isObservationGridAspect(aspect) && (
+                            <ObservationGrid aspect={aspect} onScore={(score) => setNewScores((current) => ({ ...current, [aspect]: score }))} />
+                          )}
+                        </Fragment>
                       ))}
                       {evaluationError && (
                         <p className="player-error" role="alert">

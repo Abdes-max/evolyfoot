@@ -1,6 +1,7 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   buildPlayerEvaluationSeasons,
+  isObservationGridAspect,
   playerEvaluationAspectLabels,
   playerEvaluationAspects,
   playerEvaluationMaxScore,
@@ -13,10 +14,11 @@ import {
   type PlayerSeasonTotals,
 } from "@evolyfoot/domain";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CollapsibleSection } from "../../components/collapsible-section";
 import { EvaluationRadar } from "../../components/evaluation-radar";
+import { ObservationGrid } from "../../components/observation-grid";
 import { PlayerDetailsForm } from "../../components/player-details-form";
 import { PlayerTutors } from "../../components/player-tutors";
 import { useAuth } from "../../lib/auth-context";
@@ -351,28 +353,33 @@ export default function PlayerScreen() {
               {scores ? (
                 <>
                   {playerEvaluationAspects.map((aspect) => (
-                    <View key={aspect} style={styles.scoreRow}>
-                      <Text style={styles.scoreLabel}>{playerEvaluationAspectLabels[aspect]}</Text>
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        accessibilityLabel={`Baisser ${playerEvaluationAspectLabels[aspect]}`}
-                        hitSlop={8}
-                        onPress={() => adjust(aspect, -1)}
-                        style={styles.step10}
-                      >
-                        <Text style={styles.stepText}>−</Text>
-                      </TouchableOpacity>
-                      <Text style={styles.score}>{scores[aspect]}</Text>
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        accessibilityLabel={`Monter ${playerEvaluationAspectLabels[aspect]}`}
-                        hitSlop={8}
-                        onPress={() => adjust(aspect, 1)}
-                        style={styles.step10}
-                      >
-                        <Text style={styles.stepText}>+</Text>
-                      </TouchableOpacity>
-                    </View>
+                    <Fragment key={aspect}>
+                      <View style={styles.scoreRow}>
+                        <Text style={styles.scoreLabel}>{playerEvaluationAspectLabels[aspect]}</Text>
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          accessibilityLabel={`Baisser ${playerEvaluationAspectLabels[aspect]}`}
+                          hitSlop={8}
+                          onPress={() => adjust(aspect, -1)}
+                          style={styles.step10}
+                        >
+                          <Text style={styles.stepText}>−</Text>
+                        </TouchableOpacity>
+                        <Text style={styles.score}>{scores[aspect]}</Text>
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          accessibilityLabel={`Monter ${playerEvaluationAspectLabels[aspect]}`}
+                          hitSlop={8}
+                          onPress={() => adjust(aspect, 1)}
+                          style={styles.step10}
+                        >
+                          <Text style={styles.stepText}>+</Text>
+                        </TouchableOpacity>
+                      </View>
+                      {isObservationGridAspect(aspect) ? (
+                        <ObservationGrid aspect={aspect} onScore={(score) => setScores((current) => (current ? { ...current, [aspect]: score } : current))} />
+                      ) : null}
+                    </Fragment>
                   ))}
                   <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={saveEvaluation} style={[styles.primary, saving && styles.disabled]}>
                     <Text style={styles.primaryText}>{saving ? "Enregistrement…" : "Enregistrer l’évaluation"}</Text>
