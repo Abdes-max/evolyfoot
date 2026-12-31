@@ -95,11 +95,11 @@ describe("PostgreSQL player evaluation persistence", () => {
     expect(await service.listByPlayer(educator.id, player.id)).toHaveLength(11);
   });
 
-  it("rejects a score outside the 0-10 range", async () => {
+  it("rejects a score outside the 0-100 range", async () => {
     const educator = await createEducator("invalid");
     const player = await playerRepository.create(educator.id, "Kylian");
 
-    await expect(service.add(educator.id, player.id, { ...createEmptyPlayerEvaluationScores(), technique: 11 })).rejects.toBeInstanceOf(ValidationError);
+    await expect(service.add(educator.id, player.id, { ...createEmptyPlayerEvaluationScores(), technique: 101 })).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("rejects evaluating a player belonging to another educator", async () => {
@@ -140,7 +140,7 @@ describe("PostgreSQL player evaluation persistence", () => {
     const player = await playerRepository.create(educator.id, "Kylian");
     const created = await service.add(educator.id, player.id, createEmptyPlayerEvaluationScores());
 
-    await expect(service.update(educator.id, created.id, { scores: { ...created.scores, technique: 42 } })).rejects.toBeInstanceOf(ValidationError);
+    await expect(service.update(educator.id, created.id, { scores: { ...created.scores, technique: 142 } })).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("rejects updating an evaluation belonging to another educator", async () => {

@@ -173,7 +173,7 @@ export default function ProgressionScreen() {
               <Text style={styles.section}>Mes évaluations</Text>
               {history.map((evaluation, index) => {
                 const before = history[index + 1];
-                const delta = before ? Math.round((playerOverallScore(evaluation.scores) - playerOverallScore(before.scores)) * 10) / 10 : null;
+                const delta = before ? playerOverallScore(evaluation.scores) - playerOverallScore(before.scores) : null;
                 const active = shownIds.includes(evaluation.id);
                 const open = openIds.includes(evaluation.id);
                 const color = layerColors[index % layerColors.length]!;

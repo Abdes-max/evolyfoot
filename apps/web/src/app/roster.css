@@ -697,7 +697,7 @@
   gap: 6px;
 }
 .player-card-stats strong {
-  min-width: 17px;
+  min-width: 24px;
   color: var(--volt);
   font-family: var(--font-display), "Arial Narrow", sans-serif;
   font-size: 22px;
@@ -962,7 +962,7 @@
 }
 .player-evaluation-row {
   display: grid;
-  grid-template-columns: 90px 1fr 24px;
+  grid-template-columns: 90px 1fr 28px;
   align-items: center;
   gap: 10px;
 }

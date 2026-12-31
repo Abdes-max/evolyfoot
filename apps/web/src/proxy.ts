@@ -31,7 +31,7 @@ function withDevCors(response: NextResponse, request: NextRequest): NextResponse
     return response;
   }
   response.headers.set("Access-Control-Allow-Origin", origin);
-  response.headers.set("Access-Control-Allow-Headers", "content-type, authorization, x-client-platform");
+  response.headers.set("Access-Control-Allow-Headers", "content-type, authorization, x-client-platform, x-evaluation-scale");
   response.headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, PUT, DELETE, OPTIONS");
   return response;
 }
