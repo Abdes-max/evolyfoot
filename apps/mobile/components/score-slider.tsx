@@ -1,7 +1,7 @@
 import { colors, radii } from "@evolyfoot/design-tokens";
 import { playerEvaluationMaxScore, playerEvaluationMinScore } from "@evolyfoot/domain";
 import { useRef } from "react";
-import { PanResponder, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { themedStyles } from "../lib/themed-styles";
 
 const clamp = (value: number) => Math.min(playerEvaluationMaxScore, Math.max(playerEvaluationMinScore, Math.round(value)));
@@ -9,26 +9,8 @@ const clamp = (value: number) => Math.min(playerEvaluationMaxScore, Math.max(pla
 // Note sur 100 : la barre pour viser vite (glisser ou toucher), − et + pour ajuster d'un point.
 export function ScoreSlider({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
   const width = useRef(0);
-  const startValue = useRef(value);
-  // Le geste est créé une seule fois : il lit la note et le rappel du dernier rendu.
-  const latest = useRef({ value, onChange });
-  latest.current = { value, onChange };
-
-  const pan = useRef(
-    PanResponder.create({
-      // Seul un geste horizontal déplace la note : faire défiler la page ne doit rien changer.
-      onMoveShouldSetPanResponderCapture: (_event, gesture) => Math.abs(gesture.dx) > 4 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
-      onPanResponderGrant: () => {
-        startValue.current = latest.current.value;
-      },
-      onPanResponderMove: (_event, gesture) => {
-        if (width.current > 0) {
-          latest.current.onChange(clamp(startValue.current + (gesture.dx / width.current) * playerEvaluationMaxScore));
-        }
-      },
-      onPanResponderTerminationRequest: () => false,
-    }),
-  ).current;
+  // Point de départ du geste et note à ce moment-là.
+  const start = useRef({ x: 0, y: 0, value });
 
   const ratio = `${(value / playerEvaluationMaxScore) * 100}%` as const;
 
@@ -48,7 +30,24 @@ export function ScoreSlider({ label, value, onChange }: { label: string; value: 
         >
           <Text style={styles.stepText}>−</Text>
         </TouchableOpacity>
-        <View {...pan.panHandlers} style={styles.touch}>
+        <View
+          onMoveShouldSetResponderCapture={(event) => {
+            // Seul un geste horizontal déplace la note : faire défiler la page ne doit rien changer.
+            const dx = Math.abs(event.nativeEvent.pageX - start.current.x);
+            return dx > 4 && dx > Math.abs(event.nativeEvent.pageY - start.current.y);
+          }}
+          onResponderMove={(event) => {
+            if (width.current > 0) {
+              onChange(clamp(start.current.value + ((event.nativeEvent.pageX - start.current.x) / width.current) * playerEvaluationMaxScore));
+            }
+          }}
+          onResponderTerminationRequest={() => false}
+          onStartShouldSetResponderCapture={(event) => {
+            start.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, value };
+            return false;
+          }}
+          style={styles.touch}
+        >
           <Pressable
             accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
             accessibilityLabel={label}
