@@ -1,5 +1,5 @@
 import { colors, radii } from "@evolyfoot/design-tokens";
-import { visionChoiceHint, type VisionRatings, type VisionRatingsAnswer } from "@evolyfoot/domain";
+import { readVisionAnswer, visionChoiceHint, type VisionRatings, type VisionRatingsAnswer } from "@evolyfoot/domain";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
@@ -15,7 +15,7 @@ export function VisionChoice({ playerId, chosen, onChange }: { playerId: string;
     void (async () => {
       const response = await apiRequest(`/api/player-evaluations/vision?playerId=${encodeURIComponent(playerId)}`);
       const body = response?.ok ? await response.json().catch(() => null) : null;
-      if (!cancelled) setAnswer(body ?? { state: "unavailable" });
+      if (!cancelled) setAnswer(readVisionAnswer(body));
     })();
     return () => {
       cancelled = true;

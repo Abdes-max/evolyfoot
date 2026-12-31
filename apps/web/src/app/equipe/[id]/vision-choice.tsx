@@ -1,6 +1,6 @@
 "use client";
 
-import { visionChoiceHint, type VisionRatings, type VisionRatingsAnswer } from "@evolyfoot/domain";
+import { readVisionAnswer, visionChoiceHint, type VisionRatings, type VisionRatingsAnswer } from "@evolyfoot/domain";
 import { useEffect, useState } from "react";
 
 // Choix « Manuel » ou « Calculé par Vision » pour les six aspects que Vision mesure.
@@ -12,7 +12,7 @@ export function VisionChoice({ playerId, chosen, onChange }: { playerId: string;
     void (async () => {
       const response = await fetch(`/api/player-evaluations/vision?playerId=${encodeURIComponent(playerId)}`).catch(() => null);
       const body = response?.ok ? await response.json().catch(() => null) : null;
-      if (!cancelled) setAnswer(body ?? { state: "unavailable" });
+      if (!cancelled) setAnswer(readVisionAnswer(body));
     })();
     return () => {
       cancelled = true;

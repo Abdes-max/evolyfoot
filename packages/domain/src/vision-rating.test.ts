@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerEvaluationScores } from "./player-evaluation";
-import { applyVisionRatings, isVisionTests, restoreManualScores, visionAspects, visionOriginLabel, visionRatings, withoutVisionTest } from "./vision-rating";
+import {
+  applyVisionRatings,
+  isVisionTests,
+  readVisionAnswer,
+  restoreManualScores,
+  visionAspects,
+  visionOriginLabel,
+  visionRatings,
+  withoutVisionTest,
+} from "./vision-rating";
 
 const manual: PlayerEvaluationScores = { technique: 50, passe: 50, vitesse: 50, agilite: 50, physique: 50, tactique: 65, mental: 40, tir: 50 };
 const december = "2026-12-12T10:00:00.000+00:00";
@@ -44,6 +53,12 @@ describe("notes calculées par Vision", () => {
       null,
     ]);
     expect(visionOriginLabel(null, "vitesse")).toBeNull();
+  });
+
+  it("traite toute réponse inattendue comme une panne de Vision", () => {
+    expect(readVisionAnswer({ state: "ready", ratings: {} })).toEqual({ state: "ready", ratings: {} });
+    expect(readVisionAnswer({ state: "none" })).toEqual({ state: "none" });
+    for (const body of [null, "erreur", { evaluations: [] }, { state: "ready" }]) expect(readVisionAnswer(body)).toEqual({ state: "unavailable" });
   });
 
   it("refuse une origine sur un aspect que Vision ne mesure pas", () => {

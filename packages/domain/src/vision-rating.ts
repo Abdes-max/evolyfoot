@@ -98,6 +98,15 @@ export function visionOriginLabel(entry: VisionEntry | null, aspect: PlayerEvalu
   return entry.ratings[aspect] ? "Coach" : "Pas de test";
 }
 
+// Réponse du serveur telle que les écrans la reçoivent. Toute autre forme (panne, page d'erreur) vaut « indisponible ».
+export function readVisionAnswer(body: unknown): VisionRatingsAnswer {
+  const { state, ratings } = (body ?? {}) as { state?: unknown; ratings?: unknown };
+  if (state === "ready" && typeof ratings === "object" && ratings !== null) {
+    return { state, ratings: ratings as VisionRatings };
+  }
+  return { state: state === "none" ? "none" : "unavailable" };
+}
+
 // Phrase sous le choix « Manuel / Calculé par Vision ». `answer` vide : recherche en cours.
 export function visionChoiceHint(answer: VisionRatingsAnswer | null, chosen: boolean): string {
   if (chosen) return "Estimation tirée des tests filmés : tu peux corriger chaque note. Le tactique et le mental se notent à la main.";

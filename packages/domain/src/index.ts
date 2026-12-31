@@ -193,6 +193,7 @@ export {
   applyVisionRatings,
   isVisionAspect,
   isVisionTests,
+  readVisionAnswer,
   restoreManualScores,
   visionAspects,
   visionChoiceHint,
