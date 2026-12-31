@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PlaceInput } from "../place-input";
 import { SessionSettingsFields } from "../session-settings";
+import { SnackbarMessage } from "../snackbar";
 
 // Une ligne par jour d'entraînement de l'équipe : heure et lieu repris par toutes les séances de ce
 // jour (ex. lundi 12:00 à Aix, mercredi 16:00 à Marseille).
@@ -122,7 +123,7 @@ export function TrainingScheduleBlock({
               Annuler
             </button>
           </div>
-          {state === "error" && <p role="alert">{error}</p>}
+          <SnackbarMessage kind="error" text={state === "error" ? error : ""} />
         </>
       ) : schedule.length === 0 ? (
         <p className="training-schedule-hint">Aucun créneau défini : indique l’heure et le lieu de chaque jour d’entraînement.</p>

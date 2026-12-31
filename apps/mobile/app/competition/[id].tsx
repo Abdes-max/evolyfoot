@@ -20,6 +20,7 @@ import { birthDateFromIso, birthDateToIso } from "../../lib/player-photo";
 import { themedStyles } from "../../lib/themed-styles";
 import { PagePhoto } from "../../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
+import { SnackbarMessage } from "../../components/snackbar";
 
 async function readError(response: Response | null): Promise<string> {
   const body = response ? await response.json().catch(() => ({})) : {};
@@ -241,8 +242,8 @@ export default function CompetitionDetailScreen() {
             <TextInput accessibilityLabel="Description" multiline onChangeText={setDescription} style={[styles.input, styles.multiline]} value={description} />
             <Text style={styles.label}>Bilan</Text>
             <TextInput accessibilityLabel="Bilan" onChangeText={setResult} placeholder="Ex. 2 victoires, 1 nul" style={styles.input} value={result} />
-            {saveError ? <Text style={styles.fieldError}>{saveError}</Text> : null}
-            {feedback ? <Text style={styles.feedback}>{feedback}</Text> : null}
+            <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
+            <SnackbarMessage onShown={setFeedback} text={feedback} />
             <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={save} style={styles.submitButton}>
               <Text style={styles.submitButtonText}>{saving ? "Enregistrement…" : "Enregistrer les détails"}</Text>
             </TouchableOpacity>
@@ -269,7 +270,7 @@ export default function CompetitionDetailScreen() {
                 <Text style={styles.submitButtonText}>Enregistrer les joueurs concernés</Text>
               </TouchableOpacity>
             ) : null}
-            {selectionFeedback ? <Text style={styles.feedback}>{selectionFeedback}</Text> : null}
+            <SnackbarMessage onShown={setSelectionFeedback} text={selectionFeedback} />
           </CollapsibleSection>
         )}
 

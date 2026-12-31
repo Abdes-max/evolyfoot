@@ -5,6 +5,7 @@ import { AccountPrivacy } from "../account-privacy";
 import { loadClub, saveClub, type ClubInfo } from "../club-api";
 import { addTeam, listTeams, reloadAt, switchTeam, teamChoiceLabel, type TeamChoice } from "../team-switch";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 interface StaffMember {
   id: string;
@@ -90,11 +91,7 @@ function TeamsPanel() {
         <button className="profil-primary" onClick={add} type="button">
           Ajouter une équipe
         </button>
-        {error && (
-          <p className="profil-error" role="alert">
-            {error}
-          </p>
-        )}
+        <SnackbarMessage kind="error" onShown={setError} text={error} />
       </section>
     </div>
   );
@@ -213,11 +210,7 @@ function ClubPanel() {
             </div>
           </>
         )}
-        {error && (
-          <p className="profil-error" role="alert">
-            {error}
-          </p>
-        )}
+        <SnackbarMessage kind="error" onShown={setError} text={error} />
       </section>
     </div>
   );
@@ -316,11 +309,7 @@ function StaffPanel() {
             Inviter un adjoint
           </button>
         )}
-        {error && (
-          <p className="profil-error" role="alert">
-            {error}
-          </p>
-        )}
+        <SnackbarMessage kind="error" onShown={setError} text={error} />
       </section>
     </div>
   );

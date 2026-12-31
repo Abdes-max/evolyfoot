@@ -36,6 +36,7 @@ import { selectionSummary } from "../../lib/selection-summary";
 import { themedStyles } from "../../lib/themed-styles";
 import { PagePhoto } from "../../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
+import { SnackbarMessage } from "../../components/snackbar";
 
 const venueLabel: Record<MatchVenue, string> = { home: "Domicile", away: "Extérieur" };
 
@@ -362,7 +363,7 @@ export default function MatchDetailScreen() {
                   <Text style={styles.locationSaveText}>Enregistrer</Text>
                 </TouchableOpacity>
               ) : null}
-              {infoFeedback ? <Text style={styles.body}>{infoFeedback}</Text> : null}
+              <SnackbarMessage onShown={setInfoFeedback} text={infoFeedback} />
             </View>
           );
         })()}
@@ -385,7 +386,7 @@ export default function MatchDetailScreen() {
                 <Text style={styles.locationSaveText}>Enregistrer les joueurs concernés</Text>
               </TouchableOpacity>
             )}
-            {selectionFeedback ? <Text style={styles.body}>{selectionFeedback}</Text> : null}
+            <SnackbarMessage onShown={setSelectionFeedback} text={selectionFeedback} />
           </View>
         )}
 
@@ -515,7 +516,7 @@ export default function MatchDetailScreen() {
           </CollapsibleSection>
         )}
 
-        {saveError ? <Text style={styles.fieldError}>{saveError}</Text> : null}
+        <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
 
         {cancelled ? null : (
           <MatchAnalysis formationId={match.formationId} gameFormat={gameFormat} matchId={match.id} opponentFormationId={match.opponentFormationId ?? null} />

@@ -5,6 +5,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View, type KeyboardTypeO
 import type { ReportPlayer } from "../lib/pdf-export";
 import { birthDateFromIso, birthDateToIso } from "../lib/player-photo";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 type FieldKey = "firstName" | "lastName" | "birthDate" | "jerseyNumber" | "phone" | "email" | "strengths" | "workAreas";
 type Form = Record<FieldKey | "position" | "preferredFoot", string>;
@@ -106,7 +107,7 @@ export function PlayerDetailsForm({
         </View>
       ))}
       {fields.slice(2).map(renderField)}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={save} style={[styles.primary, saving && styles.disabled]}>
         <Text style={styles.primaryText}>{saving ? "Enregistrement…" : "Enregistrer la fiche"}</Text>
       </TouchableOpacity>

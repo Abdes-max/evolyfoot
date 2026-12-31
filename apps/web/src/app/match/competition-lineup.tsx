@@ -19,6 +19,7 @@ import {
 import { useState } from "react";
 import { firstName, initials, MatchPitch } from "./match-pitch";
 import { PlayerPicker, type PickablePlayer } from "./player-picker";
+import { SnackbarMessage } from "../snackbar";
 
 // Les opérations de composition du domaine travaillent sur un MatchPlan : seuls les champs de la feuille comptent ici.
 function asPlan(value: CompetitionLineup): MatchPlan {
@@ -216,11 +217,7 @@ export function CompetitionLineupEditor({
           />
         )}
       </section>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
     </div>
   );
 }

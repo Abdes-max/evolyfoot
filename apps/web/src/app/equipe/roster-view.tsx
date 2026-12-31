@@ -13,6 +13,7 @@ import { CalendarFeeds } from "./calendar-feeds";
 import { ShareWithVision } from "./share-with-vision";
 import { TeamLineup } from "./team-lineup";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 interface RosterPlayer {
   id: string;
@@ -262,11 +263,7 @@ export function RosterView() {
                       ) : null}
                     </p>
                   ) : null}
-                  {logoError ? (
-                    <p className="field-error" role="alert">
-                      {logoError}
-                    </p>
-                  ) : null}
+                  <SnackbarMessage kind="error" onShown={setLogoError} text={logoError} />
                   {team ? (
                     <p className="roster-team-summary">
                       {team.ageGroup} · Foot à {team.gameFormat} · {players.length} joueur{players.length > 1 ? "s" : ""} au total
@@ -301,7 +298,7 @@ export function RosterView() {
                     {adding ? "Ajout…" : "Ajouter"}
                   </button>
                 </div>
-                {addError && <small className="field-error">{addError}</small>}
+                <SnackbarMessage kind="error" onShown={setAddError} text={addError} />
               </form>
               <nav aria-label="Outils de l’équipe" className="roster-tools">
                 <Link href="/onboarding">
@@ -430,7 +427,7 @@ export function RosterView() {
                                 )}
                               </>
                             )}
-                            {rowError?.id === player.id && <small className="field-error">{rowError.message}</small>}
+                            <SnackbarMessage kind="error" text={rowError?.id === player.id ? rowError.message : ""} />
                           </li>
                         ))}
                       </ul>

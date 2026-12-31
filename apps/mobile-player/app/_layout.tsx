@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { AuthProvider, useAuth } from "../lib/auth-context";
 import { usePushNotifications } from "../lib/push";
 import { ThemeProvider, useTheme } from "../lib/theme";
+import { SnackbarHost } from "../components/snackbar";
 
 // Lien web d’une notification → écran de l’appli Player.
 function routeForLink(link: string): string {
@@ -43,6 +44,7 @@ export default function RootLayout() {
         <AuthGate>
           <Stack screenOptions={{ headerShown: false, animation: "fade" }} />
         </AuthGate>
+        <SnackbarHost />
       </AuthProvider>
     </ThemeProvider>
   );

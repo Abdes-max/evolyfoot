@@ -1,6 +1,7 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
   buildPlayerEvaluationSeasons,
+  isObservationGridAspect,
   playerEvaluationAspectLabels,
   playerEvaluationAspects,
   playerEvaluationMaxScore,
@@ -13,10 +14,11 @@ import {
   type PlayerSeasonTotals,
 } from "@evolyfoot/domain";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CollapsibleSection } from "../../components/collapsible-section";
 import { EvaluationRadar } from "../../components/evaluation-radar";
+import { ObservationGrid } from "../../components/observation-grid";
 import { PlayerDetailsForm } from "../../components/player-details-form";
 import { PlayerTutors } from "../../components/player-tutors";
 import { ScoreSlider } from "../../components/score-slider";
@@ -27,6 +29,7 @@ import { birthDateFromIso, pickPlayerPhoto } from "../../lib/player-photo";
 import { themedStyles } from "../../lib/themed-styles";
 import { PagePhoto } from "../../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../../lib/photo-header";
+import { SnackbarMessage, snackbar } from "../../components/snackbar";
 
 interface Evaluation {
   id: string;
@@ -159,10 +162,10 @@ export default function PlayerScreen() {
       }
       const failure = await patchPlayer({ photo });
       if (failure) {
-        Alert.alert(failure);
+        snackbar.show(failure, "error");
       }
     } catch {
-      Alert.alert("Impossible de traiter cette image.");
+      snackbar.show("Impossible de traiter cette image.", "error");
     } finally {
       setPhotoBusy(false);
     }
@@ -179,7 +182,7 @@ export default function PlayerScreen() {
           const failure = await patchPlayer({ photo: null });
           setPhotoBusy(false);
           if (failure) {
-            Alert.alert(failure);
+            snackbar.show(failure, "error");
           }
         },
       },
@@ -189,7 +192,7 @@ export default function PlayerScreen() {
   async function inviteTutor() {
     const response = await apiRequest("/api/invites", { method: "POST", body: JSON.stringify({ playerId: id }) });
     if (!response?.ok) {
-      Alert.alert(await errorOf(response, "La génération du lien a échoué."));
+      snackbar.show(await errorOf(response, "La génération du lien a échoué."), "error");
       return;
     }
     const { url } = await response.json();
@@ -205,7 +208,7 @@ export default function PlayerScreen() {
       `Bilan de ${player.name}`,
     );
     if (!result.ok) {
-      Alert.alert(result.error);
+      snackbar.show(result.error, "error");
     }
   }
 
@@ -337,16 +340,20 @@ export default function PlayerScreen() {
               ) : (
                 <Text style={styles.muted}>Pas encore d’évaluation.</Text>
               )}
-              {message ? <Text style={message === "Évaluation enregistrée." ? styles.success : styles.error}>{message}</Text> : null}
+              <SnackbarMessage onShown={setMessage} text={message} />
               {scores ? (
                 <>
                   {playerEvaluationAspects.map((aspect) => (
-                    <ScoreSlider
-                      key={aspect}
-                      label={playerEvaluationAspectLabels[aspect]}
-                      onChange={(value) => setScores((current) => (current ? { ...current, [aspect]: value } : current))}
-                      value={scores[aspect] ?? midpointScores()[aspect]!}
-                    />
+                    <Fragment key={aspect}>
+                      <ScoreSlider
+                        label={playerEvaluationAspectLabels[aspect]}
+                        onChange={(value) => setScores((current) => (current ? { ...current, [aspect]: value } : current))}
+                        value={scores[aspect] ?? midpointScores()[aspect]!}
+                      />
+                      {isObservationGridAspect(aspect) ? (
+                        <ObservationGrid aspect={aspect} onScore={(score) => setScores((current) => (current ? { ...current, [aspect]: score } : current))} />
+                      ) : null}
+                    </Fragment>
                   ))}
                   <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={saveEvaluation} style={[styles.primary, saving && styles.disabled]}>
                     <Text style={styles.primaryText}>{saving ? "Enregistrement…" : "Enregistrer l’évaluation"}</Text>
@@ -431,7 +438,7 @@ export default function PlayerScreen() {
         onChoose={async (photo) => {
           setPhotoChoice(null);
           const failure = await patchPlayer({ photo });
-          if (failure) Alert.alert(failure);
+          if (failure) snackbar.show(failure, "error");
         }}
         original={photoChoice?.original ?? null}
       />

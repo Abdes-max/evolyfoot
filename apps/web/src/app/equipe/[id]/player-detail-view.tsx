@@ -2,6 +2,7 @@
 
 import {
   buildPlayerEvaluationSeasons,
+  isObservationGridAspect,
   playerEvaluationAspectLabels,
   playerEvaluationAspects,
   playerEvaluationMaxPerSeason,
@@ -20,7 +21,7 @@ import {
   type PlayerSeasonTotals,
 } from "@evolyfoot/domain";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { RadarChart } from "../../charts";
 import { colorForEvaluation, defaultComparedEvaluationIds, evaluationLabel } from "../../evaluation-colors";
 import { EvaluationSeasonsTable } from "../../evaluation-seasons-table";
@@ -30,8 +31,10 @@ import { PhotoChoice } from "../../photo-choice";
 import { MessagingThread } from "../../messaging-thread";
 import { PlayerCard } from "../../player-card";
 import { PrintButton } from "../../print-button";
+import { ObservationGrid } from "./observation-grid";
 import { TutorAccess } from "./tutor-access";
 import { sharedGet } from "../../shared-get";
+import { SnackbarMessage } from "../../snackbar";
 
 interface Player {
   id: string;
@@ -127,6 +130,8 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
   // Non-vide = le formulaire modifie cette évaluation existante plutôt que d'en créer une
   // nouvelle (PATCH au lieu de POST, voir saveEvaluation).
   const [editingEvaluationId, setEditingEvaluationId] = useState<string | null>(null);
+  // Change à chaque évaluation commencée : les grilles d’observation repartent vides.
+  const [gridSession, setGridSession] = useState(0);
   const [addingEvaluation, setAddingEvaluation] = useState(false);
   const [evaluationError, setEvaluationError] = useState("");
   // Évaluations superposées sur le radar (voir RadarChart.series) -- les dernières de chaque source y sont
@@ -279,6 +284,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
 
   function startEditingEvaluation(evaluation: Evaluation) {
     setEditingEvaluationId(evaluation.id);
+    setGridSession((current) => current + 1);
     setNewScores(evaluation.scores);
     setNewDate(evaluation.createdAt.slice(0, 10));
     setEvaluationError("");
@@ -286,6 +292,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
 
   function cancelEditingEvaluation() {
     setEditingEvaluationId(null);
+    setGridSession((current) => current + 1);
     setNewScores(midpointScores());
     setNewDate(new Date().toISOString().slice(0, 10));
     setEvaluationError("");
@@ -522,11 +529,6 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                       <span>Axes de travail</span>
                       <textarea maxLength={1000} onChange={(event) => setForm({ ...form, workAreas: event.target.value })} rows={3} value={form.workAreas} />
                     </label>
-                    {detailsError && (
-                      <p className="player-error" role="alert">
-                        {detailsError}
-                      </p>
-                    )}
                     <div className="player-form-actions">
                       <button className="player-primary" disabled={savingDetails} type="submit">
                         Enregistrer
@@ -572,11 +574,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                     </div>
                   </dl>
                 )}
-                {detailsError && !editing && (
-                  <p className="player-error" role="alert">
-                    {detailsError}
-                  </p>
-                )}
+                <SnackbarMessage kind="error" onShown={setDetailsError} text={detailsError} />
               </div>
             </div>
 
@@ -625,24 +623,25 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                         <input onChange={(event) => setNewDate(event.target.value)} required type="date" value={newDate} />
                       </label>
                       {playerEvaluationAspects.map((aspect) => (
-                        <div className="player-evaluation-row" key={aspect}>
-                          <span>{playerEvaluationAspectLabels[aspect]}</span>
-                          <input
-                            aria-label={playerEvaluationAspectLabels[aspect]}
-                            max={playerEvaluationMaxScore}
-                            min={playerEvaluationMinScore}
-                            onChange={(event) => setNewScores((current) => ({ ...current, [aspect]: Number(event.target.value) }))}
-                            type="range"
-                            value={newScores[aspect] ?? midpointScores()[aspect]}
-                          />
-                          <strong>{newScores[aspect] ?? "–"}</strong>
-                        </div>
+                        <Fragment key={`${gridSession}-${aspect}`}>
+                          <div className="player-evaluation-row">
+                            <span>{playerEvaluationAspectLabels[aspect]}</span>
+                            <input
+                              aria-label={playerEvaluationAspectLabels[aspect]}
+                              max={playerEvaluationMaxScore}
+                              min={playerEvaluationMinScore}
+                              onChange={(event) => setNewScores((current) => ({ ...current, [aspect]: Number(event.target.value) }))}
+                              type="range"
+                              value={newScores[aspect] ?? midpointScores()[aspect]}
+                            />
+                            <strong>{newScores[aspect] ?? "–"}</strong>
+                          </div>
+                          {isObservationGridAspect(aspect) && (
+                            <ObservationGrid aspect={aspect} onScore={(score) => setNewScores((current) => ({ ...current, [aspect]: score }))} />
+                          )}
+                        </Fragment>
                       ))}
-                      {evaluationError && (
-                        <p className="player-error" role="alert">
-                          {evaluationError}
-                        </p>
-                      )}
+                      <SnackbarMessage kind="error" onShown={setEvaluationError} text={evaluationError} />
                       <div className="player-evaluation-form-actions">
                         <button className="player-primary" disabled={addingEvaluation} type="submit">
                           {addingEvaluation ? "Enregistrement…" : editingEvaluationId ? "Enregistrer les modifications" : "Enregistrer cette évaluation"}

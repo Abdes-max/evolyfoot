@@ -17,6 +17,7 @@ import {
   type CoachPlan,
 } from "../lib/purchases";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 const manageSubscriptionsUrl =
   Platform.OS === "android" ? "https://play.google.com/store/account/subscriptions" : "https://apps.apple.com/account/subscriptions";
@@ -219,7 +220,7 @@ export default function SubscriptionScreen() {
         )}
 
         {busy ? <ActivityIndicator color={colors.primary} style={{ marginTop: 16 }} /> : null}
-        {message ? <Text style={styles.message}>{message}</Text> : null}
+        <SnackbarMessage onShown={setMessage} text={message} />
 
         {billing?.canManage && inAppPurchaseAvailable() && !subscribed ? (
           <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={restore} style={styles.link}>

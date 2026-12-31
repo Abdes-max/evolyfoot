@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrepareSeasonSession } from "./prepare-season-session";
+import { SnackbarHost } from "../../../snackbar";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -27,7 +28,12 @@ describe("PrepareSeasonSession", () => {
       }),
     );
 
-    render(<PrepareSeasonSession sessionNumber={3} slot={0} week={2} />);
+    render(
+      <>
+        <PrepareSeasonSession sessionNumber={3} slot={0} week={2} />
+        <SnackbarHost />
+      </>,
+    );
 
     await waitFor(() => expect(screen.getByLabelText("Date")).toHaveValue("2026-09-16"));
     expect(screen.getByLabelText("Heure")).toHaveValue("18:00");
@@ -48,7 +54,12 @@ describe("PrepareSeasonSession", () => {
       }),
     );
 
-    render(<PrepareSeasonSession sessionNumber={3} slot={0} week={1} />);
+    render(
+      <>
+        <PrepareSeasonSession sessionNumber={3} slot={0} week={1} />
+        <SnackbarHost />
+      </>,
+    );
     await waitFor(() => expect(screen.getByLabelText("Date")).not.toHaveValue(""));
     fireEvent.click(screen.getByRole("button", { name: "Préparer cette séance" }));
 

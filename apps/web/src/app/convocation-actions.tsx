@@ -4,6 +4,7 @@ import { concernedPlayers, convocationFeedback, playersWithoutResponse, type Att
 import { useState } from "react";
 import { AttendanceValidation } from "./attendance-validation";
 import { TrainingResponses } from "./training-responses";
+import { SnackbarMessage } from "./snackbar";
 
 // Réponses à la convocation d'un match, d'un tournoi ou d'un plateau, et son envoi, comme dans l'app
 // Coach : une première fois à tous les joueurs concernés, puis en relance, à tous ou aux seuls
@@ -94,11 +95,7 @@ export function ConvocationActions({
             {sending ? "Envoi…" : `Envoyer la convocation (${concerned.length})`}
           </button>
         ))}
-      {status && (
-        <p className={failed ? "field-error" : "match-convocation-feedback"} role={failed ? "alert" : "status"}>
-          {status}
-        </p>
-      )}
+      <SnackbarMessage kind={failed ? "error" : "success"} onShown={setStatus} text={status} />
       {validateUrl && <AttendanceValidation attendance={attendance} onSaved={(body) => onAttendanceSaved?.(body)} players={concerned} url={validateUrl} />}
     </div>
   );

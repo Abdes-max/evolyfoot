@@ -15,6 +15,7 @@ import { pickTeamLogo } from "../lib/team-logo";
 import { PagePhoto } from "../components/page-photo";
 import { usePhotoHeaderHeight } from "../lib/photo-header";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 // Même regroupement que la page Équipe du web : par poste, dans l’ordre du terrain, puis par numéro.
 const positionGroups = [...playerPositions.map((position) => ({ key: position as string, label: position as string })), { key: "", label: "Sans poste" }];
@@ -145,7 +146,7 @@ export default function EquipeScreen() {
                   </TouchableOpacity>
                 ) : null}
               </View>
-              {logoError ? <Text style={{ color: colors.danger, fontSize: 12, marginTop: 4 }}>{logoError}</Text> : null}
+              <SnackbarMessage kind="error" onShown={setLogoError} text={logoError} />
             </View>
           </View>
         )}
@@ -195,7 +196,7 @@ export default function EquipeScreen() {
             <Text style={styles.addButtonText}>{adding ? "Ajout…" : "Ajouter"}</Text>
           </TouchableOpacity>
         </View>
-        {addError ? <Text style={styles.fieldError}>{addError}</Text> : null}
+        <SnackbarMessage kind="error" onShown={setAddError} text={addError} />
 
         {positionGroups.map((group) => {
           const members = roster
@@ -272,7 +273,7 @@ export default function EquipeScreen() {
                       </View>
                     </>
                   )}
-                  {rowError?.id === player.id ? <Text style={styles.fieldError}>{rowError.message}</Text> : null}
+                  <SnackbarMessage kind="error" text={rowError?.id === player.id ? rowError.message : ""} />
                 </View>
               ))}
             </View>
@@ -439,15 +440,8 @@ function TeamCalendarFeeds({ apiRequest }: { apiRequest: (path: string, init?: O
           {pending === "adding" ? <ActivityIndicator color={colors.primaryInk} /> : <Text style={styles.addButtonText}>Importer</Text>}
         </TouchableOpacity>
       </View>
-      {error ? (
-        <Text accessibilityLiveRegion="polite" style={styles.fieldError}>
-          {error}
-        </Text>
-      ) : notice ? (
-        <Text accessibilityLiveRegion="polite" style={styles.feedMeta}>
-          {notice}
-        </Text>
-      ) : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
+      <SnackbarMessage kind="success" onShown={setNotice} text={notice} />
     </View>
   );
 }

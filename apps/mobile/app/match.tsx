@@ -18,6 +18,7 @@ import { useAuth, type MobileMatch } from "../lib/auth-context";
 import { PagePhoto } from "../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 const statusLabel: Record<MatchStatus, string> = { scheduled: "À venir", played: "Joué" };
 const venueLabel: Record<MatchVenue, string> = { home: "Domicile", away: "Extérieur" };
@@ -231,7 +232,7 @@ export default function MatchListScreen() {
               />
             </View>
 
-            {createError ? <Text style={styles.fieldError}>{createError}</Text> : null}
+            <SnackbarMessage kind="error" onShown={setCreateError} text={createError} />
             <View style={styles.createActions}>
               <TouchableOpacity
                 accessibilityRole="button"

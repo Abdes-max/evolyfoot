@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { AuthButton, AuthError, AuthField, AuthLink, AuthScreen, AuthSwitch, AuthTitle, closeToWelcome } from "../components/auth-screen";
+import { AuthButton, AuthField, AuthLink, AuthScreen, AuthSwitch, AuthTitle, closeToWelcome } from "../components/auth-screen";
 import { useAuth } from "../lib/auth-context";
 import { pickSavedLogin } from "../lib/saved-login";
+import { SnackbarMessage } from "../components/snackbar";
 
 export default function ConnexionScreen() {
   const { login } = useAuth();
@@ -64,7 +65,7 @@ export default function ConnexionScreen() {
         value={password}
       />
       <AuthLink align="right" label="Mot de passe oublié ?" onPress={() => router.push("/mot-de-passe-oublie")} />
-      <AuthError>{error}</AuthError>
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       <AuthButton busy={submitting} label={submitting ? "Connexion…" : "Se connecter"} onPress={() => submit()} />
       <AuthSwitch action="Créer un compte" onPress={() => router.replace("/inscription")} question="Pas encore de compte ?" />
     </AuthScreen>

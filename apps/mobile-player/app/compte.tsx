@@ -5,6 +5,7 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
+import { SnackbarMessage } from "../components/snackbar";
 
 export default function AccountScreen() {
   const { deleteAccount } = useAuth();
@@ -30,7 +31,7 @@ export default function AccountScreen() {
         <Text style={styles.body}>Cette action est définitive : ton compte sera supprimé. Le suivi du joueur reste chez l’éducateur.</Text>
         <Text style={styles.label}>Confirme avec ton mot de passe</Text>
         <TextInput autoComplete="current-password" onChangeText={setPassword} secureTextEntry style={styles.input} value={password} />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <SnackbarMessage kind="error" onShown={setError} text={error} />
         <TouchableOpacity
           accessibilityRole="button"
           disabled={deleting || !password}

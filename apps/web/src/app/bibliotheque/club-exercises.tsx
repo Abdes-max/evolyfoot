@@ -4,6 +4,7 @@ import type { PersonalExerciseInput } from "@evolyfoot/domain";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadClub, type ClubInfo, type SharedExercise } from "../club-api";
+import { SnackbarMessage } from "../snackbar";
 
 // Exercices des autres éducateurs du club. Les copier les ajoute à « Mes exercices », où chacun
 // garde sa propre version.
@@ -100,11 +101,7 @@ export function ClubExercises() {
           ))}
         </ul>
       )}
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
     </section>
   );
 }

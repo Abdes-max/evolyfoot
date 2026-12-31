@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 // Annuler un match, un tournoi ou un plateau : message facultatif aux joueurs concernés, puis « Rétablir » pour revenir
 // en arrière (sans nouveau message). `url` : `POST` annule, `DELETE` rétablit.
@@ -101,11 +102,7 @@ export function CancelEventPanel({
           <Text style={styles.buttonText}>{`Annuler ${noun}`}</Text>
         </TouchableOpacity>
       )}
-      {feedback ? (
-        <Text accessibilityLiveRegion="polite" style={styles.hint}>
-          {feedback}
-        </Text>
-      ) : null}
+      <SnackbarMessage onShown={setFeedback} text={feedback} />
     </View>
   );
 }

@@ -19,6 +19,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { TrainingScheduleBlock, TrainingScheduleFields } from "./training-schedule";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 interface Program {
   priorities: DevelopmentTheme[];
@@ -177,7 +178,7 @@ export function GuidedSeason({ now, fallback }: { now: Date; fallback?: ReactNod
                 <Text style={styles.link}>Annuler</Text>
               </TouchableOpacity>
             )}
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            <SnackbarMessage kind="error" onShown={setError} text={error} />
           </>
         ) : (
           <>

@@ -4,6 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { snackbar } from "./snackbar";
 
 interface Tutor {
   accountId: string;
@@ -49,7 +50,7 @@ export function PlayerTutors({ playerId }: { playerId: string }) {
     setBusy(false);
     const list = response?.ok ? await response.json().catch(() => null) : null;
     if (!list) {
-      Alert.alert("La modification n’a pas été enregistrée, réessaie.");
+      snackbar.show("La modification n’a pas été enregistrée, réessaie.", "error");
       return;
     }
     setTutors(list.tutors ?? []);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { forgetSharedGets, sharedGet } from "../../shared-get";
+import { SnackbarMessage } from "../../snackbar";
 
 interface InvitePreview {
   playerName: string;
@@ -130,11 +131,7 @@ export function JoinView({ token }: { token: string }) {
               <h2>Ajoute {invite?.playerName} à ton compte.</h2>
             </header>
             <p>Tu pourras passer d’un enfant à l’autre depuis ton espace ; chacun a sa propre discussion avec son éducateur.</p>
-            {error && (
-              <p className="field-error" role="alert">
-                {error}
-              </p>
-            )}
+            <SnackbarMessage kind="error" onShown={setError} text={error} />
             <button className="continue-button" disabled={submitting} onClick={() => void attach()} type="button">
               {submitting ? "Ajout…" : `Ajouter ${invite?.playerName ?? "cet enfant"}`} <span aria-hidden="true">→</span>
             </button>
@@ -168,11 +165,7 @@ export function JoinView({ token }: { token: string }) {
               Mot de passe (10 caractères minimum)
               <input autoComplete="new-password" onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
             </label>
-            {error && (
-              <p className="field-error" role="alert">
-                {error}
-              </p>
-            )}
+            <SnackbarMessage kind="error" onShown={setError} text={error} />
             <button className="continue-button" disabled={submitting} type="submit">
               {submitting ? "Création…" : "Créer mon accès"} <span aria-hidden="true">→</span>
             </button>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../../lib/auth-context";
 import { themedStyles } from "../../lib/themed-styles";
+import { SnackbarMessage } from "../../components/snackbar";
 
 interface ThreadMessage {
   id: string;
@@ -114,7 +115,7 @@ export default function MessagesScreen() {
           })}
         </ScrollView>
         <View style={styles.composer}>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <SnackbarMessage kind="error" onShown={setError} text={error} />
           <TextInput
             accessibilityLabel="Votre message"
             maxLength={messageMaxLength}

@@ -24,8 +24,10 @@ import "./page-backgrounds.css";
 import "./exercise-sheet.css";
 import "./design-impact.css";
 import "./page-photo.css";
+import "./snackbar.css";
 import { AuthGate } from "./auth-gate";
 import { InstallAppBanner } from "./install-app-banner";
+import { SnackbarHost } from "./snackbar";
 import { themeInitScript } from "./theme";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <InstallAppBanner />
         <AuthGate>{children}</AuthGate>
+        <SnackbarHost />
       </body>
     </html>
   );

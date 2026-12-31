@@ -6,6 +6,7 @@ import { Screen } from "../components/screen";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 interface Message {
   id: string;
@@ -30,15 +31,17 @@ export default function MessagesScreen() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  // Reste dans la page : relu toutes les 30 secondes, il relancerait une snackbar à chaque fois hors connexion.
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
     const response = await apiFetch("/api/joueur/messages", { sessionToken }).catch(() => null);
     const body = await response?.json().catch(() => null);
     if (response?.ok) {
       setMessages(body?.messages ?? []);
-      setError("");
+      setLoadError("");
     } else {
-      setError("Impossible de charger les messages.");
+      setLoadError("Impossible de charger les messages.");
     }
   }, [sessionToken]);
 
@@ -76,7 +79,7 @@ export default function MessagesScreen() {
 
   return (
     <Screen onRefresh={load} stickToBottom title="Messages">
-      {messages.length === 0 && !error ? <Text style={styles.note}>Écris ici à ton éducateur.</Text> : null}
+      {messages.length === 0 && !loadError ? <Text style={styles.note}>Écris ici à ton éducateur.</Text> : null}
       {messages.map((message) => {
         const mine = message.authorRole === "player";
         return (
@@ -87,7 +90,8 @@ export default function MessagesScreen() {
           </View>
         );
       })}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {loadError ? <Text style={styles.error}>{loadError}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       <TextInput
         accessibilityLabel="Ton message"
         multiline

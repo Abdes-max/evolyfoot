@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SnackbarMessage } from "../../snackbar";
 
 interface Tutor {
   accountId: string;
@@ -178,11 +179,7 @@ export function TutorAccess({ playerId, playerName }: { playerId: string; player
         )}
       </section>
 
-      {error && (
-        <p className="player-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
     </div>
   );
 }

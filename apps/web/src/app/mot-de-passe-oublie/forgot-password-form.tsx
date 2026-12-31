@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { SnackbarMessage } from "../snackbar";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -43,11 +44,7 @@ export function ForgotPasswordForm() {
         Adresse e-mail
         <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} placeholder="toi@club.fr" required type="email" value={email} />
       </label>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       {sent && (
         <div className="success-message" role="status">
           <strong>C’est noté.</strong>

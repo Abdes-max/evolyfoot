@@ -24,6 +24,7 @@ import { ConvocationActions } from "../convocation-actions";
 import { CompetitionGames } from "./competition-games";
 import { CompetitionLineupEditor } from "./competition-lineup";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 interface Competition {
   id: string;
@@ -345,11 +346,7 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
             <span>Bilan</span>
             <input disabled={cancelled} onChange={(event) => setResult(event.target.value)} placeholder="Ex. 2 victoires, 1 nul" value={result} />
           </label>
-          {saveError && (
-            <p className="field-error" role="alert">
-              {saveError}
-            </p>
-          )}
+          <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
           {!cancelled && (
             <button className="match-convocation-send" disabled={saving} type="submit">
               {saving ? "Enregistrement…" : "Enregistrer les détails"}
@@ -373,7 +370,7 @@ export function CompetitionDetailView({ competitionId, endpoint, itemKey, singul
                 {savingSelection ? "Enregistrement…" : "Enregistrer les joueurs concernés"}
               </button>
             )}
-            {selectionFeedback && <p className="match-convocation-feedback">{selectionFeedback}</p>}
+            <SnackbarMessage onShown={setSelectionFeedback} text={selectionFeedback} />
           </CollapsibleSection>
         )}
 

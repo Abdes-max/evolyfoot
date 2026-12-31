@@ -9,6 +9,7 @@ import {
 } from "@evolyfoot/domain";
 import { useEffect, useState } from "react";
 import { ConcernedPlayersPicker, type ConcernedPlayer } from "./concerned-players-picker";
+import { SnackbarMessage } from "./snackbar";
 
 // Réglage des convocations aux entraînements : quand elles partent, la réponse par défaut et les
 // joueurs des entraînements. Affiché en invitation tant que l'éducateur n'a pas choisi (`prompt`), sinon en réglage.
@@ -107,12 +108,8 @@ export function ConvocationSettings({ prompt = false, onSaved }: { prompt?: bool
         <button className="primary-button" disabled={state === "saving" || playerIds?.length === 0} onClick={save} type="button">
           {state === "saving" ? "Enregistrement…" : "Enregistrer"}
         </button>
-        {state === "saved" && <span className="convocation-settings-status">Réglage enregistré.</span>}
-        {state === "error" && (
-          <span className="convocation-settings-status error" role="alert">
-            Le réglage n’a pas été enregistré.
-          </span>
-        )}
+        <SnackbarMessage kind="success" text={state === "saved" ? "Réglage enregistré." : ""} />
+        <SnackbarMessage kind="error" text={state === "error" ? "Le réglage n’a pas été enregistré." : ""} />
       </div>
     </section>
   );

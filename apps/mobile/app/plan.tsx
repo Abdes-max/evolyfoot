@@ -10,12 +10,13 @@ import {
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import { Link, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { openSeasonSlot, useSeasonCycle } from "../lib/season-cycle";
 import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
+import { snackbar } from "../components/snackbar";
 
 // Diagnostic de démonstration, utilisé tant que l'éducateur connecté n'a pas encore fait le
 // sien (mobile est entièrement protégé par connexion -- voir _layout.tsx -- donc jamais utilisé
@@ -50,7 +51,7 @@ export default function PlanScreen() {
     if (result.ok) {
       router.push("/diagnostic");
     } else {
-      Alert.alert("Le cycle suivant n’a pas démarré.", result.error);
+      snackbar.show(`Le cycle suivant n’a pas démarré. ${result.error}`, "error");
     }
   }
 

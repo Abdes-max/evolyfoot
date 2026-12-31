@@ -22,6 +22,7 @@ import { cycleWeekDateRangeLabel } from "../date-format";
 import { SidebarNav } from "../sidebar-nav";
 import { currentCycleWeek } from "../session/cycle";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 // Diagnostic de démonstration, utilisé tant qu'aucun diagnostic réel n'est disponible
 // (visiteur anonyme, ou éducateur connecté n'ayant pas encore fait le sien).
@@ -198,11 +199,7 @@ export function PlanView() {
                 Préparer la première séance <span aria-hidden="true">→</span>
               </Link>
             )}
-            {cycleError && (
-              <p className="field-error" role="alert">
-                {cycleError}
-              </p>
-            )}
+            <SnackbarMessage kind="error" onShown={setCycleError} text={cycleError} />
             {!seasonCycle && (
               <Link className="back-link" href="/diagnostic">
                 Ajuster mon diagnostic
