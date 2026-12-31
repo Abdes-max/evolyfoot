@@ -24,6 +24,7 @@ import type {
   MatchPlayerStat,
   PlayerSelection,
   TrainingSlotSchedule,
+  VisionTests,
 } from "@evolyfoot/domain";
 
 // "team" : espace d'une équipe supplémentaire d'un éducateur, sans connexion possible.
@@ -109,6 +110,12 @@ export interface TeamShareCodeRepository {
   replaceForEducator(input: { educatorId: string; codeHash: string; expiresAt: Date }): Promise<void>;
   // Atomique : efface le code et rend son éducateur, `null` s'il est inconnu, expiré ou déjà utilisé.
   consume(codeHash: string, now: Date): Promise<string | null>;
+}
+
+export interface VisionLinkRepository {
+  save(educatorId: string, ratingsKey: string): Promise<void>;
+  findKey(educatorId: string): Promise<string | null>;
+  remove(educatorId: string): Promise<void>;
 }
 
 export interface EmailVerificationRepository {
@@ -760,6 +767,8 @@ export interface PersistedPlayerEvaluation {
   playerId: string;
   scores: PlayerEvaluationScores;
   source: PlayerEvaluationSource;
+  // Aspects repris d'EvolyFoot Vision, avec la date de leur test.
+  visionTests: VisionTests;
   createdAt: Date;
 }
 
@@ -770,11 +779,21 @@ export interface PlayerEvaluationRepository {
   listByPlayer(playerId: string, educatorId: string): Promise<PersistedPlayerEvaluation[]>;
   // `since` limite le décompte à une période (la saison en cours pour la limite d'historique).
   countByPlayer(playerId: string, educatorId: string, source?: PlayerEvaluationSource, since?: Date): Promise<number>;
-  create(educatorId: string, playerId: string, scores: PlayerEvaluationScores, source?: PlayerEvaluationSource): Promise<PersistedPlayerEvaluation>;
+  create(
+    educatorId: string,
+    playerId: string,
+    scores: PlayerEvaluationScores,
+    source?: PlayerEvaluationSource,
+    visionTests?: VisionTests,
+  ): Promise<PersistedPlayerEvaluation>;
   // `undefined` = champ non touché ; jamais retiré une fois posé, mêmes conventions que
   // MatchRepository.update ci-dessus. `createdAt` sert de date d'évaluation modifiable (voir
   // PlayerEvaluationService.update) -- pas une simple trace d'audit dans ce contexte.
-  update(id: string, educatorId: string, input: { scores?: PlayerEvaluationScores; createdAt?: Date }): Promise<PersistedPlayerEvaluation>;
+  update(
+    id: string,
+    educatorId: string,
+    input: { scores?: PlayerEvaluationScores; visionTests?: VisionTests; createdAt?: Date },
+  ): Promise<PersistedPlayerEvaluation>;
   remove(id: string, educatorId: string): Promise<void>;
 }
 

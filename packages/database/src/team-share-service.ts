@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { ValidationError } from "./errors";
-import type { PlayerRepository, TeamRepository, TeamShareCodeRepository } from "./repositories";
+import type { PlayerRepository, TeamRepository, TeamShareCodeRepository, VisionLinkRepository } from "./repositories";
 import { hashSessionToken } from "./session-token";
 
 const CODE_DURATION_MS = 1000 * 60 * 10; // 10 minutes
@@ -35,12 +35,13 @@ function hashCode(code: string): string {
 }
 
 // Partage de l'équipe avec EvolyFoot Vision : l'éducateur crée un code, le recopie dans Vision, qui
-// l'échange une seule fois contre l'effectif. Aucun accès permanent n'est donné.
+// l'échange une seule fois contre l'effectif. Vision n'a ensuite plus aucun accès à EvolyFoot.
 export class TeamShareService {
   constructor(
     private readonly teamRepository: Pick<TeamRepository, "findForEducator">,
     private readonly playerRepository: Pick<PlayerRepository, "listByEducator">,
     private readonly codeRepository: TeamShareCodeRepository,
+    private readonly linkRepository: Pick<VisionLinkRepository, "save">,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -55,13 +56,17 @@ export class TeamShareService {
     return { code: `${code.slice(0, 4)}-${code.slice(4)}`, expiresAt };
   }
 
-  async redeem(code: string): Promise<SharedTeam> {
+  // `ratingsKey` : clé que Vision donne en échange pour qu'EvolyFoot lise les notes de ces joueurs.
+  async redeem(code: string, ratingsKey?: string): Promise<SharedTeam> {
     const educatorId = await this.codeRepository.consume(hashCode(code), this.now());
     const team = educatorId && (await this.teamRepository.findForEducator(educatorId));
     if (!educatorId || !team) {
       throw new TeamShareCodeInvalidError();
     }
     const players = await this.playerRepository.listByEducator(educatorId);
+    if (ratingsKey) {
+      await this.linkRepository.save(educatorId, ratingsKey);
+    }
     return {
       id: educatorId,
       name: team.profile.name,

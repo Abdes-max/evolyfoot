@@ -19,6 +19,7 @@ const player = {
 function setup(team: unknown = { profile: { name: "FC Horizon", ageGroup: "U12" } }) {
   let time = new Date("2026-12-31T10:00:00Z").getTime();
   let stored: { educatorId: string; codeHash: string; expiresAt: Date } | null = null;
+  const links: string[][] = [];
   const codes: TeamShareCodeRepository = {
     replaceForEducator: async (input) => {
       stored = input;
@@ -33,9 +34,10 @@ function setup(team: unknown = { profile: { name: "FC Horizon", ageGroup: "U12" 
     { findForEducator: async () => team as PersistedTeamProfile | null },
     { listByEducator: async () => [player] },
     codes,
+    { save: async (educatorId, key) => void links.push([educatorId, key]) },
     () => new Date(time),
   );
-  return { service, wait: (minutes: number) => (time += minutes * 60_000), stored: () => stored };
+  return { service, wait: (minutes: number) => (time += minutes * 60_000), stored: () => stored, links };
 }
 
 describe("TeamShareService", () => {
@@ -62,6 +64,13 @@ describe("TeamShareService", () => {
     await expect(service.redeem("")).rejects.toBeInstanceOf(TeamShareCodeInvalidError);
     wait(10);
     await expect(service.redeem(second.code)).rejects.toBeInstanceOf(TeamShareCodeInvalidError);
+  });
+
+  it("garde la clé des notes de Vision, seulement si le code est bon", async () => {
+    const { service, links } = setup();
+    await expect(service.redeem("FAUX-CODE", "cle")).rejects.toBeInstanceOf(TeamShareCodeInvalidError);
+    await service.redeem((await service.createCode("educator-1")).code, "cle");
+    expect(links).toEqual([["educator-1", "cle"]]);
   });
 
   it("demande une équipe configurée", async () => {

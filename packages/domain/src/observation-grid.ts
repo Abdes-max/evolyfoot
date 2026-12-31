@@ -1,4 +1,4 @@
-import { playerEvaluationMaxScore, type PlayerEvaluationAspect } from "./player-evaluation";
+import { playerEvaluationAspects, playerEvaluationMaxScore, type PlayerEvaluationAspect } from "./player-evaluation";
 
 // Tactique et mental ne se mesurent pas au chronomètre : l'éducateur observe cinq comportements en
 // jeu réduit, notés de 1 à 5 ; leur moyenne, ramenée sur 100, donne la note de l'aspect.
@@ -32,6 +32,12 @@ export const observationGridAdvice = "À observer en jeu réduit (4 contre 4, 3 
 export function isObservationGridAspect(aspect: PlayerEvaluationAspect): aspect is ObservationGridAspect {
   return (observationGridAspects as readonly string[]).includes(aspect);
 }
+
+// Ordre de saisie d'une évaluation : le tactique et le mental, notés avec leur grille, groupés à la fin.
+export const evaluationEntryAspects: readonly PlayerEvaluationAspect[] = [
+  ...playerEvaluationAspects.filter((aspect) => !isObservationGridAspect(aspect)),
+  ...observationGridAspects,
+];
 
 // 1 partout donne 0, 3 partout donne 50, 5 partout donne 100. `null` tant que les cinq comportements ne sont pas tous observés : pas de note sur une grille à moitié remplie.
 export function observationGridScore(aspect: ObservationGridAspect, answers: readonly (number | undefined)[]): number | null {

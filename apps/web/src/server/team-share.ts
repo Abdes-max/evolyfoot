@@ -4,7 +4,7 @@ import type { PublicEducator } from "./auth";
 
 export interface TeamShareGateway {
   createCode(educatorId: string): Promise<{ code: string; expiresAt: Date }>;
-  redeem(code: string): Promise<SharedTeam>;
+  redeem(code: string, ratingsKey?: string): Promise<SharedTeam>;
 }
 
 function errorResponse(error: unknown, log: (error: unknown) => void): Response {
@@ -48,12 +48,14 @@ export function createRedeemTeamShareHandler(
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     const body: unknown = await request.json().catch(() => null);
-    const code = (body as { code?: unknown } | null)?.code;
+    const { code, ratingsKey } = (body ?? {}) as { code?: unknown; ratingsKey?: unknown };
     if (typeof code !== "string" || code.length > 20) {
       return Response.json({ error: "Le code est manquant." }, { status: 400 });
     }
     try {
-      return Response.json(await gateway.redeem(code), { headers: { "cache-control": "no-store" } });
+      return Response.json(await gateway.redeem(code, typeof ratingsKey === "string" && /^[\w-]{32,100}$/.test(ratingsKey) ? ratingsKey : undefined), {
+        headers: { "cache-control": "no-store" },
+      });
     } catch (error) {
       return errorResponse(error, log);
     }
@@ -61,13 +63,14 @@ export function createRedeemTeamShareHandler(
 }
 
 export async function createTeamShareGateway(): Promise<{ gateway: TeamShareGateway; disconnect: () => Promise<void> }> {
-  const { sharedDatabaseClient, PrismaPlayerRepository, PrismaTeamRepository, PrismaTeamShareCodeRepository, TeamShareService } =
+  const { sharedDatabaseClient, PrismaPlayerRepository, PrismaTeamRepository, PrismaTeamShareCodeRepository, PrismaVisionLinkRepository, TeamShareService } =
     await import("@evolyfoot/database");
   const database = sharedDatabaseClient(process.env.DATABASE_URL ?? "");
   const gateway = new TeamShareService(
     new PrismaTeamRepository(database.prisma),
     new PrismaPlayerRepository(database.prisma),
     new PrismaTeamShareCodeRepository(database.prisma),
+    new PrismaVisionLinkRepository(database.prisma),
   );
   return { gateway, disconnect: database.disconnect };
 }

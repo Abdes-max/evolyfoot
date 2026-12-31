@@ -179,6 +179,7 @@ export {
 } from "./player-evaluation";
 export type { PlayerEvaluationAspect, PlayerEvaluationScores, PlayerEvaluationSeason } from "./player-evaluation";
 export {
+  evaluationEntryAspects,
   isObservationGridAspect,
   observationGridAdvice,
   observationGridAnswers,
@@ -188,6 +189,19 @@ export {
   observationGridScore,
 } from "./observation-grid";
 export type { ObservationGridAspect } from "./observation-grid";
+export {
+  applyVisionRatings,
+  isVisionAspect,
+  isVisionTests,
+  readVisionAnswer,
+  restoreManualScores,
+  visionAspects,
+  visionChoiceHint,
+  visionOriginLabel,
+  visionRatings,
+  withoutVisionTest,
+} from "./vision-rating";
+export type { VisionAspect, VisionEntry, VisionRatings, VisionRatingsAnswer, VisionTests } from "./vision-rating";
 export { isValidJerseyNumber, playerAspectCodes, playerFeet, playerPositionCodes, playerPositions } from "./player-profile";
 export type { PlayerFoot, PlayerPosition } from "./player-profile";
 export { validateTournament } from "./tournament";

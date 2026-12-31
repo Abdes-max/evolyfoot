@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { isObservationGridAspect, observationGridAspects, observationGridMaxAnswer, observationGrids, observationGridScore } from "./observation-grid";
-import { playerEvaluationMaxScore } from "./player-evaluation";
+import {
+  evaluationEntryAspects,
+  isObservationGridAspect,
+  observationGridAspects,
+  observationGridMaxAnswer,
+  observationGrids,
+  observationGridScore,
+} from "./observation-grid";
+import { playerEvaluationAspects, playerEvaluationMaxScore } from "./player-evaluation";
 
 describe("grille d’observation", () => {
   it("donne exactement la note maximale quand tout est à 5", () => {
@@ -16,6 +23,11 @@ describe("grille d’observation", () => {
     expect(observationGridScore("mental", [3, 3, 3, 3, 3])).toBe(50);
     expect(observationGridScore("mental", [5, 3, undefined, 1, 2])).toBeNull();
     expect(observationGridScore("mental", [])).toBeNull();
+  });
+
+  it("groupe le tactique et le mental à la fin de la saisie, sans perdre d’aspect", () => {
+    expect(evaluationEntryAspects.slice(-2)).toEqual(["tactique", "mental"]);
+    expect([...evaluationEntryAspects].sort()).toEqual([...playerEvaluationAspects].sort());
   });
 
   it("ne concerne que le tactique et le mental", () => {

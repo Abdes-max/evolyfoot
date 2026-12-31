@@ -277,6 +277,9 @@ test("l’éducateur ouvre la fiche d’un joueur et enregistre une évaluation 
     }
     return route.fulfill({ json: { evaluations } });
   });
+  await page.route("**/api/player-evaluations/vision**", (route) =>
+    route.fulfill({ json: { state: "ready", ratings: { vitesse: { score: 82, testedAt: "2026-09-08T10:00:00.000Z" } } } }),
+  );
   const threadMessages: Array<Record<string, unknown>> = [
     { id: "msg-1", authorRole: "player", authorName: "Parent de Kylian", text: "On sera en retard de 10 minutes.", createdAt: "2026-09-09T17:00:00.000Z" },
   ];
@@ -315,9 +318,16 @@ test("l’éducateur ouvre la fiche d’un joueur et enregistre une évaluation 
   await expect(grid.getByText("Tactique : 65/100")).toBeVisible();
   await expect(page.getByRole("slider", { name: "Tactique" })).toHaveValue("65");
 
+  // Vision remplit l’aspect testé ; le tactique noté à la main ne bouge pas.
+  await page.getByRole("button", { name: "Calculé par Vision" }).click();
+  await expect(page.getByRole("slider", { name: "Vitesse" })).toHaveValue("82");
+  await expect(page.getByText("Vision · 8 sept.")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Tactique" })).toHaveValue("65");
+
   await page.getByRole("button", { name: "Enregistrer cette évaluation" }).click();
   await expect(page.locator(".player-count")).toHaveText("1/10 cette saison");
   await expect(page.getByRole("button", { name: /retirer l’évaluation/i })).toBeVisible();
+  await expect(page.locator(".player-evaluation-history").getByText("1 par Vision")).toBeVisible();
 
   // Modifier une évaluation existante (date + note) plutôt que d'en recréer une.
   await page.locator(".player-evaluation-history").getByRole("button", { name: "Modifier" }).click();

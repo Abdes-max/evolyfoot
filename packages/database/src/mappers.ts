@@ -13,6 +13,7 @@ import type {
   MatchPlayerStat,
   ObservationReportSummary,
   PlayerEvaluationScores,
+  VisionTests,
   PlayerReference,
   PlayerSignal,
   TeamProfile,
@@ -518,6 +519,7 @@ export function toPersistedPlayerEvaluation(record: PrismaPlayerEvaluationRecord
     // PlayerEvaluationService.save, qui valide les scores avant d'appeler ce dépôt).
     scores: record.scores as unknown as PlayerEvaluationScores,
     source: record.source === "player" ? "player" : "coach",
+    visionTests: (record.visionTests ?? {}) as VisionTests,
     createdAt: record.createdAt,
   });
 }

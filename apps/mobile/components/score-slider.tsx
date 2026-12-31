@@ -7,7 +7,8 @@ import { themedStyles } from "../lib/themed-styles";
 const clamp = (value: number) => Math.min(playerEvaluationMaxScore, Math.max(playerEvaluationMinScore, Math.round(value)));
 
 // Note sur 100 : la barre pour viser vite (glisser ou toucher), − et + pour ajuster d'un point.
-export function ScoreSlider({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+// `note` : précision affichée à côté du nom, comme l’origine de la note.
+export function ScoreSlider({ label, note, value, onChange }: { label: string; note?: string | null; value: number; onChange: (value: number) => void }) {
   const width = useRef(0);
   // Point de départ du geste et note à ce moment-là.
   const start = useRef({ x: 0, y: 0, value });
@@ -17,7 +18,10 @@ export function ScoreSlider({ label, value, onChange }: { label: string; value: 
   return (
     <View style={styles.row}>
       <View style={styles.head}>
-        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.label}>
+          {label}
+          {note ? <Text style={styles.note}>{`   ${note}`}</Text> : null}
+        </Text>
         <Text style={styles.value}>{value}</Text>
       </View>
       <View style={styles.controls}>
@@ -92,6 +96,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     row: { gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line },
     head: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+    note: { fontSize: 12, fontWeight: "700", color: colors.muted },
     label: { fontSize: 13, fontWeight: "700", color: colors.ink },
     value: { fontSize: 17, fontWeight: "800", color: colors.ink },
     controls: { flexDirection: "row", alignItems: "center", gap: 16 },
