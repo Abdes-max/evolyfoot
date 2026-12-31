@@ -76,6 +76,8 @@ model Educator {
   setupGuideDismissedAt   DateTime?                @map("setup_guide_dismissed_at")
   emailVerifications      EmailVerification[]
   passwordResets          PasswordReset[]
+  teamShareCodes          TeamShareCode[]
+  visionLink              VisionLink?
   // Renseigné uniquement pour un compte "player" : l'enfant actuellement affiché parmi ceux que le
   // compte suit (voir PlayerFollowerLink). Plus unique : deux parents peuvent suivre le même enfant.
   linkedPlayerId          String?                  @map("linked_player_id") @db.Uuid
@@ -552,6 +554,31 @@ model PasswordReset {
   @@map("password_resets")
 }
 
+// Code à usage unique, valable 10 minutes, que le coach recopie dans EvolyFoot Vision pour y importer
+// son équipe (voir TeamShareService). Seul le hash est stocké.
+model TeamShareCode {
+  id         String   @id @default(uuid()) @db.Uuid
+  educatorId String   @map("educator_id") @db.Uuid
+  educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  codeHash   String   @unique @map("code_hash")
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([educatorId])
+  @@map("team_share_codes")
+}
+
+// Clé donnée par EvolyFoot Vision à l'import de l'équipe : elle ouvre la lecture des notes de ses joueurs,
+// et rien d'autre. Gardée telle quelle, car il faut l'envoyer à Vision. Le coach peut la supprimer.
+model VisionLink {
+  educatorId String   @id @map("educator_id") @db.Uuid
+  educator   Educator @relation(fields: [educatorId], references: [id], onDelete: Cascade)
+  ratingsKey String   @map("ratings_key")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("vision_links")
+}
+
 model MatchRecord {
   id                       String              @id @default(uuid()) @db.Uuid
   educatorId               String              @map("educator_id") @db.Uuid
@@ -800,6 +827,8 @@ model PlayerEvaluationRecord {
   playerId   String   @map("player_id") @db.Uuid
   player     Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
   scores     Json
+  // Aspects calculés par EvolyFoot Vision → date de leur test (VisionTests). Vide : tout vient du coach.
+  visionTests Json?   @map("vision_tests")
   // "coach" | "player" : une auto-évaluation reste rattachée à l'éducateur propriétaire du joueur.
   source     String   @default("coach")
   createdAt  DateTime @default(now()) @map("created_at")

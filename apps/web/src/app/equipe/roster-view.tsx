@@ -10,6 +10,7 @@ import { SidebarNav } from "../sidebar-nav";
 import { TeamCrest } from "../team-crest";
 import type { GameFormat } from "@evolyfoot/domain";
 import { CalendarFeeds } from "./calendar-feeds";
+import { ShareWithVision } from "./share-with-vision";
 import { TeamLineup } from "./team-lineup";
 import { sharedGet } from "../shared-get";
 import { SnackbarMessage } from "../snackbar";
@@ -313,6 +314,7 @@ export function RosterView() {
                   Messagerie <span aria-hidden="true">›</span>
                 </Link>
               </nav>
+              {team && <ShareWithVision />}
             </aside>
 
             <div className="roster-main">

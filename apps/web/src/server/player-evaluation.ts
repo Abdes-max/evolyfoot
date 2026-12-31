@@ -1,6 +1,6 @@
 import { EducatorNotFoundError, PlayerEvaluationNotFoundError, PlayerNotFoundError, ValidationError } from "@evolyfoot/database";
-import { playerEvaluationAspects } from "@evolyfoot/domain";
-import type { PlayerEvaluationScores } from "@evolyfoot/domain";
+import { isVisionTests, playerEvaluationAspects } from "@evolyfoot/domain";
+import type { PlayerEvaluationScores, VisionTests } from "@evolyfoot/domain";
 import type { PublicEducator } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
 import { evaluationForClient, scoresFromClient } from "./evaluation-scale";
@@ -10,14 +10,19 @@ export interface PlayerEvaluationSummary {
   playerId: string;
   scores: PlayerEvaluationScores;
   source: "coach" | "player";
+  visionTests: VisionTests;
   createdAt: string;
 }
 
 export interface PlayerEvaluationGateway {
   list(educatorId: string): Promise<PlayerEvaluationSummary[]>;
   listByPlayer(educatorId: string, playerId: string): Promise<PlayerEvaluationSummary[]>;
-  add(educatorId: string, playerId: string, scores: PlayerEvaluationScores): Promise<PlayerEvaluationSummary>;
-  update(educatorId: string, evaluationId: string, input: { scores?: PlayerEvaluationScores; date?: string }): Promise<PlayerEvaluationSummary>;
+  add(educatorId: string, playerId: string, scores: PlayerEvaluationScores, visionTests?: VisionTests): Promise<PlayerEvaluationSummary>;
+  update(
+    educatorId: string,
+    evaluationId: string,
+    input: { scores?: PlayerEvaluationScores; visionTests?: VisionTests; date?: string },
+  ): Promise<PlayerEvaluationSummary>;
   remove(educatorId: string, evaluationId: string): Promise<void>;
 }
 
@@ -37,6 +42,10 @@ function isScoresShaped(value: unknown): value is PlayerEvaluationScores {
   const record = value as Record<string, unknown>;
   // Une application pas encore mise à jour n'envoie pas l'agilité.
   return playerEvaluationAspects.every((aspect) => typeof record[aspect] === "number" || (aspect === "agilite" && record[aspect] === undefined));
+}
+
+function visionTestsOf(body: Record<string, unknown> | null): VisionTests | undefined {
+  return isVisionTests(body?.visionTests) ? body.visionTests : undefined;
 }
 
 function errorResponse(error: unknown, log: (error: unknown) => void): Response {
@@ -95,7 +104,7 @@ export function createAddPlayerEvaluationHandler(
     }
 
     try {
-      const evaluation = await evaluations.add(educator.id, playerId, scoresFromClient(request, body.scores));
+      const evaluation = await evaluations.add(educator.id, playerId, scoresFromClient(request, body.scores), visionTestsOf(body));
       return Response.json({ evaluation: evaluationForClient(request, evaluation) }, { status: 201 });
     } catch (error) {
       return errorResponse(error, log);
@@ -122,7 +131,11 @@ export function createUpdatePlayerEvaluationHandler(
     }
 
     try {
-      const evaluation = await evaluations.update(educator.id, evaluationId, { scores: scores && scoresFromClient(request, scores), date });
+      const evaluation = await evaluations.update(educator.id, evaluationId, {
+        scores: scores && scoresFromClient(request, scores),
+        visionTests: visionTestsOf(body),
+        date,
+      });
       return Response.json({ evaluation: evaluationForClient(request, evaluation) });
     } catch (error) {
       return errorResponse(error, log);
@@ -169,6 +182,7 @@ export async function createPlayerEvaluationGateway(): Promise<{
       playerId: evaluation.playerId,
       scores: evaluation.scores,
       source: evaluation.source,
+      visionTests: evaluation.visionTests,
       createdAt: evaluation.createdAt.toISOString(),
     };
   }
@@ -181,8 +195,8 @@ export async function createPlayerEvaluationGateway(): Promise<{
       async listByPlayer(educatorId, playerId) {
         return (await service.listByPlayer(educatorId, playerId)).map(toSummary);
       },
-      async add(educatorId, playerId, scores) {
-        const evaluation = toSummary(await service.add(educatorId, playerId, scores));
+      async add(educatorId, playerId, scores, visionTests) {
+        const evaluation = toSummary(await service.add(educatorId, playerId, scores, visionTests));
         await notificationServiceFor(database)
           .then((notifications) => notifications.onEvaluation(playerId))
           .catch(console.error);
@@ -192,6 +206,7 @@ export async function createPlayerEvaluationGateway(): Promise<{
         return toSummary(
           await service.update(educatorId, evaluationId, {
             scores: input.scores,
+            visionTests: input.visionTests,
             date: input.date === undefined ? undefined : new Date(input.date),
           }),
         );

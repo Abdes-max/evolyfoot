@@ -1,5 +1,5 @@
 import { playerEvaluationMaxPerSeason, seasonStartDate, validatePlayerEvaluationScores } from "@evolyfoot/domain";
-import type { PlayerEvaluationScores } from "@evolyfoot/domain";
+import type { PlayerEvaluationScores, VisionTests } from "@evolyfoot/domain";
 import { EducatorNotFoundError, PlayerNotFoundError, ValidationError } from "./errors";
 import type { EducatorRepository, PersistedPlayerEvaluation, PlayerEvaluationRepository, PlayerRepository } from "./repositories";
 
@@ -23,7 +23,7 @@ export class PlayerEvaluationService {
 
   // Ajoute une évaluation datée. Historique borné par saison (voir playerEvaluationMaxPerSeason) :
   // au-delà, il faut d'abord en retirer une -- plutôt qu'écraser silencieusement la plus ancienne.
-  async add(educatorId: string, playerId: string, scores: PlayerEvaluationScores): Promise<PersistedPlayerEvaluation> {
+  async add(educatorId: string, playerId: string, scores: PlayerEvaluationScores, visionTests: VisionTests = {}): Promise<PersistedPlayerEvaluation> {
     const error = validatePlayerEvaluationScores(scores);
     if (error) {
       throw new ValidationError(error);
@@ -39,12 +39,16 @@ export class PlayerEvaluationService {
     if (existing >= playerEvaluationMaxPerSeason) {
       throw new ValidationError(`Ce joueur a déjà ${playerEvaluationMaxPerSeason} évaluations cette saison. Retires-en une pour en ajouter une nouvelle.`);
     }
-    return this.playerEvaluationRepository.create(educatorId, playerId, scores);
+    return this.playerEvaluationRepository.create(educatorId, playerId, scores, "coach", visionTests);
   }
 
   // Modifie une évaluation existante -- note et/ou date. `date` reste optionnelle : une
   // correction de note seule n'a pas besoin de retoucher la date, et inversement.
-  async update(educatorId: string, evaluationId: string, input: { scores?: PlayerEvaluationScores; date?: Date }): Promise<PersistedPlayerEvaluation> {
+  async update(
+    educatorId: string,
+    evaluationId: string,
+    input: { scores?: PlayerEvaluationScores; visionTests?: VisionTests; date?: Date },
+  ): Promise<PersistedPlayerEvaluation> {
     if (input.scores !== undefined) {
       const error = validatePlayerEvaluationScores(input.scores);
       if (error) {
@@ -56,6 +60,8 @@ export class PlayerEvaluationService {
     }
     return this.playerEvaluationRepository.update(evaluationId, educatorId, {
       scores: input.scores,
+      // Notes modifiées sans origine (application pas encore à jour) : plus rien n'est attribué à Vision.
+      visionTests: input.scores === undefined ? undefined : (input.visionTests ?? {}),
       createdAt: input.date,
     });
   }

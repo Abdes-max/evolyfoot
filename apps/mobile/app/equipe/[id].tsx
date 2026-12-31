@@ -1,7 +1,10 @@
 import { colors, radii, spacing, fonts } from "@evolyfoot/design-tokens";
 import {
+  applyVisionRatings,
   buildPlayerEvaluationSeasons,
+  evaluationEntryAspects,
   isObservationGridAspect,
+  observationGridAspects,
   playerEvaluationAspectLabels,
   playerEvaluationAspects,
   playerEvaluationMaxScore,
@@ -9,9 +12,14 @@ import {
   playerCompetitionGames,
   playerMatchGames,
   playerSeasonTotals,
+  restoreManualScores,
+  visionOriginLabel,
+  withoutVisionTest,
   type PlayerCompetitionGame,
   type PlayerEvaluationScores,
   type PlayerSeasonTotals,
+  type VisionEntry,
+  type VisionRatings,
 } from "@evolyfoot/domain";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useState } from "react";
@@ -22,6 +30,7 @@ import { ObservationGrid } from "../../components/observation-grid";
 import { PlayerDetailsForm } from "../../components/player-details-form";
 import { PlayerTutors } from "../../components/player-tutors";
 import { ScoreSlider } from "../../components/score-slider";
+import { VisionChoice } from "../../components/vision-choice";
 import { useAuth } from "../../lib/auth-context";
 import { playerReportHtml, sharePdf, type ReportPlayer } from "../../lib/pdf-export";
 import { PhotoChoice } from "../../components/photo-choice";
@@ -62,6 +71,8 @@ export default function PlayerScreen() {
   const [season, setSeason] = useState<PlayerSeasonTotals>({ matches: 0, goals: 0, assists: 0 });
   const [competitionGames, setCompetitionGames] = useState<PlayerCompetitionGame[]>([]);
   const [scores, setScores] = useState<PlayerEvaluationScores | null>(null);
+  // Vide en mode manuel.
+  const [vision, setVision] = useState<VisionEntry | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState(false);
@@ -109,6 +120,22 @@ export default function PlayerScreen() {
   const latestSelf = evaluations.find((evaluation) => evaluation.source === "player")?.scores ?? null;
   const seasons = buildPlayerEvaluationSeasons(evaluations);
 
+  function chooseVision(ratings: VisionRatings | null) {
+    if (scores && ratings) {
+      const applied = applyVisionRatings(scores, ratings);
+      setVision({ ratings, tests: applied.tests, manual: scores });
+      setScores(applied.scores);
+    } else if (scores && vision) {
+      setScores(restoreManualScores(scores, vision.manual));
+      setVision(null);
+    }
+  }
+
+  function closeEvaluation() {
+    setScores(null);
+    setVision(null);
+  }
+
   async function saveEvaluation() {
     if (!scores) {
       return;
@@ -117,7 +144,7 @@ export default function PlayerScreen() {
     setMessage("");
     const response = await apiRequest("/api/player-evaluations", {
       method: "POST",
-      body: JSON.stringify({ playerId: id, scores, date: new Date().toISOString() }),
+      body: JSON.stringify({ playerId: id, scores, visionTests: vision?.tests ?? {}, date: new Date().toISOString() }),
     });
     setSaving(false);
     if (!response?.ok) {
@@ -126,7 +153,7 @@ export default function PlayerScreen() {
     }
     const { evaluation } = await response.json();
     setEvaluations((current) => [evaluation, ...current].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
-    setScores(null);
+    closeEvaluation();
     setMessage("Évaluation enregistrée.");
   }
 
@@ -343,11 +370,21 @@ export default function PlayerScreen() {
               <SnackbarMessage onShown={setMessage} text={message} />
               {scores ? (
                 <>
-                  {playerEvaluationAspects.map((aspect) => (
+                  <VisionChoice chosen={vision !== null} onChange={chooseVision} playerId={id} />
+                  {evaluationEntryAspects.map((aspect) => (
                     <Fragment key={aspect}>
+                      {aspect === observationGridAspects[0] ? (
+                        <Text accessibilityRole="header" style={styles.group}>
+                          Tactique et mental
+                        </Text>
+                      ) : null}
                       <ScoreSlider
                         label={playerEvaluationAspectLabels[aspect]}
-                        onChange={(value) => setScores((current) => (current ? { ...current, [aspect]: value } : current))}
+                        note={visionOriginLabel(vision, aspect)}
+                        onChange={(value) => {
+                          setScores((current) => (current ? { ...current, [aspect]: value } : current));
+                          setVision((current) => current && { ...current, tests: withoutVisionTest(current.tests, aspect) });
+                        }}
                         value={scores[aspect] ?? midpointScores()[aspect]!}
                       />
                       {isObservationGridAspect(aspect) ? (
@@ -358,7 +395,7 @@ export default function PlayerScreen() {
                   <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={saveEvaluation} style={[styles.primary, saving && styles.disabled]}>
                     <Text style={styles.primaryText}>{saving ? "Enregistrement…" : "Enregistrer l’évaluation"}</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity accessibilityRole="button" onPress={() => setScores(null)} style={styles.ghost}>
+                  <TouchableOpacity accessibilityRole="button" onPress={closeEvaluation} style={styles.ghost}>
                     <Text style={styles.link}>Annuler</Text>
                   </TouchableOpacity>
                 </>
@@ -477,6 +514,7 @@ const styles = themedStyles(() =>
     detailEmpty: { fontSize: 12, color: colors.muted, fontStyle: "italic" },
     muted: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 6 },
     error: { fontSize: 12, fontWeight: "700", color: colors.danger, marginTop: 6 },
+    group: { fontSize: 15, fontWeight: "800", color: colors.ink, marginTop: 20, marginBottom: 8 },
     success: { fontSize: 12, fontWeight: "800", color: colors.primary, marginTop: 6 },
     gameRow: { gap: 2, paddingTop: 8 },
     gameTitle: { color: colors.ink, fontSize: 13, fontWeight: "800" },

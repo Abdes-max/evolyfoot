@@ -1,8 +1,11 @@
 "use client";
 
 import {
+  applyVisionRatings,
   buildPlayerEvaluationSeasons,
+  evaluationEntryAspects,
   isObservationGridAspect,
+  observationGridAspects,
   playerEvaluationAspectLabels,
   playerEvaluationAspects,
   playerEvaluationMaxPerSeason,
@@ -15,10 +18,16 @@ import {
   playerCompetitionGames,
   playerMatchGames,
   playerSeasonTotals,
+  restoreManualScores,
   seasonStartDate,
+  visionOriginLabel,
+  withoutVisionTest,
   type PlayerEvaluationScores,
   type PlayerCompetitionGame,
   type PlayerSeasonTotals,
+  type VisionEntry,
+  type VisionRatings,
+  type VisionTests,
 } from "@evolyfoot/domain";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
@@ -32,6 +41,7 @@ import { MessagingThread } from "../../messaging-thread";
 import { PlayerCard } from "../../player-card";
 import { PrintButton } from "../../print-button";
 import { ObservationGrid } from "./observation-grid";
+import { VisionChoice } from "./vision-choice";
 import { TutorAccess } from "./tutor-access";
 import { sharedGet } from "../../shared-get";
 import { SnackbarMessage } from "../../snackbar";
@@ -57,6 +67,7 @@ interface Evaluation {
   id: string;
   playerId: string;
   scores: PlayerEvaluationScores;
+  visionTests?: VisionTests;
   createdAt: string;
 }
 
@@ -126,6 +137,8 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
   const [photoChoice, setPhotoChoice] = useState<{ original: string; cutout: string } | null>(null);
 
   const [newScores, setNewScores] = useState<PlayerEvaluationScores>(midpointScores);
+  // Vide en mode manuel.
+  const [vision, setVision] = useState<VisionEntry | null>(null);
   const [newDate, setNewDate] = useState(() => new Date().toISOString().slice(0, 10));
   // Non-vide = le formulaire modifie cette évaluation existante plutôt que d'en créer une
   // nouvelle (PATCH au lieu de POST, voir saveEvaluation).
@@ -286,6 +299,11 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
     setEditingEvaluationId(evaluation.id);
     setGridSession((current) => current + 1);
     setNewScores(evaluation.scores);
+    const tests = evaluation.visionTests ?? {};
+    const ratings = Object.fromEntries(
+      Object.entries(tests).map(([aspect, testedAt]) => [aspect, { score: evaluation.scores[aspect as keyof VisionTests]!, testedAt }]),
+    ) as VisionRatings;
+    setVision(Object.keys(tests).length > 0 ? { ratings, tests, manual: evaluation.scores } : null);
     setNewDate(evaluation.createdAt.slice(0, 10));
     setEvaluationError("");
   }
@@ -294,8 +312,20 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
     setEditingEvaluationId(null);
     setGridSession((current) => current + 1);
     setNewScores(midpointScores());
+    setVision(null);
     setNewDate(new Date().toISOString().slice(0, 10));
     setEvaluationError("");
+  }
+
+  function chooseVision(ratings: VisionRatings | null) {
+    if (ratings) {
+      const applied = applyVisionRatings(newScores, ratings);
+      setVision({ ratings, tests: applied.tests, manual: newScores });
+      setNewScores(applied.scores);
+    } else if (vision) {
+      setNewScores(restoreManualScores(newScores, vision.manual));
+      setVision(null);
+    }
   }
 
   function toggleCompare(evaluationId: string) {
@@ -320,12 +350,12 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
         ? await fetch(`/api/player-evaluations/${editingId}`, {
             method: "PATCH",
             headers: { "content-type": "application/json", ...playerEvaluationScaleHeaders },
-            body: JSON.stringify({ scores: newScores, date: new Date(newDate).toISOString() }),
+            body: JSON.stringify({ scores: newScores, visionTests: vision?.tests ?? {}, date: new Date(newDate).toISOString() }),
           })
         : await fetch("/api/player-evaluations", {
             method: "POST",
             headers: { "content-type": "application/json", ...playerEvaluationScaleHeaders },
-            body: JSON.stringify({ playerId, scores: newScores, date: new Date(newDate).toISOString() }),
+            body: JSON.stringify({ playerId, scores: newScores, visionTests: vision?.tests ?? {}, date: new Date(newDate).toISOString() }),
           });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -622,15 +652,24 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                         <span>Date</span>
                         <input onChange={(event) => setNewDate(event.target.value)} required type="date" value={newDate} />
                       </label>
-                      {playerEvaluationAspects.map((aspect) => (
+                      <VisionChoice chosen={vision !== null} onChange={chooseVision} playerId={playerId} />
+                      {evaluationEntryAspects.map((aspect) => (
                         <Fragment key={`${gridSession}-${aspect}`}>
+                          {aspect === observationGridAspects[0] && <h4 className="player-evaluation-group">Tactique et mental</h4>}
                           <div className="player-evaluation-row">
-                            <span>{playerEvaluationAspectLabels[aspect]}</span>
+                            <span>
+                              {playerEvaluationAspectLabels[aspect]}
+                              {visionOriginLabel(vision, aspect) && <small>{visionOriginLabel(vision, aspect)}</small>}
+                            </span>
                             <input
                               aria-label={playerEvaluationAspectLabels[aspect]}
                               max={playerEvaluationMaxScore}
                               min={playerEvaluationMinScore}
-                              onChange={(event) => setNewScores((current) => ({ ...current, [aspect]: Number(event.target.value) }))}
+                              onChange={(event) => {
+                                const score = Number(event.target.value);
+                                setNewScores((current) => ({ ...current, [aspect]: score }));
+                                setVision((current) => current && { ...current, tests: withoutVisionTest(current.tests, aspect) });
+                              }}
                               type="range"
                               value={newScores[aspect] ?? midpointScores()[aspect]}
                             />
@@ -681,6 +720,7 @@ export function PlayerDetailView({ playerId }: { playerId: string }) {
                                 </strong>
                                 <span>
                                   Moyenne {average}/{playerEvaluationMaxScore}
+                                  {Object.keys(evaluation.visionTests ?? {}).length > 0 && ` · ${Object.keys(evaluation.visionTests!).length} par Vision`}
                                 </span>
                               </div>
                               <div className="player-evaluation-history-actions">

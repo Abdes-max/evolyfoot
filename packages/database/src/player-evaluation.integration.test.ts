@@ -49,6 +49,19 @@ describe("PostgreSQL player evaluation persistence", () => {
     await expect(service.update(educator.id, self.id, { scores })).rejects.toBeInstanceOf(PlayerEvaluationNotFoundError);
   });
 
+  it("keeps where each rating came from, and forgets it when the scores change without saying", async () => {
+    const educator = await createEducator("vision");
+    const player = await playerRepository.create(educator.id, "Nour");
+    const scores = createEmptyPlayerEvaluationScores();
+    const visionTests = { vitesse: "2026-12-12T10:00:00.000+00:00" };
+
+    const added = await service.add(educator.id, player.id, scores, visionTests);
+    expect(added.visionTests).toEqual(visionTests);
+    expect((await service.update(educator.id, added.id, { date: new Date() })).visionTests).toEqual(visionTests);
+    expect((await service.update(educator.id, added.id, { scores })).visionTests).toEqual({});
+    expect((await service.add(educator.id, player.id, scores)).visionTests).toEqual({});
+  });
+
   it("keeps a dated history of several evaluations per player, newest first", async () => {
     const educator = await createEducator("history");
     const player = await playerRepository.create(educator.id, "Kylian");

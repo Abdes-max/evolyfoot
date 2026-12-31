@@ -74,6 +74,8 @@ import type {
   EmailVerificationRepository,
   PasswordResetRecord,
   PasswordResetRepository,
+  TeamShareCodeRepository,
+  VisionLinkRepository,
   MatchRepository,
   MessageRepository,
   ObservationRepository,
@@ -119,6 +121,7 @@ import type {
   NotificationPreferences,
   ObservationReport,
   PlayerEvaluationScores,
+  VisionTests,
   TeamProfile,
 } from "@evolyfoot/domain";
 
@@ -353,6 +356,47 @@ export class PrismaPasswordResetRepository implements PasswordResetRepository {
       await transaction.session.deleteMany({ where: { educatorId } });
       return true;
     });
+  }
+}
+
+export class PrismaTeamShareCodeRepository implements TeamShareCodeRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async replaceForEducator(input: { educatorId: string; codeHash: string; expiresAt: Date }): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.teamShareCode.deleteMany({ where: { educatorId: input.educatorId } }),
+      this.prisma.teamShareCode.create({ data: input }),
+    ]);
+  }
+
+  async consume(codeHash: string, now: Date): Promise<string | null> {
+    const code = await this.prisma.teamShareCode.findUnique({ where: { codeHash } });
+    if (!code) {
+      return null;
+    }
+    // Deux échanges simultanés : un seul efface la ligne, l'autre n'obtient rien.
+    const { count } = await this.prisma.teamShareCode.deleteMany({ where: { id: code.id } });
+    return count === 1 && code.expiresAt > now ? code.educatorId : null;
+  }
+}
+
+export class PrismaVisionLinkRepository implements VisionLinkRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async save(educatorId: string, ratingsKey: string): Promise<void> {
+    await this.prisma.visionLink.upsert({
+      where: { educatorId },
+      create: { educatorId, ratingsKey },
+      update: { ratingsKey, createdAt: new Date() },
+    });
+  }
+
+  async findKey(educatorId: string): Promise<string | null> {
+    return (await this.prisma.visionLink.findUnique({ where: { educatorId } }))?.ratingsKey ?? null;
+  }
+
+  async remove(educatorId: string): Promise<void> {
+    await this.prisma.visionLink.deleteMany({ where: { educatorId } });
   }
 }
 
@@ -1540,10 +1584,11 @@ export class PrismaPlayerEvaluationRepository implements PlayerEvaluationReposit
     playerId: string,
     scores: PlayerEvaluationScores,
     source: PlayerEvaluationSource = "coach",
+    visionTests: VisionTests = {},
   ): Promise<PersistedPlayerEvaluation> {
     try {
       const record = await this.prisma.playerEvaluationRecord.create({
-        data: { educatorId, playerId, scores: scores as unknown as Prisma.InputJsonValue, source },
+        data: { educatorId, playerId, scores: scores as unknown as Prisma.InputJsonValue, source, visionTests },
       });
       return toPersistedPlayerEvaluation(record);
     } catch (error) {
@@ -1554,12 +1599,17 @@ export class PrismaPlayerEvaluationRepository implements PlayerEvaluationReposit
     }
   }
 
-  async update(id: string, educatorId: string, input: { scores?: PlayerEvaluationScores; createdAt?: Date }): Promise<PersistedPlayerEvaluation> {
+  async update(
+    id: string,
+    educatorId: string,
+    input: { scores?: PlayerEvaluationScores; visionTests?: VisionTests; createdAt?: Date },
+  ): Promise<PersistedPlayerEvaluation> {
     // L'éducateur ne réécrit jamais ce que le joueur a déclaré de lui-même.
     const { count } = await this.prisma.playerEvaluationRecord.updateMany({
       where: { id, educatorId, source: "coach" },
       data: {
         ...(input.scores !== undefined ? { scores: input.scores as unknown as Prisma.InputJsonValue } : {}),
+        ...(input.visionTests !== undefined ? { visionTests: input.visionTests } : {}),
         ...(input.createdAt !== undefined ? { createdAt: input.createdAt } : {}),
       },
     });

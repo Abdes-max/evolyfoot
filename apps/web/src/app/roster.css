@@ -119,6 +119,47 @@
 .roster-tools a:hover {
   border-color: var(--accent);
 }
+.vision-share {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.vision-share h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.vision-share p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.vision-share-code {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+.vision-share button {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.vision-share .vision-share-stop {
+  margin-top: 8px;
+  border-color: transparent;
+  color: var(--muted);
+}
 .roster-main-title {
   margin: 0 0 12px;
   font-size: 20px;
@@ -936,6 +977,44 @@
   color: var(--muted);
   font-weight: 700;
 }
+.player-evaluation-row span small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vision-choice > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.vision-choice button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.vision-choice button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.vision-choice button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.vision-choice p {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .player-evaluation-row input[type="range"] {
   width: 100%;
   accent-color: var(--accent);
@@ -943,6 +1022,12 @@
 .player-evaluation-row strong {
   font-size: 12px;
   text-align: right;
+}
+.player-evaluation-group {
+  margin: 10px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
 }
 .player-evaluation-form .observation-grid {
   display: block;
