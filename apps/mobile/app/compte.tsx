@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 export default function AccountScreen() {
   const { deleteAccount, educator } = useAuth();
@@ -32,7 +33,7 @@ export default function AccountScreen() {
         </Text>
         <Text style={styles.label}>Confirme avec ton mot de passe</Text>
         <TextInput autoComplete="current-password" onChangeText={setPassword} secureTextEntry style={styles.input} value={password} />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <SnackbarMessage kind="error" onShown={setError} text={error} />
         <TouchableOpacity
           accessibilityRole="button"
           disabled={deleting || !password}

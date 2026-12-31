@@ -31,6 +31,7 @@ import { parseDatetimeInputValue, toDatetimeInputValue } from "../date-format";
 import { ExerciseSheet } from "../exercise-sheet";
 import { PrintTeamLogo } from "../print-team-logo";
 import { TacticalDiagramView } from "../tactical-diagram";
+import { SnackbarMessage } from "../snackbar";
 
 interface RosterPlayer {
   id: string;
@@ -433,9 +434,7 @@ export function SessionBuilder({
         <button className="continue-button" disabled={!isValid || saveState === "pending"} onClick={validateSession} type="button">
           Valider cette séance <span aria-hidden="true">→</span>
         </button>
-        <p aria-live="polite" className="session-validation-status" role="status">
-          {validationStatus}
-        </p>
+        <SnackbarMessage kind="success" text={validationStatus} />
         {saveState === "auth-required" && (
           <p className="field-error">
             Connecte-toi pour enregistrer cette séance.{" "}
@@ -444,7 +443,7 @@ export function SessionBuilder({
             </Link>
           </p>
         )}
-        {saveState === "error" && <p className="field-error">La sauvegarde a échoué, réessaie.</p>}
+        <SnackbarMessage kind="error" text={saveState === "error" ? "La sauvegarde a échoué, réessaie." : ""} />
         {validationStatus && (
           <Link className="observation-session-link" href="/observation?type=training">
             Observer cette séance →

@@ -166,14 +166,6 @@ export function AuthButton({
   );
 }
 
-export function AuthError({ children }: { children: string }) {
-  return children ? (
-    <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.error}>
-      {children}
-    </Text>
-  ) : null;
-}
-
 export function AuthNotice({ children }: { children: ReactNode }) {
   return (
     <View accessibilityLiveRegion="polite" style={styles.notice}>

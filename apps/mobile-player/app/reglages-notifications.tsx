@@ -14,6 +14,7 @@ import { useAuth } from "../lib/auth-context";
 import { applyForegroundPreferences } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
+import { SnackbarMessage } from "../components/snackbar";
 
 function Row({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (value: boolean) => void }) {
   return (
@@ -112,11 +113,7 @@ export default function NotificationSettingsScreen() {
         </View>
 
         {!loaded ? <Text style={styles.hint}>Chargement…</Text> : null}
-        {error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        ) : null}
+        <SnackbarMessage kind="error" onShown={setError} text={error} />
 
         <Text style={styles.hint}>
           Les bandeaux et l’écran verrouillé dépendent aussi des réglages de ton téléphone : autorise les notifications pour EvolyFoot Player si tu n’en reçois

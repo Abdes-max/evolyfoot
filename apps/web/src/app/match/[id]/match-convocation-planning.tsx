@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { parseDatetimeInputValue, toDatetimeInputValue } from "../../date-format";
+import { SnackbarMessage } from "../../snackbar";
 
 interface PlanningState {
   visibleBeforeConvocation: boolean;
@@ -97,11 +98,7 @@ export function MatchConvocationPlanning({ matchId, value, onChange }: { matchId
           </button>
         </div>
       )}
-      {feedback && (
-        <p className="match-convocation-feedback" role="status">
-          {feedback}
-        </p>
-      )}
+      <SnackbarMessage onShown={setFeedback} text={feedback} />
     </div>
   );
 }

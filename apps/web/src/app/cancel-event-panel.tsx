@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SnackbarMessage } from "./snackbar";
 
 // Annuler un match, un tournoi ou un plateau : message facultatif aux joueurs concernés, puis « Rétablir » pour
 // revenir en arrière (sans nouveau message). `url` : `POST` annule, `DELETE` rétablit.
@@ -108,7 +109,7 @@ export function CancelEventPanel({
           Annuler {noun}
         </button>
       )}
-      {feedback && <p className="match-convocation-feedback">{feedback}</p>}
+      <SnackbarMessage onShown={setFeedback} text={feedback} />
     </div>
   );
 }

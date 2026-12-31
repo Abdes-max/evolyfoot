@@ -2,6 +2,7 @@
 
 import type { MessageAuthorRole } from "@evolyfoot/domain";
 import { useEffect, useState, type FormEvent } from "react";
+import { SnackbarMessage } from "./snackbar";
 
 interface ThreadMessage {
   id: string;
@@ -135,11 +136,7 @@ export function MessagingThread({ fetchUrl, sendUrl, viewerRole }: { fetchUrl: s
             {sending ? "…" : "Envoyer"}
           </button>
         </div>
-        {sendError && (
-          <p className="field-error" role="alert">
-            {sendError}
-          </p>
-        )}
+        <SnackbarMessage kind="error" onShown={setSendError} text={sendError} />
       </form>
     </div>
   );

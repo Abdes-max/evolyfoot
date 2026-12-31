@@ -2,6 +2,7 @@
 
 import { attendanceStatusLabels, attendanceStatusOf, type AttendanceEntry, type AttendanceStatus } from "@evolyfoot/domain";
 import { useState } from "react";
+import { SnackbarMessage } from "./snackbar";
 
 export interface AttendancePlayer {
   id: string;
@@ -179,11 +180,7 @@ export function AttendanceValidation({
       <button className="match-details-save" onClick={openSheet} type="button">
         Valider les présences
       </button>
-      {message && !open && (
-        <p className={failed ? "field-error" : "match-convocation-feedback"} role={failed ? "alert" : "status"}>
-          {message}
-        </p>
-      )}
+      <SnackbarMessage kind={failed ? "error" : "success"} onShown={setMessage} text={message} />
 
       {open && (
         <div aria-label="Validation des présences" aria-modal="true" className="attendance-sheet" role="dialog">
@@ -197,11 +194,6 @@ export function AttendanceValidation({
                 {saving ? "…" : "Sauvegarder"}
               </button>
             </header>
-            {message && (
-              <p className={failed ? "field-error" : "match-convocation-feedback"} role={failed ? "alert" : "status"}>
-                {message}
-              </p>
-            )}
             <div className="attendance-sheet-body">
               <section>
                 <div className="attendance-section-head">

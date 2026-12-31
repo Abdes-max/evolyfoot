@@ -10,6 +10,7 @@ import { apiFetch } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
 import { buildAgenda, useDashboard, type AgendaEvent } from "../lib/dashboard";
 import { themedStyles } from "../lib/themed-styles";
+import { snackbar } from "../components/snackbar";
 
 const absenceReasons = attendanceStatuses.filter((status) => status !== "present");
 
@@ -54,7 +55,7 @@ export default function CalendarScreen() {
     }).catch(() => null);
     setBusyKey(null);
     if (!result?.ok) {
-      Alert.alert("La réponse n’a pas été envoyée.", "Vérifie ta connexion et réessaie.");
+      snackbar.show("La réponse n’a pas été envoyée. Vérifie ta connexion et réessaie.", "error");
       return;
     }
     await reload();

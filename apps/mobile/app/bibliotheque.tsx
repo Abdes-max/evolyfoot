@@ -20,6 +20,7 @@ import { kindLabels } from "../lib/exercise-labels";
 import { themedStyles } from "../lib/themed-styles";
 import { PagePhoto } from "../components/page-photo";
 import { PHOTO_TITLE_WIDTH, usePhotoHeaderHeight } from "../lib/photo-header";
+import { SnackbarMessage } from "../components/snackbar";
 
 type KindFilter = TrainingBlockKind | SkillFocus | "all";
 const kindFilters: readonly KindFilter[] = ["all", "welcome", "activation", "main", "game", "motricite", "coordination"];
@@ -235,7 +236,7 @@ export default function BibliothequeScreen() {
                 </TouchableOpacity>
               </View>
             ))}
-            {copyError ? <Text style={styles.error}>{copyError}</Text> : null}
+            <SnackbarMessage kind="error" onShown={setCopyError} text={copyError} />
           </>
         )}
         {(mine.length > 0 || fromClub.length > 0) && <Text style={styles.section}>Le catalogue EvolyFoot</Text>}

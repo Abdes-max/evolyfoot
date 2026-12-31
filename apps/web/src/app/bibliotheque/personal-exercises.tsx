@@ -12,6 +12,7 @@ import {
 } from "@evolyfoot/domain";
 import { useEffect, useState, type FormEvent } from "react";
 import { resizeImageToDataUrl } from "../image-resize";
+import { SnackbarMessage } from "../snackbar";
 
 const kindOptions: ReadonlyArray<{ value: TrainingBlockKind; label: string }> = [
   { value: "welcome", label: "Accueil" },
@@ -190,7 +191,7 @@ export function PersonalExercises() {
             // eslint-disable-next-line @next/next/no-img-element
             <img alt="Aperçu du schéma" className="personal-exercise-photo" src={form.photo} />
           )}
-          {error && <p className="field-error">{error}</p>}
+          <SnackbarMessage kind="error" onShown={setError} text={error} />
           <button className="continue-button" disabled={saving} type="submit">
             Enregistrer l’exercice
           </button>

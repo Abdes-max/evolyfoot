@@ -3,6 +3,7 @@
 import { calendarEventEndTime, fixtureFromTitle, parseCalendarFile, type GameFormat, type MatchVenue } from "@evolyfoot/domain";
 import { useRef, useState, type ChangeEvent } from "react";
 import { frenchDateLabel } from "../date-format";
+import { SnackbarMessage } from "../snackbar";
 
 interface Candidate {
   key: string;
@@ -117,7 +118,7 @@ export function CalendarImport<CreatedMatch>({ teamName, gameFormat, formationId
         Importer un calendrier (.ics)
       </button>
       <input accept=".ics,text/calendar" aria-label="Fichier de calendrier" className="visually-hidden" onChange={readFile} ref={inputRef} type="file" />
-      {message && <p role="status">{message}</p>}
+      <SnackbarMessage onShown={setMessage} text={message} />
 
       {candidates && (
         <div className="calendar-import-review">

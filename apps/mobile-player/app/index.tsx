@@ -16,6 +16,7 @@ import { apiFetch } from "../lib/api";
 import { pickPhoto } from "../lib/photo";
 import { markEvaluationsRead } from "../lib/push";
 import { themedStyles } from "../lib/themed-styles";
+import { snackbar } from "../components/snackbar";
 
 export default function MyCardScreen() {
   const { logout, sessionToken } = useAuth();
@@ -32,7 +33,7 @@ export default function MyCardScreen() {
   async function savePhoto(photo: string) {
     const response = await apiFetch("/api/joueur/photo", { method: "PUT", sessionToken, body: JSON.stringify({ photo }) }).catch(() => null);
     if (!response?.ok) {
-      Alert.alert("La photo n’a pas été enregistrée.", "Réessaie dans un instant.");
+      snackbar.show("La photo n’a pas été enregistrée. Réessaie dans un instant.", "error");
       return;
     }
     await reload();
@@ -52,7 +53,7 @@ export default function MyCardScreen() {
         await savePhoto(photo);
       }
     } catch {
-      Alert.alert("Impossible de traiter cette image.");
+      snackbar.show("Impossible de traiter cette image.", "error");
     } finally {
       setPhotoBusy(false);
     }

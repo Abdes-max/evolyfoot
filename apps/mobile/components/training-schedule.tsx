@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth-context";
 import { PlaceInput } from "./place-input";
 import { SessionSettingsFields } from "./session-settings";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "./snackbar";
 
 // Une ligne par jour d'entraînement : heure (HH:MM) et lieu repris par toutes les séances de ce jour
 // (même écran que le web, training-schedule-editor.tsx).
@@ -121,7 +122,7 @@ export function TrainingScheduleBlock({
           <TouchableOpacity accessibilityRole="button" onPress={() => setEditing(false)}>
             <Text style={styles.link}>Annuler</Text>
           </TouchableOpacity>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <SnackbarMessage kind="error" onShown={setError} text={error} />
         </>
       ) : schedule.length === 0 ? (
         <Text style={styles.muted}>Aucun créneau défini : indique l’heure et le lieu de chaque jour d’entraînement.</Text>

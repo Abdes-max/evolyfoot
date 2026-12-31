@@ -40,6 +40,7 @@ import { PlaceInput } from "../../place-input";
 import { MatchAnalysis } from "./match-analysis";
 import { MatchResultForm } from "./match-result-form";
 import { sharedGet } from "../../shared-get";
+import { SnackbarMessage } from "../../snackbar";
 
 interface MatchRecord {
   id: string;
@@ -623,11 +624,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
                 {savingDetails ? "Enregistrement…" : "Enregistrer"}
               </button>
             )}
-            {detailsFeedback && (
-              <p className="match-convocation-feedback" role="status">
-                {detailsFeedback}
-              </p>
-            )}
+            <SnackbarMessage onShown={setDetailsFeedback} text={detailsFeedback} />
           </form>
         </div>
 
@@ -647,7 +644,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
                 {savingSelection ? "Enregistrement…" : "Enregistrer les joueurs concernés"}
               </button>
             )}
-            {selectionFeedback && <p className="match-convocation-feedback">{selectionFeedback}</p>}
+            <SnackbarMessage onShown={setSelectionFeedback} text={selectionFeedback} />
           </CollapsibleSection>
         )}
 
@@ -830,11 +827,7 @@ export function MatchPrepView({ matchId }: { matchId: string }) {
           </CollapsibleSection>
         )}
 
-        {saveError && (
-          <p className="field-error" role="alert">
-            {saveError}
-          </p>
-        )}
+        <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
 
         {!locked && (
           <button className="continue-button event-wide" disabled={!canFinalize || finalizing} onClick={finalize} type="button">

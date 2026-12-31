@@ -5,6 +5,7 @@ import { PasswordInput } from "../password-input";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { forgetSharedGets, sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 export function LoginForm() {
   const router = useRouter();
@@ -69,11 +70,7 @@ export function LoginForm() {
       <Link className="back-link auth-forgot" href="/mot-de-passe-oublie">
         Mot de passe oublié ?
       </Link>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       {success && (
         <div className="success-message" role="status">
           <strong>Connexion réussie !</strong>

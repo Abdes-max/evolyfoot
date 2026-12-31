@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { AuthButton, AuthError, AuthField, AuthScreen, AuthSwitch, AuthTitle, closeToWelcome } from "../components/auth-screen";
+import { AuthButton, AuthField, AuthScreen, AuthSwitch, AuthTitle, closeToWelcome } from "../components/auth-screen";
 import { useAuth } from "../lib/auth-context";
+import { SnackbarMessage } from "../components/snackbar";
 
 export default function InscriptionScreen() {
   const { register } = useAuth();
@@ -58,7 +59,7 @@ export default function InscriptionScreen() {
         textContentType="newPassword"
         value={password}
       />
-      <AuthError>{error}</AuthError>
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       <AuthButton busy={submitting} label={submitting ? "Création…" : "Créer mon compte"} onPress={submit} />
       <AuthSwitch action="Se connecter" onPress={() => router.replace("/connexion")} question="Déjà un compte ?" />
     </AuthScreen>

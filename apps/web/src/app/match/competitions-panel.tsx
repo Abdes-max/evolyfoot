@@ -10,6 +10,7 @@ import { ConvocationSummary } from "../convocation-summary";
 import { CalendarIcon, PinIcon } from "../icons";
 import { PlaceInput } from "../place-input";
 import { MeetingOffsetSelect } from "../meeting-offset-select";
+import { SnackbarMessage } from "../snackbar";
 
 interface Competition {
   id: string;
@@ -202,11 +203,7 @@ export function CompetitionsPanel({ title, singular, endpoint, listKey, itemKey,
           </div>
         </form>
       )}
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
       {visible.length === 0 ? (
         <p className="competitions-empty">
           {scope === "past" ? `Aucun ${singular} passé.` : scope === "upcoming" ? `Aucun ${singular} à venir.` : `Aucun ${singular} pour l’instant.`}

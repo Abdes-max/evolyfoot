@@ -4,6 +4,7 @@ import { analyzeMatchup, formationSlots, listFormations, pitchSize, pitchView, p
 import Link from "next/link";
 import { useState } from "react";
 import { PitchTurf } from "../pitch-turf";
+import { SnackbarMessage } from "../../snackbar";
 
 const balanceLabels: Record<LineBalance, string> = { advantage: "Surnombre", even: "Égalité", disadvantage: "Infériorité" };
 
@@ -72,11 +73,7 @@ export function MatchAnalysis({ matchId, gameFormat, formationId, opponentFormat
               </button>
             ))}
           </div>
-          {saveError && (
-            <p className="field-error" role="alert">
-              {saveError}
-            </p>
-          )}
+          <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
 
           {analysis && (
             <div className="match-analysis-body">

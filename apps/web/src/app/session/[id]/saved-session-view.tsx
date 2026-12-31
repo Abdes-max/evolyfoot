@@ -21,6 +21,7 @@ import { CancelledBanner } from "../../cancel-event-panel";
 import { AttendanceValidation } from "../../attendance-validation";
 import { TrainingResponses } from "../../training-responses";
 import { sharedGet } from "../../shared-get";
+import { SnackbarMessage } from "../../snackbar";
 
 interface RosterPlayer {
   id: string;
@@ -362,11 +363,7 @@ export function SavedSessionView({ sessionId }: { sessionId: string }) {
                 <span>Description</span>
                 <textarea onChange={(event) => setDescription(event.target.value)} value={description} />
               </label>
-              {detailsError && (
-                <p className="field-error" role="alert">
-                  {detailsError}
-                </p>
-              )}
+              <SnackbarMessage kind="error" onShown={setDetailsError} text={detailsError} />
               <button className="match-details-save" disabled={savingDetails} type="submit">
                 {savingDetails ? "Enregistrement…" : "Enregistrer les détails"}
               </button>
@@ -408,7 +405,7 @@ export function SavedSessionView({ sessionId }: { sessionId: string }) {
                       : "Aucun lieu renseigné : ajoutez-le ci-dessus pour qu’il figure dans la convocation."}{" "}
                     Envoyée à tout l’effectif -- une séance n’a pas de composition retenue.
                   </p>
-                  {convocationFeedback && <p className="match-convocation-feedback">{convocationFeedback}</p>}
+                  <SnackbarMessage onShown={setConvocationFeedback} text={convocationFeedback} />
                 </div>
               </>
             )}
@@ -446,7 +443,7 @@ export function SavedSessionView({ sessionId }: { sessionId: string }) {
                   Annuler l’entraînement
                 </button>
               )}
-              {cancelFeedback && <p className="match-convocation-feedback">{cancelFeedback}</p>}
+              <SnackbarMessage onShown={setCancelFeedback} text={cancelFeedback} />
             </div>
           </section>
         </>

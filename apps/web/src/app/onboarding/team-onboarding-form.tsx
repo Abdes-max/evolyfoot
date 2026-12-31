@@ -4,6 +4,7 @@ import { ageGroups, gameFormats, validateTeamProfile, type TeamProfile, type Tra
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 const days: TrainingDay[] = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
 const initialProfile: TeamProfile = { name: "", ageGroup: "U12", gameFormat: 8, playerCount: 14, sessionsPerWeek: 2, trainingDays: [] };
@@ -196,11 +197,7 @@ export function TeamOnboardingForm() {
           </Link>
         </p>
       )}
-      {saveState === "error" && (
-        <p className="field-error" role="alert">
-          {saveError}
-        </p>
-      )}
+      <SnackbarMessage kind="error" text={saveState === "error" ? saveError : ""} />
 
       <button className="continue-button" disabled={saveState === "pending"} type="submit">
         {saveState === "pending" ? "Enregistrement…" : "Valider mon équipe"} <span>→</span>

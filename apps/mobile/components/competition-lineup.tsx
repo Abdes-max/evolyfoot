@@ -22,6 +22,7 @@ import { themedStyles } from "../lib/themed-styles";
 import { initials, MatchPitch, pitchStyles } from "./match-pitch";
 import { PlayerPicker, type PickablePlayer } from "./player-picker";
 import { SelectField, selectInRow } from "./select-field";
+import { SnackbarMessage } from "./snackbar";
 
 // Les opérations de composition du domaine travaillent sur un MatchPlan : seuls les champs de la feuille comptent ici.
 function asPlan(value: CompetitionLineup): MatchPlan {
@@ -195,7 +196,7 @@ export function CompetitionLineupEditor({
           })}
         </View>
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
 
       <PlayerPicker
         captainPlayerId={value.captainPlayerId}

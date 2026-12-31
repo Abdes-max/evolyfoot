@@ -5,6 +5,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
 import { SelectField, selectInRow } from "./select-field";
+import { SnackbarMessage } from "./snackbar";
 
 export interface ResultPlayer {
   id: string;
@@ -248,12 +249,8 @@ export function MatchResultForm({
         stats={stats}
       />
 
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      ) : null}
-      {feedback ? <Text style={styles.feedback}>{feedback}</Text> : null}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
+      <SnackbarMessage onShown={setFeedback} text={feedback} />
       <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={() => void save()} style={[styles.save, saving && styles.disabled]}>
         <Text style={styles.saveText}>{saving ? "Enregistrement…" : "Enregistrer le résultat"}</Text>
       </TouchableOpacity>

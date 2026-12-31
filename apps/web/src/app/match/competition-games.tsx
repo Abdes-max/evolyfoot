@@ -3,6 +3,7 @@
 import { competitionGamesMax, competitionRecordLabel, matchResultMaxGoals, validateCompetitionGames, type CompetitionGame } from "@evolyfoot/domain";
 import { useRef, useState } from "react";
 import { PlayerStatsEditor } from "./player-stats-editor";
+import { SnackbarMessage } from "../snackbar";
 
 interface DraftGame {
   id: string;
@@ -158,12 +159,8 @@ export function CompetitionGames({
       <button className="match-details-save" disabled={drafts.length >= competitionGamesMax} onClick={add} type="button">
         + Ajouter une rencontre
       </button>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
-      {feedback && <p className="match-convocation-feedback">{feedback}</p>}
+      <SnackbarMessage kind="error" onShown={setError} text={error} />
+      <SnackbarMessage onShown={setFeedback} text={feedback} />
       <button className="match-convocation-send" disabled={saving} onClick={() => void save()} type="button">
         {saving ? "Enregistrement…" : "Enregistrer les rencontres"}
       </button>

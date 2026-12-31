@@ -5,6 +5,7 @@ import { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
+import { SnackbarMessage } from "../components/snackbar";
 
 const initialScores: DiagnosticScores = { availability: 2, scanning: 2, progression: 2, reactionAfterLoss: 2 };
 
@@ -59,7 +60,7 @@ export default function DiagnosticScreen() {
           </View>
         ))}
 
-        {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
+        <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
 
         <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={submit} style={styles.button}>
           <Text style={styles.buttonText}>{saving ? "Enregistrement…" : "Voir mes priorités"}</Text>

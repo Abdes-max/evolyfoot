@@ -3,6 +3,7 @@
 import { matchResultMaxGoals, type MatchPlayerStat } from "@evolyfoot/domain";
 import { useState, type FormEvent } from "react";
 import { PlayerStatsEditor } from "../player-stats-editor";
+import { SnackbarMessage } from "../../snackbar";
 
 interface MatchResultFormProps {
   matchId: string;
@@ -79,12 +80,8 @@ export function MatchResultForm({ matchId, players, goalsFor, goalsAgainst, play
 
         <PlayerStatsEditor onChange={updateStat} players={players} stats={stats} />
 
-        {error && (
-          <p className="field-error" role="alert">
-            {error}
-          </p>
-        )}
-        {status && <p role="status">{status}</p>}
+        <SnackbarMessage kind="error" onShown={setError} text={error} />
+        <SnackbarMessage onShown={setStatus} text={status} />
         <button className="player-primary" disabled={saving} type="submit">
           {saving ? "Enregistrement…" : "Enregistrer le résultat"}
         </button>

@@ -7,6 +7,7 @@ import Svg, { Circle } from "react-native-svg";
 import { useAuth } from "../lib/auth-context";
 import { themedStyles } from "../lib/themed-styles";
 import { PitchTurf } from "./pitch-turf";
+import { SnackbarMessage } from "./snackbar";
 
 const balanceLabels: Record<LineBalance, string> = { advantage: "Surnombre", even: "Égalité", disadvantage: "Infériorité" };
 const balanceColors: Record<LineBalance, string> = { advantage: colors.primary, even: colors.muted, disadvantage: colors.danger };
@@ -67,7 +68,7 @@ export function MatchAnalysis({ matchId, gameFormat, formationId, opponentFormat
               </TouchableOpacity>
             ))}
           </View>
-          {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
+          <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
 
           {analysis && (
             <>

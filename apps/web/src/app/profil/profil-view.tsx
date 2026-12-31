@@ -12,6 +12,7 @@ import { cutoutPhoto } from "../photo-cutout";
 import { PhotoChoice } from "../photo-choice";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { forgetSharedGets, sharedGet } from "../shared-get";
+import { SnackbarMessage } from "../snackbar";
 
 interface Profile {
   id: string;
@@ -382,7 +383,7 @@ export function ProfilView() {
                     )}
                   </div>
 
-                  {saved && !editing && <p className="profil-saved">Informations enregistrées.</p>}
+                  <SnackbarMessage kind="success" text={saved ? "Informations enregistrées." : ""} />
 
                   {editing && form ? (
                     <form className="profil-form" onSubmit={saveProfile}>
@@ -411,11 +412,7 @@ export function ProfilView() {
                         <span>E-mail</span>
                         <input disabled value={profile.email} />
                       </label>
-                      {saveError && (
-                        <p className="profil-error" role="alert">
-                          {saveError}
-                        </p>
-                      )}
+                      <SnackbarMessage kind="error" onShown={setSaveError} text={saveError} />
                       <div className="profil-form-actions">
                         <button className="profil-primary" disabled={saving} type="submit">
                           Enregistrer
@@ -479,7 +476,7 @@ export function ProfilView() {
                   <div className="profil-block-head">
                     <h3>Accès au compte</h3>
                   </div>
-                  {pwDone && <p className="profil-saved">Mot de passe mis à jour.</p>}
+                  <SnackbarMessage kind="success" text={pwDone ? "Mot de passe mis à jour." : ""} />
                   {pwOpen ? (
                     <form className="profil-password-form" onSubmit={changePassword}>
                       <label className="profil-field">
@@ -494,11 +491,7 @@ export function ProfilView() {
                         <span>Confirmer le nouveau mot de passe</span>
                         <input autoComplete="new-password" onChange={(event) => setPwConfirm(event.target.value)} type="password" value={pwConfirm} />
                       </label>
-                      {pwError && (
-                        <p className="profil-error" role="alert">
-                          {pwError}
-                        </p>
-                      )}
+                      <SnackbarMessage kind="error" onShown={setPwError} text={pwError} />
                       <div className="profil-form-actions">
                         <button className="profil-primary" disabled={pwSaving} type="submit">
                           Mettre à jour le mot de passe
