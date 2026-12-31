@@ -105,7 +105,7 @@ async function routeApi(context) {
     if (new URL(request.url()).host !== api.host) return route.continue();
     const cors = {
       "access-control-allow-origin": APP,
-      "access-control-allow-headers": "authorization, content-type, x-client-platform",
+      "access-control-allow-headers": "authorization, content-type, x-client-platform, x-evaluation-scale",
       "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE",
     };
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });

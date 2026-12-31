@@ -2,6 +2,7 @@ import { EducatorNotFoundError } from "@evolyfoot/database";
 import type { PlayerDashboard } from "@evolyfoot/database";
 import type { PublicAccount } from "./auth";
 import { databaseErrorResponse } from "./api-errors";
+import { evaluationForClient } from "./evaluation-scale";
 
 export interface PlayerDashboardGateway {
   get(playerAccountId: string): Promise<PlayerDashboard>;
@@ -23,7 +24,10 @@ export function createGetPlayerDashboardHandler(
       return Response.json({ dashboard: null, waiting: true });
     }
     try {
-      return Response.json({ dashboard: await dashboard.get(account.id) });
+      const loaded = await dashboard.get(account.id);
+      return Response.json({
+        dashboard: { ...loaded, evaluations: loaded.evaluations.map((evaluation) => evaluationForClient(request, evaluation)) },
+      });
     } catch (error) {
       if (error instanceof EducatorNotFoundError) {
         return Response.json({ error: error.message }, { status: 404 });

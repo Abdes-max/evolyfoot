@@ -9,6 +9,7 @@ async function call(api, path, { token, method = "GET", body } = {}) {
     headers: {
       "content-type": "application/json",
       "x-client-platform": "mobile",
+      "x-evaluation-scale": "100",
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
@@ -43,7 +44,7 @@ export async function createDemoPlayer(api, coachToken) {
   await call(api, "/api/player-evaluations", {
     token: coachToken,
     method: "POST",
-    body: { playerId: player.id, scores: { technique: 7, passe: 6, vitesse: 8, physique: 6, tactique: 7, mental: 8, tir: 6 } },
+    body: { playerId: player.id, scores: { technique: 74, passe: 68, vitesse: 82, agilite: 79, physique: 63, tactique: 71, mental: 85, tir: 66 } },
   }).catch(() => undefined);
 
   // Un match à venir (convoqué) et un match joué, un tournoi.

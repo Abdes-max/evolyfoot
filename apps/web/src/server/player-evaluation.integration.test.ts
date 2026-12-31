@@ -1,5 +1,5 @@
 import { PlayerEvaluationNotFoundError, PlayerNotFoundError, ValidationError } from "@evolyfoot/database";
-import { createEmptyPlayerEvaluationScores } from "@evolyfoot/domain";
+import { createEmptyPlayerEvaluationScores, playerEvaluationScaleHeaders } from "@evolyfoot/domain";
 import { describe, expect, it } from "vitest";
 import {
   createAddPlayerEvaluationHandler,
@@ -22,10 +22,10 @@ const summary: PlayerEvaluationSummary = {
   createdAt: "2026-09-10T00:00:00.000Z",
 };
 
-function request(method: string, url: string, body?: unknown): Request {
+function request(method: string, url: string, body?: unknown, scale: Record<string, string> = playerEvaluationScaleHeaders): Request {
   return new Request(url, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...scale },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 }
@@ -127,6 +127,49 @@ describe("createAddPlayerEvaluationHandler", () => {
       () => undefined,
     );
     expect((await missing(request("POST", "https://evolyfoot.test/api/player-evaluations", { playerId: "p1", scores }))).status).toBe(404);
+  });
+});
+
+describe("clients that still rate out of 10", () => {
+  const legacyScores = { ...scores, technique: 7, passe: 5, vitesse: 5, agilite: undefined, physique: 5, tactique: 5, mental: 5, tir: 10 };
+
+  it("stores their scores out of 100 and answers out of 10", async () => {
+    const stored: unknown[] = [];
+    const add = createAddPlayerEvaluationHandler(
+      authenticated,
+      {
+        add: async (_id, playerId, sent) => {
+          stored.push(sent);
+          return { ...summary, playerId, scores: sent };
+        },
+      },
+      () => undefined,
+    );
+    const response = await add(request("POST", "https://evolyfoot.test/api/player-evaluations", { playerId: "p1", scores: legacyScores }, {}));
+    expect(stored[0]).toMatchObject({ technique: 70, passe: 50, tir: 100 });
+    expect((await response.json()).evaluation.scores).toEqual(legacyScores);
+
+    const update = createUpdatePlayerEvaluationHandler(
+      authenticated,
+      {
+        update: async (_educatorId, _evaluationId, input) => {
+          stored.push(input.scores);
+          return { ...summary, scores: input.scores! };
+        },
+      },
+      () => undefined,
+    );
+    await update(request("PATCH", "https://evolyfoot.test/api/player-evaluations/eval-1", { scores: legacyScores }, {}), "eval-1");
+    expect(stored[1]).toMatchObject({ technique: 70, tir: 100 });
+  });
+
+  it("reads whole scores out of 10, while an up-to-date client reads them out of 100", async () => {
+    const precise = { ...summary, scores: { ...scores, technique: 74 } };
+    const handler = createListPlayerEvaluationsHandler(authenticated, { list: async () => [precise], listByPlayer: async () => [precise] }, () => undefined);
+    const technique = async (scale?: Record<string, string>) =>
+      (await (await handler(request("GET", "https://evolyfoot.test/api/player-evaluations", undefined, scale))).json()).evaluations[0].scores.technique;
+    expect(await technique({})).toBe(7);
+    expect(await technique()).toBe(74);
   });
 });
 

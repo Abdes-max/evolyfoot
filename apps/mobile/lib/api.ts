@@ -1,3 +1,5 @@
+import { playerEvaluationScaleHeaders } from "@evolyfoot/domain";
+
 // Alias réseau standard de l'émulateur Android vers le localhost de la machine hôte,
 // utilisé par défaut en développement local (voir .env.example pour la configuration réelle).
 const DEFAULT_API_URL = "http://10.0.2.2:3000";
@@ -22,6 +24,7 @@ export function apiFetch(path: string, options: ApiFetchOptions = {}): Promise<R
     headers: {
       "content-type": "application/json",
       "x-client-platform": "mobile",
+      ...playerEvaluationScaleHeaders,
       ...(sessionToken ? { authorization: `Bearer ${sessionToken}` } : {}),
       ...headers,
     },

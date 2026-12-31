@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { playerEvaluationScaleHeaders } from "@evolyfoot/domain";
 import type { AttendanceStatus, PlayerEvaluationScores, PlayerSeasonTotals } from "@evolyfoot/domain";
 
 export interface Evaluation {
@@ -111,7 +112,10 @@ export function usePlayerDashboard() {
     let cancelled = false;
     (async () => {
       try {
-        const [response, childrenResponse] = await Promise.all([fetch("/api/joueur"), fetch("/api/joueur/enfants").catch(() => null)]);
+        const [response, childrenResponse] = await Promise.all([
+          fetch("/api/joueur", { headers: playerEvaluationScaleHeaders }),
+          fetch("/api/joueur/enfants").catch(() => null),
+        ]);
         const body = await response.json().catch(() => ({ dashboard: null }));
         const childrenBody = childrenResponse?.ok ? await childrenResponse.json().catch(() => null) : null;
         if (cancelled) {

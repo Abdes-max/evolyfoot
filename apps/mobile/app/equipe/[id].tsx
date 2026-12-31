@@ -19,6 +19,7 @@ import { CollapsibleSection } from "../../components/collapsible-section";
 import { EvaluationRadar } from "../../components/evaluation-radar";
 import { PlayerDetailsForm } from "../../components/player-details-form";
 import { PlayerTutors } from "../../components/player-tutors";
+import { ScoreSlider } from "../../components/score-slider";
 import { useAuth } from "../../lib/auth-context";
 import { playerReportHtml, sharePdf, type ReportPlayer } from "../../lib/pdf-export";
 import { PhotoChoice } from "../../components/photo-choice";
@@ -104,17 +105,6 @@ export default function PlayerScreen() {
   const latestCoach = coachEvaluations[0]?.scores ?? null;
   const latestSelf = evaluations.find((evaluation) => evaluation.source === "player")?.scores ?? null;
   const seasons = buildPlayerEvaluationSeasons(evaluations);
-
-  function adjust(aspect: keyof PlayerEvaluationScores, delta: number) {
-    setScores((current) =>
-      current
-        ? {
-            ...current,
-            [aspect]: Math.min(playerEvaluationMaxScore, Math.max(playerEvaluationMinScore, (current[aspect] ?? midpointScores()[aspect]!) + delta)),
-          }
-        : current,
-    );
-  }
 
   async function saveEvaluation() {
     if (!scores) {
@@ -351,28 +341,12 @@ export default function PlayerScreen() {
               {scores ? (
                 <>
                   {playerEvaluationAspects.map((aspect) => (
-                    <View key={aspect} style={styles.scoreRow}>
-                      <Text style={styles.scoreLabel}>{playerEvaluationAspectLabels[aspect]}</Text>
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        accessibilityLabel={`Baisser ${playerEvaluationAspectLabels[aspect]}`}
-                        hitSlop={8}
-                        onPress={() => adjust(aspect, -1)}
-                        style={styles.step10}
-                      >
-                        <Text style={styles.stepText}>−</Text>
-                      </TouchableOpacity>
-                      <Text style={styles.score}>{scores[aspect]}</Text>
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        accessibilityLabel={`Monter ${playerEvaluationAspectLabels[aspect]}`}
-                        hitSlop={8}
-                        onPress={() => adjust(aspect, 1)}
-                        style={styles.step10}
-                      >
-                        <Text style={styles.stepText}>+</Text>
-                      </TouchableOpacity>
-                    </View>
+                    <ScoreSlider
+                      key={aspect}
+                      label={playerEvaluationAspectLabels[aspect]}
+                      onChange={(value) => setScores((current) => (current ? { ...current, [aspect]: value } : current))}
+                      value={scores[aspect] ?? midpointScores()[aspect]!}
+                    />
                   ))}
                   <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={saveEvaluation} style={[styles.primary, saving && styles.disabled]}>
                     <Text style={styles.primaryText}>{saving ? "Enregistrement…" : "Enregistrer l’évaluation"}</Text>
@@ -521,11 +495,6 @@ const styles = themedStyles(() =>
     barFill: { height: "100%", borderRadius: 3, backgroundColor: colors.primary },
     barValue: { width: 30, textAlign: "right", fontSize: 12, fontWeight: "800", color: colors.ink },
     legendItem: { fontSize: 12, fontWeight: "800" },
-    scoreRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line },
-    scoreLabel: { flex: 1, fontSize: 13, fontWeight: "700", color: colors.ink },
-    step10: { width: 36, height: 36, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
-    stepText: { fontSize: 18, fontWeight: "800", color: colors.primary },
-    score: { width: 26, textAlign: "center", fontSize: 16, fontWeight: "800", color: colors.ink },
     primary: { minHeight: 46, marginTop: 12, alignItems: "center", justifyContent: "center", borderRadius: radii.sm, backgroundColor: colors.primary },
     primaryText: { color: colors.primaryInk, fontSize: 13, fontWeight: "800" },
     disabled: { opacity: 0.5 },
